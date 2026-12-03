@@ -163,6 +163,6 @@ public class StudyController {
                                long totalAttempts, long correctAttempts, int reviewIntervalDays,
                                String nextReviewAt) {}
     public record TopicProgress(long id, String title, long total, long correct, long due) {}
-    public record Progress(long total, long correct, long due, byTopic) {}
+    public record Progress(long total, long correct, long due, List<TopicProgress> byTopic) {}
     private record AnswerKey(int correctChoice, String explanation) {}
 }
