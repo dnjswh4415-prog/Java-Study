@@ -1,0 +1,6 @@
+target/
+study-coach-db*.db
+study-coach-db*.trace.db
+.idea/
+*.iml
+.DS_Store
