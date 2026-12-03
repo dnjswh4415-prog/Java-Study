@@ -49,20 +49,16 @@ public class StudyController {
                   FROM questions q
                   LEFT JOIN review_schedules r ON r.question_id = q.id
                  WHERE q.topic_id = ?
-                 ORDER BY CASE
-                            WHEN r.next_review_at <= CURRENT_TIMESTAMP THEN 0
-                            WHEN r.question_id IS NULL THEN 1
-                            ELSE 2
-                          END,
-                          r.next_review_at,
-                          (SELECT COUNT(*) FROM attempts a WHERE a.question_id = q.id),
-                          q.id
+                   AND (r.next_review_at <= CURRENT_TIMESTAMP OR NOT EXISTS
+                       (SELECT 1 FROM attempts a WHERE a.question_id = q.id))
+                 ORDER BY CASE WHEN r.next_review_at <= CURRENT_TIMESTAMP THEN 0 ELSE 1 END,
+                          r.next_review_at, q.id
                  LIMIT 1
                 """, (rs, row) -> question(rs.getLong("id"), rs.getLong("topic_id"), rs.getString("prompt"),
                 rs.getString("option_a"), rs.getString("option_b"), rs.getString("option_c"),
                 rs.getString("option_d")), topicId);
         if (questions.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "이 주제에는 아직 문제가 없습니다.");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "현재 풀 수 있는 새 문제나 기한이 된 복습이 없습니다.");
         }
         return questions.getFirst();
     }

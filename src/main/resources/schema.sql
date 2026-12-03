@@ -40,5 +40,13 @@ CREATE TABLE IF NOT EXISTS daily_goals (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- V4: memo is stored separately so old attempts are not rewritten.
+CREATE TABLE IF NOT EXISTS mistake_notes (
+    question_id BIGINT PRIMARY KEY REFERENCES questions(id),
+    cause VARCHAR(16) NOT NULL CHECK (cause IN ('CONCEPT', 'CARELESS', 'MISREAD', 'OTHER')),
+    note VARCHAR(1500) NOT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_attempts_question ON attempts(question_id);
 CREATE INDEX IF NOT EXISTS idx_reviews_due ON review_schedules(next_review_at);
