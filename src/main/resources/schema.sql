@@ -48,5 +48,17 @@ CREATE TABLE IF NOT EXISTS mistake_notes (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- V5: curated reference cards; loading them never changes the learner's attempts or notes.
+CREATE TABLE IF NOT EXISTS concept_cards (
+    id BIGINT PRIMARY KEY,
+    topic_id BIGINT NOT NULL REFERENCES topics(id),
+    practice_question_id BIGINT NOT NULL REFERENCES questions(id),
+    title VARCHAR(120) NOT NULL,
+    why_it_matters VARCHAR(1200) NOT NULL,
+    practical_example VARCHAR(1200) NOT NULL,
+    misconception VARCHAR(1200) NOT NULL,
+    example_code VARCHAR(800)
+);
+
 CREATE INDEX IF NOT EXISTS idx_attempts_question ON attempts(question_id);
 CREATE INDEX IF NOT EXISTS idx_reviews_due ON review_schedules(next_review_at);
