@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>개념 자료실 · Java Study Coach V5</title>
+  <style>
+    :root { font-family: system-ui,-apple-system,"Segoe UI",sans-serif; background:#f6f7fb; color:#172139; }
+    * { box-sizing:border-box; }
+    body { margin:0; }
+    main { max-width:800px; margin:36px auto; padding:0 18px 56px; }
+    h1 { margin:.4em 0; }
+    h2 { font-size:1.15rem; }
+    p { line-height:1.6; }
+    a { color:#3159dd; }
+    .intro { color:#66718b; }
+    .card { background:#fff; border:1px solid #e2e6f0; border-radius:16px; padding:20px; margin:14px 0; box-shadow:0 8px 22px #1a31580b; }
+    .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
+    label { display:grid; gap:6px; font-weight:600; }
+    input,select { border:1px solid #cbd3e6; border-radius:9px; padding:10px; font:inherit; }
+    input { min-width:220px; flex:1; }
+    button,.practice { display:inline-block; padding:10px 14px; border:1px solid #3159dd; border-radius:9px; background:#3159dd; color:#fff; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #aac0ff; outline-offset:2px; }
+    .tag { color:#3159dd; font-weight:700; font-size:.9rem; }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#edf2ff; border-radius:10px; padding:12px; font-size:.9rem; }
+    #error { color:#b73535; }
+  </style>
+</head>
+<body>
+<main>
+  <a href="/">← 학습 화면으로</a>
+  <h1>개념 자료실</h1>
+  <p class="intro">Java·Spring·DB 개념을 <strong>왜 쓰는지 → 실제 예시 → 흔한 오해</strong> 순서로 살펴보세요. 사람이 정리한 9개 카드의 단순 키워드 검색이며 AI 답변이나 RAG가 아닙니다.</p>
+  <form id="filters" class="card filters">
+    <label for="query">찾을 내용 <input id="query" type="search" maxlength="80" placeholder="예: 오버로딩, 트랜잭션"></label>
+    <label for="topic">주제 <select id="topic"><option value="">전체</option></select></label>
+    <button type="submit">찾기</button>
+  </form>
+  <p id="summary" aria-live="polite">불러오는 중…</p>
+  <p id="error" role="alert"></p>
+  <div id="cards"></div>
+</main>
+<script>
+  const el = id => document.getElementById(id);
+  async function api(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`요청 실패 (${response.status})`);
+    return response.json();
+  }
+  function detail(container, title, text) {
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    container.append(heading, paragraph);
+  }
+  function show(card) {
+    const article = document.createElement('article');
+    article.className = 'card';
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = card.topicTitle;
+    const title = document.createElement('h2');
+    title.textContent = card.title;
+    article.append(tag, title);
+    detail(article, '왜 쓰나요?', card.whyItMatters);
+    detail(article, '어디서 쓰나요?', card.practicalExample);
+    detail(article, '흔한 오해', card.misconception);
+    if (card.exampleCode) {
+      const code = document.createElement('pre');
+      code.textContent = card.exampleCode;
+      article.append(code);
+    }
+    const practice = document.createElement('a');
+    practice.className = 'practice';
+    practice.href = `/?practice=${card.practiceQuestionId}`;
+    practice.textContent = '이 개념 문제 풀기';
+    article.append(practice);
+    return article;
+  }
+  async function search(event) {
+    if (event) event.preventDefault();
+    el('error').textContent = '';
+    try {
+      const params = new URLSearchParams({ query: el('query').value.trim(), limit: '20' });
+      if (el('topic').value) params.set('topicId', el('topic').value);
+      const page = await api(`/api/concepts?${params}`);
+      el('summary').textContent = `${page.totalMatches}개 개념`; 
+      el('cards').replaceChildren();
+      if (!page.items.length) el('cards').textContent = '검색 결과가 없습니다. 다른 단어를 입력해 보세요.';
+      for (const card of page.items) el('cards').append(show(card));
+    } catch (error) { el('error').textContent = error.message; }
+  }
+  async function loadTopics() {
+    try {
+      for (const topic of await api('/api/topics')) {
+        const option = document.createElement('option');
+        option.value = String(topic.id);
+        option.textContent = topic.title;
+        el('topic').append(option);
+      }
+    } catch (error) { el('error').textContent = error.message; }
+  }
+  el('filters').addEventListener('submit', search);
+  el('topic').addEventListener('change', search);
+  loadTopics(); search();
+</script>
+</body>
+</html>

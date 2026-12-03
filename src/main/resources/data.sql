@@ -13,3 +13,17 @@ MERGE INTO questions (id, topic_id, prompt, option_a, option_b, option_c, option
   (301, 3, '기본 키(Primary Key)의 중요한 성질은?', 'NULL을 허용하고 중복될 수 있다', '각 행을 유일하게 식별한다', '항상 문자열이어야 한다', '다른 테이블을 반드시 참조한다', 2, '기본 키는 행을 유일하게 식별하고 NULL을 허용하지 않습니다.'),
   (302, 3, '인덱스에 대한 설명으로 옳은 것은?', '조회는 항상 느려진다', '인덱스는 디스크 공간을 사용하지 않는다', '검색 성능을 돕지만 쓰기·저장 비용이 발생할 수 있다', '모든 WHERE 조건이 반드시 인덱스를 사용한다', 3, '인덱스는 적절한 조회를 빠르게 할 수 있으나 유지 비용이 있고, 실행 계획에 따라 사용 여부가 달라집니다.'),
   (303, 3, '트랜잭션의 원자성(Atomicity)은 무엇을 의미하나요?', '작업이 모두 반영되거나 모두 반영되지 않아야 한다', '작업이 항상 빠르다', '같은 SQL만 반복할 수 있다', '모든 조회가 잠금을 건다', 1, '원자성은 한 트랜잭션의 작업을 하나의 단위로 다루어 전부 성공하거나 전부 실패하게 하는 성질입니다.');
+
+-- V5: curated, local reference cards. Stable ids mean restart does not duplicate cards.
+MERGE INTO concept_cards
+  (id, topic_id, practice_question_id, title, why_it_matters, practical_example, misconception, example_code)
+  KEY (id) VALUES
+  (101, 1, 101, '메서드 오버로딩', '같은 작업을 입력 형태별로 제공할 때 메서드 이름을 일관되게 유지할 수 있습니다.', '두 정수를 더하는 add(int, int)와 세 정수를 더하는 add(int, int, int)를 함께 정의할 수 있습니다.', '반환 타입만 바꾼 메서드는 매개변수로 구별할 수 없어 오버로딩이 아닙니다.', 'int add(int a, int b) { return a + b; }'),
+  (102, 1, 102, '인터페이스와 구현 분리', '호출 코드를 특정 구현에 묶지 않아 구현 교체와 테스트를 쉽게 합니다.', '결제 코드를 PaymentGateway 인터페이스에 의존시키고 테스트에서는 가짜 구현을 주입할 수 있습니다.', '인터페이스를 쓰는 것만으로 모든 설계가 느슨하게 결합되는 것은 아닙니다. 사용 코드가 구현 클래스를 직접 생성하면 효과가 줄어듭니다.', 'List<String> names = new ArrayList<>();'),
+  (103, 1, 103, 'List.of와 수정 불가 리스트', '바뀌지 않을 값의 목록을 간결하게 표현하고 의도치 않은 add/remove를 막을 수 있습니다.', '고정된 권한 이름처럼 실행 중 추가하지 않을 목록에 사용할 수 있습니다.', '수정 불가 리스트의 원소 객체까지 자동으로 불변이 되는 것은 아닙니다. List.of의 리스트에 add를 호출하면 예외가 납니다.', 'List<String> roles = List.of("USER", "ADMIN");'),
+  (201, 2, 201, 'Spring 생성자 주입', '필수 의존성을 객체 생성 시점에 명시하고, 테스트에서 직접 전달할 수 있습니다.', 'OrderService 생성자에 PaymentGateway를 전달하면 실제 구현이나 테스트용 구현을 선택하기 쉽습니다.', '생성자 주입이 DB 작업을 자동으로 트랜잭션 처리하지는 않습니다.', 'OrderService(PaymentGateway gateway) { this.gateway = gateway; }'),
+  (202, 2, 202, 'REST 컨트롤러와 응답 본문', 'HTTP 요청을 받아 데이터나 메시지를 응답 본문으로 반환하는 웹 진입점을 만듭니다.', 'GET /ping 요청에 pong 문자열을 응답하는 작은 엔드포인트를 만들 수 있습니다.', '@RestController가 인증·권한 검사나 DB 테이블 생성을 자동으로 완료하지는 않습니다.', '@RestController class PingController { @GetMapping("/ping") String ping() { return "pong"; } }'),
+  (203, 2, 203, '서비스 계층의 트랜잭션', '여러 DB 변경을 하나의 업무 단위로 묶어 중간 실패 시 일관성을 지키는 데 사용합니다.', '재고 수량 변경과 주문 저장을 같은 DB 트랜잭션으로 묶어 둘 중 하나가 실패하면 함께 롤백할 수 있습니다.', '외부 결제 API 호출은 DB 트랜잭션만으로 자동 롤백되지 않습니다. 프록시를 거치지 않는 자기 호출에도 주의해야 합니다.', '@Transactional public void placeOrder() { updateStock(); saveOrder(); }'),
+  (301, 3, 301, '기본 키(Primary Key)', '각 행을 안정적으로 식별해 수정·삭제·참조 대상이 모호하지 않도록 합니다.', 'users 테이블의 id를 기본 키로 두면 같은 이메일을 가진 서로 다른 사용자라도 별도 행을 구별할 수 있습니다.', '기본 키는 NULL이나 중복을 허용하지 않습니다. 다른 테이블을 참조하는 것은 외래 키의 역할입니다.', 'CREATE TABLE users (id BIGINT PRIMARY KEY, email VARCHAR(255));'),
+  (302, 3, 302, '데이터베이스 인덱스', '자주 실행하는 조건 검색에서 필요한 행에 더 빠르게 접근하도록 돕습니다.', 'users.email 검색이 빈번하면 해당 컬럼의 인덱스를 고려하고 실행 계획으로 실제 사용을 확인합니다.', '인덱스가 언제나 쓰이는 것은 아니며 저장 공간과 쓰기·갱신 비용도 듭니다.', 'CREATE INDEX idx_users_email ON users(email);'),
+  (303, 3, 303, '트랜잭션 원자성', '여러 DB 변경을 전부 적용하거나 실패 시 전부 되돌려 부분 반영을 피합니다.', '계좌 이체 시 송금 계좌 차감과 수신 계좌 증가를 한 트랜잭션으로 묶습니다.', '원자성이 비즈니스 규칙의 검증까지 대신하지는 않습니다. 잔액 검사나 오류 처리는 별도로 필요합니다.', 'BEGIN; UPDATE accounts SET balance = balance - 100 WHERE id = 1; UPDATE accounts SET balance = balance + 100 WHERE id = 2; COMMIT;');
