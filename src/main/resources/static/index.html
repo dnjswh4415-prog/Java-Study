@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Study Coach V3 · Java / Spring / DB</title>
+  <title>Study Coach V4 · Java / Spring / DB</title>
   <style>
     :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f6f7fb; color: #172139; }
     * { box-sizing: border-box; }
@@ -31,6 +31,14 @@
     #review-list { display: grid; gap: 10px; }
     #review-list button { text-align: left; }
     #by-topic { line-height: 1.9; }
+    #mistake-list { display: grid; gap: 12px; }
+    #mistake-filters select, .mistake-note select { width: auto; max-width: 100%; }
+    .mistake-card { border: 1px solid #dce2ef; border-radius: 12px; padding: 16px; }
+    .mistake-card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .mistake-card p { margin: 6px 0; overflow-wrap: anywhere; }
+    .mistake-note { margin-top: 12px; }
+    .mistake-note label { display: block; margin: 10px 0 4px; font-weight: 650; }
+    #mistake-paging { margin-top: 14px; }
     #plan-list { display: grid; gap: 10px; }
     .plan-row { border: 1px solid #dce2ef; border-radius: 10px; padding: 12px; }
     .plan-row button { width: 100%; text-align: left; }
@@ -45,9 +53,9 @@
 </head>
 <body>
 <main>
-  <p class="eyebrow">Study Coach · V3</p>
+  <p class="eyebrow">Study Coach · V4</p>
   <h1>오늘도 한 개념씩, 제대로.</h1>
-  <p class="muted">오늘의 학습 계획을 보고, 문제를 풀고, 이유를 적고, 날짜가 되면 복습하세요. 추천은 풀이 기록에 따른 규칙 기반이며 AI가 아닙니다.</p>
+  <p class="muted">계획에 따라 문제를 풀고, 틀린 이유는 오답노트에 남겨보세요. 추천과 복습은 규칙 기반이며 AI가 아닙니다.</p>
 
   <section class="card" aria-labelledby="goal-title">
     <h2 id="goal-title">오늘의 목표</h2>
@@ -105,8 +113,30 @@
     <div id="review-list">불러오는 중…</div>
   </section>
 
+  <section class="card" aria-labelledby="mistake-title">
+    <h2 id="mistake-title">4. 오답노트</h2>
+    <p class="muted small">틀린 적 있는 문제를 모아보고, 최근 답이 정답이면 ‘재풀이 정답’으로 표시합니다. 오답은 지워지지 않습니다.</p>
+    <div id="mistake-filters" class="row">
+      <label for="mistake-topic">주제</label>
+      <select id="mistake-topic"><option value="">전체 주제</option></select>
+      <label for="mistake-status">상태</label>
+      <select id="mistake-status">
+        <option value="ALL">전체</option>
+        <option value="UNRESOLVED">아직 오답</option>
+        <option value="RESOLVED">재풀이 정답</option>
+      </select>
+    </div>
+    <p id="mistake-summary">불러오는 중…</p>
+    <div id="mistake-list"></div>
+    <div id="mistake-paging" class="row">
+      <button id="mistake-prev" type="button" class="secondary">이전</button>
+      <span id="mistake-page" aria-live="polite"></span>
+      <button id="mistake-next" type="button" class="secondary">다음</button>
+    </div>
+  </section>
+
   <section class="card" aria-labelledby="progress-title">
-    <h2 id="progress-title">4. 학습 기록</h2>
+    <h2 id="progress-title">5. 학습 기록</h2>
     <p id="progress">불러오는 중…</p>
     <div id="by-topic"></div>
     <p class="muted small">이 브라우저가 사용하는 로컬 H2 파일에 풀이 이력이 저장됩니다. 단일 사용자용입니다.</p>
@@ -115,7 +145,8 @@
 </main>
 <script>
   const el = id => document.getElementById(id);
-  const state = { topicId: null, question: null, remaining: 25 * 60, timer: null, deadline: null };
+  const state = { topicId: null, question: null, remaining: 25 * 60, timer: null, deadline: null, mistakeOffset: 0 }; 
+  const mistakeLimit = 5;
   async function api(url, options) {
     const response = await fetch(url, options);
     if (!response.ok) throw new Error(`요청 실패 (${response.status})`);
@@ -137,6 +168,10 @@
           loadQuestion();
         });
         el('topics').append(button);
+        const option = document.createElement('option');
+        option.value = String(topic.id);
+        option.textContent = topic.title;
+        el('mistake-topic').append(option);
       }
     } catch (error) { fail(error); }
   }
@@ -190,7 +225,7 @@
       el('feedback').textContent = `${result.correct ? '정답입니다!' : `다시 살펴봐요. 정답은 ${result.correctChoice}번입니다.`}\n\n${result.explanation}\n\n다음 복습: ${result.reviewIntervalDays}일 뒤`;
       el('feedback').hidden = false;
       el('next').hidden = false;
-      loadProgress(); loadReviews(); loadGoal(); loadPlan();
+      loadProgress(); loadReviews(); loadGoal(); loadPlan(); loadMistakes();
     } catch (error) { el('submit').disabled = false; fail(error); }
   });
   el('next').addEventListener('click', loadQuestion);
@@ -272,6 +307,96 @@
   }
   el('refresh-plan').addEventListener('click', loadPlan);
   el('plan-limit').addEventListener('change', loadPlan);
+  function addMistakeDetail(card, label, value) {
+    const line = document.createElement('p');
+    const strong = document.createElement('strong');
+    strong.textContent = `${label}: `;
+    line.append(strong, document.createTextNode(value || '기록 없음'));
+    card.append(line);
+  }
+  function renderMistake(item) {
+    const card = document.createElement('article');
+    card.className = 'mistake-card';
+    const title = document.createElement('h3');
+    title.textContent = `${item.topicTitle} · ${item.prompt}`;
+    card.append(title);
+    addMistakeDetail(card, '최근 풀이 상태', item.resolved ? '재풀이 정답' : '아직 오답');
+    addMistakeDetail(card, '최근 틀린 답', `${item.selectedChoice}번 · ${item.selectedOption}`);
+    addMistakeDetail(card, '내가 적은 이유', item.learnerReason);
+    addMistakeDetail(card, '정답', `${item.correctChoice}번 · ${item.correctOption}`);
+    addMistakeDetail(card, '해설', item.explanation);
+    addMistakeDetail(card, '최근 오답', item.wrongAt?.replace('T', ' '));
+    if (item.nextReviewAt) addMistakeDetail(card, '복습 예정', item.nextReviewAt.replace('T', ' '));
+
+    const form = document.createElement('form');
+    form.className = 'mistake-note';
+    const causeLabel = document.createElement('label');
+    causeLabel.textContent = '오답 원인';
+    const cause = document.createElement('select');
+    const causes = [['CONCEPT', '개념 혼동'], ['CARELESS', '부주의'], ['MISREAD', '문제 오독'], ['OTHER', '기타']];
+    for (const [value, label] of causes) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      cause.append(option);
+    }
+    cause.value = item.cause || 'CONCEPT';
+    const noteLabel = document.createElement('label');
+    noteLabel.textContent = '다음에 기억할 것';
+    const note = document.createElement('textarea');
+    note.maxLength = 1500;
+    note.required = true;
+    note.placeholder = '어떤 개념을 혼동했는지, 어떻게 구별할지 적어보세요.';
+    note.value = item.note || '';
+    const save = document.createElement('button');
+    save.type = 'submit';
+    save.textContent = '메모 저장';
+    const message = document.createElement('span');
+    message.setAttribute('role', 'status');
+    form.append(causeLabel, cause, noteLabel, note, save, message);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!note.value.trim()) { message.textContent = '메모를 입력해 주세요.'; return; }
+      save.disabled = true;
+      try {
+        await api(`/api/mistakes/${item.questionId}/note`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cause: cause.value, note: note.value.trim() })
+        });
+        message.textContent = ' 저장했습니다.';
+      } catch (error) { message.textContent = ` ${error.message}`; }
+      finally { save.disabled = false; }
+    });
+    card.append(form);
+    return card;
+  }
+  async function loadMistakes() {
+    try {
+      const topicId = el('mistake-topic').value;
+      const params = new URLSearchParams({ status: el('mistake-status').value,
+        limit: String(mistakeLimit), offset: String(state.mistakeOffset) });
+      if (topicId) params.set('topicId', topicId);
+      const page = await api(`/api/mistakes?${params}`);
+      el('mistake-summary').textContent = `틀린 적 있는 문제 ${page.totalMistakes}개 · 아직 오답 ${page.unresolved}개 · 재풀이 정답 ${page.resolved}개`;
+      el('mistake-list').replaceChildren();
+      if (!page.items.length) el('mistake-list').textContent = '이 조건에 맞는 오답이 없습니다.';
+      for (const item of page.items) el('mistake-list').append(renderMistake(item));
+      el('mistake-page').textContent = `${Math.floor(state.mistakeOffset / mistakeLimit) + 1} / ${Math.max(1, Math.ceil(page.filteredTotal / mistakeLimit))}`;
+      el('mistake-prev').disabled = state.mistakeOffset === 0;
+      el('mistake-next').disabled = !page.hasMore;
+    } catch (error) { fail(error); }
+  }
+  for (const id of ['mistake-topic', 'mistake-status']) {
+    el(id).addEventListener('change', () => { state.mistakeOffset = 0; loadMistakes(); });
+  }
+  el('mistake-prev').addEventListener('click', () => {
+    state.mistakeOffset = Math.max(0, state.mistakeOffset - mistakeLimit);
+    loadMistakes();
+  });
+  el('mistake-next').addEventListener('click', () => {
+    state.mistakeOffset += mistakeLimit;
+    loadMistakes();
+  });
   const updateTime = () => {
     const minutes = Math.floor(state.remaining / 60);
     el('time').textContent = `${String(minutes).padStart(2, '0')}:${String(state.remaining % 60).padStart(2, '0')}`;
@@ -289,7 +414,7 @@
   });
   el('pause-timer').addEventListener('click', () => { if (state.timer !== null) { tick(); stopTimer(); } });
   el('reset-timer').addEventListener('click', () => { stopTimer(); state.remaining = 25 * 60; updateTime(); });
-  loadTopics(); loadProgress(); loadReviews(); loadGoal(); loadPlan();
+  loadTopics(); loadProgress(); loadReviews(); loadGoal(); loadPlan(); loadMistakes();
 </script>
 </body>
 </html>
