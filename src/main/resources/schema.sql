@@ -34,5 +34,11 @@ CREATE TABLE IF NOT EXISTS review_schedules (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS daily_goals (
+    id SMALLINT PRIMARY KEY CHECK (id = 1),
+    target_count INT NOT NULL CHECK (target_count BETWEEN 1 AND 20),
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_attempts_question ON attempts(question_id);
 CREATE INDEX IF NOT EXISTS idx_reviews_due ON review_schedules(next_review_at);

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -25,9 +26,11 @@ import java.util.List;
 @RequestMapping("/api")
 public class StudyController {
     private final JdbcTemplate jdbc;
+    private final StudyPlanService planner;
 
-    public StudyController(JdbcTemplate jdbc) {
+    public StudyController(JdbcTemplate jdbc, StudyPlanService planner) {
         this.jdbc = jdbc;
+        this.planner = planner;
     }
 
     @GetMapping("/topics")
@@ -62,6 +65,26 @@ public class StudyController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "이 주제에는 아직 문제가 없습니다.");
         }
         return questions.getFirst();
+    }
+
+    @GetMapping("/questions/{questionId}")
+    public Question questionById(@PathVariable long questionId) {
+        List<Question> questions = jdbc.query("""
+                SELECT id, topic_id, prompt, option_a, option_b, option_c, option_d
+                  FROM questions WHERE id = ?
+                """, (rs, row) -> question(rs.getLong("id"), rs.getLong("topic_id"), rs.getString("prompt"),
+                rs.getString("option_a"), rs.getString("option_b"), rs.getString("option_c"),
+                rs.getString("option_d")), questionId);
+        if (questions.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "문제를 찾을 수 없습니다.");
+        return questions.getFirst();
+    }
+
+    @GetMapping("/study-plan")
+    public StudyPlanService.StudyPlan studyPlan(@RequestParam(defaultValue = "5") int limit) {
+        if (limit < 1 || limit > 20) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "계획의 문제 수는 1~20개여야 합니다.");
+        }
+        return planner.build(limit);
     }
 
     @GetMapping("/reviews/due")
