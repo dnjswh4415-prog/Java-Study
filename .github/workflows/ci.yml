@@ -17,5 +17,20 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Run tests
-        run: mvn -B test
+      - name: Run tests and surface failures
+        shell: bash
+        run: |
+          set +e
+          mvn -B test > "$RUNNER_TEMP/maven-test.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/maven-test.log"
+          if [ "$result" -ne 0 ]; then
+            # Surface the Maven error summary as GitHub check annotations.
+            grep '^\[ERROR\]' "$RUNNER_TEMP/maven-test.log" | head -25 | while IFS= read -r line; do
+              line=${line//%/%25}
+              line=${line//$'\r'/%0D}
+              line=${line//$'\n'/%0A}
+              echo "::error title=Maven test failure::$line"
+            done
+          fi
+          exit "$result"
