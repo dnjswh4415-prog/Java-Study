@@ -66,7 +66,7 @@ class OfficialExplanationServiceTest {
         when(ollama.explain(anyString(), anyString())).thenThrow(new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "busy"));
         assertStatus(429, () -> service.explain(request("List.of")));
         verify(ollama, times(1)).explain(anyString(), anyString());
-        when(ollama.explain(anyString(), anyString())).thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "offline"));
+        doThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "offline")).when(ollama).explain(anyString(), anyString());
         assertStatus(503, () -> service.explain(request("List.of")));
         verify(ollama, times(2)).explain(anyString(), anyString());
     }
