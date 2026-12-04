@@ -20,12 +20,20 @@ class CurriculumUpgradeTest {
         jdbc.update("INSERT INTO attempts(id,question_id,selected_choice,is_correct,learner_reason) " +
                 "VALUES (9001,101,2,FALSE,'기존 메모')");
         run(db, "schema.sql", "schema-curriculum.sql", "data.sql", "data-curriculum.sql");
-        run(db, "schema.sql", "schema-curriculum.sql", "data.sql", "data-curriculum.sql");
+        jdbc.update("INSERT INTO diagnostic_sessions(id, completed_at) VALUES (9002, CURRENT_TIMESTAMP)");
+        jdbc.update("INSERT INTO diagnostic_items(session_id, question_id, display_order, correct_choice_snapshot, " +
+                "explanation_snapshot, selected_choice, is_correct) VALUES (9002, 111, 1, 2, '예전 채점 내용', 1, FALSE)");
+        run(db, "schema.sql", "schema-curriculum.sql", "data.sql", "data-curriculum.sql", "data-v1.sql");
+        run(db, "schema.sql", "schema-curriculum.sql", "data.sql", "data-curriculum.sql", "data-v1.sql");
         assertEquals("기존 메모", jdbc.queryForObject(
                 "SELECT learner_reason FROM attempts WHERE id=9001", String.class));
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM attempts WHERE id=9001", Integer.class));
         assertEquals(15, jdbc.queryForObject("SELECT COUNT(*) FROM question_meta WHERE track='PRACTICE'", Integer.class));
-        assertEquals(6, jdbc.queryForObject("SELECT COUNT(*) FROM question_meta WHERE track='DIAGNOSTIC'", Integer.class));
+        assertEquals(12, jdbc.queryForObject("SELECT COUNT(*) FROM question_meta WHERE track='DIAGNOSTIC'", Integer.class));
+        assertEquals(12, jdbc.queryForObject("SELECT COUNT(*) FROM diagnostic_practice_links", Integer.class));
+        assertEquals("예전 채점 내용", jdbc.queryForObject(
+                "SELECT explanation_snapshot FROM diagnostic_items WHERE session_id=9002 AND question_id=111", String.class));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM diagnostic_items WHERE session_id=9002", Integer.class));
         assertEquals(10, jdbc.queryForObject("SELECT COUNT(*) FROM concept_links", Integer.class));
     }
 

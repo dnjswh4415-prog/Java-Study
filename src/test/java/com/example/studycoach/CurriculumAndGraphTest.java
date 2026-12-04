@@ -26,7 +26,7 @@ class CurriculumAndGraphTest {
                 .andExpect(jsonPath("$.length()").value(15))
                 .andExpect(jsonPath("$[0].questionId").value(101))
                 .andExpect(jsonPath("$[0].correctChoice").doesNotExist());
-        assertEquals(6, jdbc.queryForObject("SELECT COUNT(*) FROM question_meta WHERE track='DIAGNOSTIC'", Integer.class));
+        assertEquals(12, jdbc.queryForObject("SELECT COUNT(*) FROM question_meta WHERE track='DIAGNOSTIC'", Integer.class));
         mvc.perform(get("/api/study-plan?limit=20")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalAvailable").value(15));
     }
