@@ -23,6 +23,7 @@ jobs:
           node --check focus-extension/background.js
           node --check focus-extension/popup.js
           node --test src/test/js/focus-extension.test.cjs
+          node --test src/test/js/v1-learning.test.cjs
       - name: Run tests and surface failures
         shell: bash
         run: |
