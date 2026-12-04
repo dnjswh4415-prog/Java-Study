@@ -7,7 +7,7 @@ const html = readFileSync('src/main/resources/static/official-evidence.html', 'u
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const metadata = {sourceId:'JAVA21-LIST',title:'List <img onerror=evil()>',documentVersion:'Java SE 21',versionNote:'선택 발췌',sourceUrl:'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#unmodifiable',retrievedOn:'2026-12-04',attribution:'Oracle',excerptCount:1};
 const catalog = {corpusVersion:'test-1',sources:[metadata],excerptCount:1,limitation:'전체 RAG 아님'};
-const result = (query='List.of', url=metadata.sourceUrl) => ({query,corpusVersion:'test-1',totalMatches:1,answerGenerated:false,limitation:'키워드 일치일 뿐',items:[{...metadata,excerptId:'JAVA21-LIST-P1',section:'Lists',locator:'first paragraph',quote:'<script>not executed</script>',matchedKeywords:['list.of'],textSha256:'abc',sourceUrl:url}]});
+const result = (query='List.of', url=metadata.sourceUrl) => ({query,corpusVersion:'test-1',totalMatches:1,answerGenerated:false,explanationAllowed:true,scopeNotice:'',limitation:'키워드 일치일 뿐',items:[{...metadata,excerptId:'JAVA21-LIST-P1',section:'Lists',locator:'first paragraph',quote:'<script>not executed</script>',matchedKeywords:['list.of'],textSha256:'abc',sourceUrl:url}]});
 function boot(handler = path => path.endsWith('/catalog') ? catalog : result()) {
   const nodes = new Map(), calls = [];
   const node = () => ({children:[],listeners:{},textContent:'',value:'',disabled:false,
@@ -129,4 +129,21 @@ test('model refusal and local failure stay distinct, with no automatic retry or 
   const app=explainBoot(()=>({...explanation(),status:'INSUFFICIENT_EVIDENCE',statements:[],answerGenerated:false,citationCheck:'NOT_APPLICABLE'}));
   await settle();await app.submit();consent(app);await explain(app);assert.match(app.nodes.get('explanation-status').textContent,/부족하다고 응답/);
   assert.equal(all(app.nodes.get('explanation-results')).filter(n=>n.href).length,0);
+});
+test('scope restriction shows original evidence but cannot be bypassed by checking consent', async()=>{
+  const app=boot(path=>path.endsWith('/catalog')?catalog:{...result(),explanationAllowed:false,scopeNotice:'H2 설명 제한 <img onerror=evil()>'});
+  await settle();await app.submit();
+  assert.equal(app.nodes.get('explanation-panel').hidden,true);
+  assert.ok(all(app.nodes.get('evidence-results')).some(n=>n.textContent==='H2 설명 제한 <img onerror=evil()>'));
+  consent(app);await explain(app);assert.equal(app.calls.length,2);
+  assert.equal(app.nodes.get('explanation-submit').disabled,true);
+});
+test('missing or malformed scope contract fails closed without local generation', async()=>{
+  for(const fields of [{explanationAllowed:undefined},{explanationAllowed:'true'},{scopeNotice:undefined},{scopeNotice:{}}]){
+    const app=boot(path=>path.endsWith('/catalog')?catalog:{...result(),...fields});
+    await settle();await app.submit();consent(app);await explain(app);
+    assert.equal(app.nodes.get('explanation-panel').hidden,true);
+    assert.equal(app.nodes.get('evidence-results').children.length,0);
+    assert.equal(app.calls.length,2);
+  }
 });
