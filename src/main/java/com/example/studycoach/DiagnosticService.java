@@ -33,7 +33,7 @@ public class DiagnosticService {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "진단 주제가 준비되지 않았습니다.");
         List<Seed> seeds = jdbc.query("""
                 SELECT q.id, q.topic_id, q.correct_choice, q.explanation,
-                       tag.concept_key, tag.concept_title,
+                       tag.concept_key, tag.concept_title, link.practice_question_id,
                        (SELECT COUNT(*) FROM diagnostic_item_concepts ic
                          WHERE ic.concept_key = tag.concept_key) AS concept_uses,
                        (SELECT COALESCE(MAX(ic.session_id), 0) FROM diagnostic_item_concepts ic
@@ -44,13 +44,17 @@ public class DiagnosticService {
                          WHERE d.question_id = q.id) AS question_last
                   FROM questions q JOIN question_meta m ON m.question_id = q.id
                   JOIN diagnostic_concept_tags tag ON tag.question_id = q.id
+                  JOIN diagnostic_practice_links link ON link.diagnostic_question_id = q.id
+                  JOIN questions practice ON practice.id = link.practice_question_id AND practice.topic_id = q.topic_id
+                  JOIN question_meta pm ON pm.question_id = practice.id AND pm.track = 'PRACTICE'
+                  JOIN practice_concept_tags pt ON pt.question_id = practice.id AND pt.concept_key = tag.concept_key
                  WHERE q.topic_id IN (1, 2, 3) AND m.track = 'DIAGNOSTIC'
                  ORDER BY q.topic_id, q.id
                 """, (rs, row) -> new Seed(rs.getLong("topic_id"), rs.getLong("id"),
                 rs.getInt("correct_choice"), rs.getString("explanation"),
                 rs.getString("concept_key"), rs.getString("concept_title"),
                 rs.getLong("concept_uses"), rs.getLong("concept_last"),
-                rs.getLong("question_uses"), rs.getLong("question_last")));
+                rs.getLong("question_uses"), rs.getLong("question_last"), rs.getLong("practice_question_id")));
         int total = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM questions q JOIN question_meta m ON m.question_id = q.id
                  WHERE q.topic_id IN (1, 2, 3) AND m.track = 'DIAGNOSTIC'
@@ -60,7 +64,7 @@ public class DiagnosticService {
                 || pools.values().stream().anyMatch(pool -> pool.stream()
                     .map(Seed::conceptKey).distinct().count() < 4)) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "진단 전용 Java·Spring·DB 문제와 개념 태그가 모두 준비되지 않았습니다.");
+                    "진단 문항·개념 태그와 같은 개념의 연습 연결이 모두 준비되지 않았습니다.");
         }
         KeyHolder key = new GeneratedKeyHolder();
         jdbc.update(connection -> connection.prepareStatement(
@@ -85,6 +89,11 @@ public class DiagnosticService {
                     INSERT INTO diagnostic_item_concepts(session_id, question_id, concept_key, concept_title)
                     VALUES (?, ?, ?, ?)
                     """, id, seed.questionId(), seed.conceptKey(), seed.conceptTitle());
+            jdbc.update("""
+                    INSERT INTO diagnostic_item_practice_links
+                    (session_id, question_id, practice_question_id, snapshot_basis)
+                    VALUES (?, ?, ?, 'SESSION_START')
+                    """, id, seed.questionId(), seed.practiceQuestionId());
         }
         return get(id);
     }
@@ -103,7 +112,7 @@ public class DiagnosticService {
                        d.explanation_snapshot, d.prior_exposure_count,
                        COALESCE(ic.concept_key, 'LEGACY') AS concept_key,
                        COALESCE(ic.concept_title, '이전 기록(미분류)') AS concept_title,
-                       COALESCE(link.practice_question_id,
+                       COALESCE(saved_link.practice_question_id, link.practice_question_id,
                          (SELECT MIN(pq.id) FROM questions pq JOIN question_meta pm ON pm.question_id = pq.id
                            WHERE pq.topic_id = q.topic_id AND pm.track = 'PRACTICE')) AS linked_practice_id
                   FROM diagnostic_items d
@@ -112,6 +121,8 @@ public class DiagnosticService {
                   LEFT JOIN diagnostic_item_concepts ic
                     ON ic.session_id = d.session_id AND ic.question_id = d.question_id
                   LEFT JOIN diagnostic_practice_links link ON link.diagnostic_question_id = q.id
+                  LEFT JOIN diagnostic_item_practice_links saved_link
+                    ON saved_link.session_id = d.session_id AND saved_link.question_id = d.question_id
                  WHERE d.session_id = ? ORDER BY d.display_order
                 """, (rs, row) -> new Item(rs.getLong("question_id"), rs.getLong("topic_id"),
                 rs.getString("topic_title"), rs.getString("prompt"),
@@ -184,7 +195,7 @@ public class DiagnosticService {
                           List<Feedback> feedback, Integer correctCount, String limitation) {}
     private record Seed(long topicId, long questionId, int correctChoice, String explanation,
                         String conceptKey, String conceptTitle, long conceptUses, long conceptLast,
-                        long questionUses, long questionLast) {}
+                        long questionUses, long questionLast, long practiceQuestionId) {}
     private record Key(long questionId, int correctChoice) {}
     private record Item(long questionId, long topicId, String topicTitle, String prompt,
                         List<String> options, Integer selectedChoice, Boolean isCorrect,

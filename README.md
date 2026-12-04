@@ -2,6 +2,8 @@
 
 Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **인증이 없으므로 인터넷에 공개하지 마세요.** Java 21·Maven 3.9+ 환경에서 `mvn test` 후 `mvn spring-boot:run`으로 실행하고 `http://127.0.0.1:8080/`에 접속합니다. 기존 H2 파일 DB가 있다면 앱을 종료한 뒤 `study-coach-db.mv.db`를 먼저 백업하세요. 새 스키마와 시드 데이터는 재시작 시 적용되지만, 순차 데이터 마이그레이션·자동 복원은 없습니다. [사용자 PC 점검 체크리스트](docs/PC_CHECKLIST.md)는 아직 수행되지 않은 절차입니다.
 
+**보완 순서:** [정식 V1→V7 작업 계획과 검증 경계](docs/V1_TO_V7_PLAN.md). V8은 이번 순차 보완 범위에서 제외하며 기존 기능은 유지합니다.
+
 **V1 학습 흐름:** [목표·계획·기록·로컬 개념 질문](http://127.0.0.1:8080/v1-learning.html) (앱 실행 뒤 열기) · [기능 완료 기준과 남은 검증](docs/V1_COMPLETION.md). 이 화면은 기존의 진단·문제 풀이 화면으로 이어지는 경로입니다.
 
 ## 정식 로드맵 대비 현황
@@ -9,7 +11,7 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 | 단계 | 정식 목표 | 현재 범위와 한계 |
 | --- | --- | --- |
 | V1 | 학습 AI·계획·진단·기록 | 목표·규칙 계획·풀이/진단 기록과 선택적 로컬 Ollama 개념 질문을 하나의 화면으로 연결. 회차당 주제별 한 문항 진단의 측정 타당성 및 PC 실사용은 미검증 |
-| V2 | 문제은행·인출 시험·복습 | Java/Spring/DB 연습 15문제, 전용 진단 24문제, 이유 기록과 자동 복습. 콘텐츠 규모 작음 |
+| V2 | 문제은행·인출 시험·복습 | Java/Spring/DB 연습 20문제, 전용 진단 24문제, 이유 기록과 자동 복습. 콘텐츠 규모 작음 |
 | V3 | 공식 문서 RAG | 직접 작성한 공식 문서 **네 건의 요약**만 오프라인 검색하여 선택적으로 로컬 Ollama에 전달. 원문 전체 색인/임베딩/사실 검증 미구현 |
 | V4 | BFS·맞춤 심화 | 수동으로 정한 개념 관계 10개를 BFS로 탐색. 사용자 숙련도 기반 개인화는 미구현 |
 | V5 | Multi-Agent 회의·검증 | 요청한 **GPT와 Claude 두 제공처만** 사용, 동의 후 GPT→Claude→GPT→Claude. 모델 자체 검토이며 독립 사실 검증 아님 |
@@ -21,7 +23,7 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 
 ## 진단·학습 계획 (V1 보완)
 
-[자세한 사용법·한계](docs/V1_GUIDED_DIAGNOSTIC.md) · 화면: `http://127.0.0.1:8080/diagnostic.html`. Java·Spring·DB 진단 전용 문항은 주제별 4개 개념에 2문항씩 각 8개(총 24개)이며 한 회차에는 주제별 1개씩 총 3개를 선택합니다. 덜 노출된 개념을 먼저 고르고, 같은 개념에서는 덜 본 문항을 우선합니다. 미제출 회차도 노출로 세며, 결과의 이전 노출 횟수는 진단 시작 시점에 고정됩니다. 과거 기록의 알 수 없는 횟수는 0회로 추정하지 않습니다. 제출 전에 정답을 숨기고 한 번만 채점하며 결과는 로컬 H2에 저장합니다. 각 문항의 관련 연습 링크는 수동으로 지정했습니다. 12개 개념 중 5개는 같은 개념의 전용 연습이 없어 인접 개념에 연결돼 있습니다. [문항·연습 연결 검토표](docs/V1_ITEM_REVIEW.md)는 정답 근거와 이 한계를 구분하며 전문가 검증을 대신하지 않습니다. 진단 제출만으로 일반 연습 기록이나 복습 일정은 바꾸지 않습니다.
+[자세한 사용법·한계](docs/V1_GUIDED_DIAGNOSTIC.md) · 화면: `http://127.0.0.1:8080/diagnostic.html`. Java·Spring·DB 진단 전용 문항은 주제별 4개 개념에 2문항씩 각 8개(총 24개)이며 한 회차에는 주제별 1개씩 총 3개를 선택합니다. 덜 노출된 개념을 먼저 고르고, 같은 개념에서는 덜 본 문항을 우선합니다. 미제출 회차도 노출로 세며, 결과의 이전 노출 횟수는 진단 시작 시점에 고정됩니다. 과거 기록의 알 수 없는 횟수는 0회로 추정하지 않습니다. 제출 전에 정답을 숨기고 한 번만 채점하며 결과는 로컬 H2에 저장합니다. 각 문항의 관련 연습 링크는 수동으로 지정했습니다. 전용 연습 5개를 추가해 새 진단의 12개 개념·24문항 모두 편집 검토상 같은 개념의 연습에 연결합니다. 이전 진단의 연결은 업그레이드 시 보존하므로 과거 결과에는 인접 연결이 남을 수 있습니다. [문항·연습 연결 검토표](docs/V1_ITEM_REVIEW.md)는 정답 근거와 이 한계를 구분하며 전문가 검증을 대신하지 않습니다. 진단 제출만으로 일반 연습 기록이나 복습 일정은 바꾸지 않습니다.
 
 가장 최근 **완료한** 진단에서 틀린 문항에 수동 연결된 새 연습 문제는 `GET /api/study-plan`에서 먼저 제안합니다. 예정일이 된 복습은 계속 우선합니다. 진단 점수나 반복 응시로 실력 향상을 판단할 수 없습니다. 결과 화면에서 직접 클릭하고 `LOCAL_AI_ENABLED=true`로 Ollama를 켠 경우에만 `POST /api/diagnostics/{id}/ai-guide`가 내부 문항·선택·정답·해설을 **같은 PC의 로컬 모델**에 보내 설명을 생성합니다. 해설은 진단별 로컬 DB에 캐시되며 유료 GPT·Claude로 자동 전환하지 않습니다. 생성 결과는 사실 검증된 공식 근거가 아닙니다.
 
@@ -29,7 +31,7 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 
 ## 문제·학습 경로·공식 근거
 
-- `/learning-path.html`: 연습 문제 15개와 난이도·선행 개념·일부 공식 출처 메타데이터, 수동 작성 개념 연결 10개의 BFS 탐색을 표시합니다. `GET /api/curriculum`, `GET /api/concept-paths/{id}`를 사용합니다. 연결은 학습 순서이지 개인화된 실력 평가가 아닙니다. 진단 문항은 일반 연습 API에서 제외합니다.
+- `/learning-path.html`: 연습 문제 20개와 난이도·선행 개념·일부 공식 출처 메타데이터, 수동 작성 개념 연결 10개의 BFS 탐색을 표시합니다. `GET /api/curriculum`, `GET /api/concept-paths/{id}`를 사용합니다. 연결은 학습 순서이지 개인화된 실력 평가가 아닙니다. 진단 문항은 일반 연습 API에서 제외합니다.
 - `GET /api/knowledge/search?query=...`: Java 21 List, Spring 의존성 주입/트랜잭션, PostgreSQL 17 인덱스의 공식 문서 링크와 직접 쓴 요약 총 4건을 키워드로 찾습니다. `POST /api/knowledge/explain`은 선택적 Ollama가 켜졌을 때만 검색된 요약으로 학습용 문장을 생성합니다. 근거가 없으면 답하지 않으며, 반환된 링크는 **서버가 선정한 출처**일 뿐 모델 답변에 대한 문장별 검증이 아닙니다. PostgreSQL과 H2의 동작을 동일시하지 마세요. [Java 21 List](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html) · [Spring DI](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html) · [Spring 트랜잭션](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html) · [PostgreSQL 17 인덱스](https://www.postgresql.org/docs/17/indexes.html).
 - [Java·Spring·DB 재고 예약 통합 실습](labs/inventory-api/README.md): **별도 Maven 프로젝트의 참고 구현과 테스트**입니다. `mvn -B -f labs/inventory-api/pom.xml test`로 독립 실행하며 기존 학습 앱에서 Spring 제출 코드의 자동 채점을 하지는 않습니다.
 

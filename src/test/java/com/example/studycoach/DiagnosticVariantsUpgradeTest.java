@@ -39,6 +39,8 @@ class DiagnosticVariantsUpgradeTest {
             assertEquals("old title", jdbc.queryForObject("SELECT concept_title FROM diagnostic_item_concepts WHERE session_id=77002", String.class));
             assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM attempts WHERE id=77001", Integer.class));
         }
+        // The current reader also requires the additive link-snapshot schema.
+        run(db, "schema-v1-targeted-practice.sql", "data-v1-practice-link-backfill.sql", "data-v1-targeted-practice.sql");
         var legacy = new DiagnosticService(jdbc).get(77002);
         assertNull(legacy.feedback().getFirst().priorExposureCount());
         assertEquals(0, legacy.correctCount());

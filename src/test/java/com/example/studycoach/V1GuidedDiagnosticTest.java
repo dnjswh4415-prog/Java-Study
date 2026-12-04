@@ -82,7 +82,7 @@ class V1GuidedDiagnosticTest {
                 WHERE diagnostic.track <> 'DIAGNOSTIC' OR practice.track <> 'PRACTICE'
                    OR diagnostic.track IS NULL OR practice.track IS NULL
                 """, Integer.class));
-        assertEquals(104, jdbc.queryForObject("SELECT practice_question_id FROM diagnostic_practice_links WHERE diagnostic_question_id=111", Integer.class));
+        assertEquals(106, jdbc.queryForObject("SELECT practice_question_id FROM diagnostic_practice_links WHERE diagnostic_question_id=111", Integer.class));
     }
 
     @Test void unfinishedAndDisabledGuidanceFailClosedWithoutPaidModels() throws Exception {
