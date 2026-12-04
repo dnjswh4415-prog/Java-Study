@@ -61,7 +61,9 @@ async function requestGuide(id,button){
 }
 el('start').addEventListener('click',async()=>{
   el('start').disabled=true;try{const session=await api('/api/diagnostics',{method:'POST'});
-    localStorage.setItem('studyCoachDiagnosticSession',String(session.id));render(session);
+    localStorage.setItem('studyCoachDiagnosticSession',String(session.id));
+    if(new URLSearchParams(window.location.search).has('id'))window.history.replaceState(null,'','/diagnostic.html');
+    render(session);
   }catch(e){error(e)}finally{el('start').disabled=false}
 });
 el('exam').addEventListener('submit',async event=>{
@@ -74,8 +76,12 @@ el('exam').addEventListener('submit',async event=>{
     headers:{'Content-Type':'application/json'},body:JSON.stringify({answers})}));
   }catch(e){error(e);el('submit').disabled=false}
 });
-(async()=>{const id=localStorage.getItem('studyCoachDiagnosticSession');
+(async()=>{const supplied=new URLSearchParams(window.location.search).get('id');
+  const id=supplied===null?localStorage.getItem('studyCoachDiagnosticSession'):supplied;
+  if(supplied!==null&&!/^[1-9][0-9]*$/.test(id||'')){
+    el('message').textContent='잘못된 진단 번호입니다.';return;
+  }
   if(id&&/^[1-9][0-9]*$/.test(id))try{render(await api(`/api/diagnostics/${encodeURIComponent(id)}`))}
-  catch(e){localStorage.removeItem('studyCoachDiagnosticSession')}
+  catch(e){if(supplied===null)localStorage.removeItem('studyCoachDiagnosticSession');error(e)}
 })();
 </script></body></html>
