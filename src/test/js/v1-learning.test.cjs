@@ -25,7 +25,9 @@ function bootDiagnostic(search, response = {id: 42, completed: true, questions: 
   const calls = [];
   const navigations = [];
   const storage = new Map([['studyCoachDiagnosticSession', '99']]);
-  function node() { return {style: {}, listeners: {}, append() {}, replaceChildren() {},
+  function node() { return {style: {}, listeners: {}, children: [],
+    append(...items) { this.children.push(...items); },
+    replaceChildren(...items) { this.children = [...items]; },
     addEventListener(type, cb) { this.listeners[type] = cb; }, setAttribute() {}}; }
   const document = {getElementById(id) { if (!nodes.has(id)) nodes.set(id, node()); return nodes.get(id); },
     createElement: node, createTextNode: text => ({text})};
@@ -64,4 +66,27 @@ test('a malformed history link cannot silently reopen the wrong saved exam', asy
   assert.equal(app.calls.length, 0);
   assert.equal(app.nodes.get('message').textContent, '잘못된 진단 번호입니다.');
   assert.equal(app.storage.get('studyCoachDiagnosticSession'), '99');
+});
+
+function allText(node) {
+  return [node.textContent || '', ...(node.children || []).map(allText)].join('\n');
+}
+
+test('result distinguishes first exposure, repeated exposure and unknown legacy counts', async () => {
+  const feedback = [0, 2, null, undefined].map((count, i) => ({
+    questionId: 111 + i, topicTitle: 'Java', conceptTitle: '개념', selectedChoice: 1,
+    correctChoice: 2, correct: false, explanation: '<img src=x onerror=alert(1)>',
+    practiceQuestionId: 104, ...(count === undefined ? {} : {priorExposureCount: count})
+  }));
+  const app = bootDiagnostic('?id=42', {id: 42, completed: true, questions: [1,2,3,4],
+    feedback, correctCount: 0, limitation: '실력 판정 불가'});
+  await settle();
+  const text = allText(app.nodes.get('result'));
+  assert.match(text, /이전 노출: 0회 · 기록상 첫 노출/);
+  assert.match(text, /이전 노출: 2회 · 재노출 문항/);
+  assert.equal((text.match(/이전 노출 횟수: 기록 없음/g) || []).length, 2);
+  assert.match(text, /동일 개념 보장 아님/);
+  assert.match(text, /<img src=x onerror=alert\(1\)>/);
+  assert.equal(inline(diagnostic).includes('innerHTML'), false);
+  assert.deepEqual(app.calls, [{path: '/api/diagnostics/42', method: 'GET'}]);
 });
