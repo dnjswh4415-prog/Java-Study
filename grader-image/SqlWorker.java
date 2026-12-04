@@ -23,8 +23,10 @@ public final class SqlWorker {
         }
         String query = new String(source, StandardCharsets.UTF_8).strip();
         if (query.isBlank()) throw new IllegalArgumentException("Empty query");
-        String url = "jdbc:h2:mem:grader;DB_CLOSE_DELAY=-1";
-        try (Connection admin = DriverManager.getConnection(url, "sa", "")) {
+        // Keep the fixture database alive through the admin connection. DB_CLOSE_DELAY is
+        // an administrative URL setting, so never pass it on the restricted login.
+        String url = "jdbc:h2:mem:grader";
+        try (Connection admin = DriverManager.getConnection(url + ";DB_CLOSE_DELAY=-1", "sa", "")) {
             try (Statement statement = admin.createStatement()) {
                 statement.execute("CREATE TABLE employees (id INT PRIMARY KEY, name VARCHAR(30), department VARCHAR(30), salary INT)");
                 statement.execute("CREATE USER STUDENT PASSWORD 'local-judge-only'");
@@ -49,7 +51,7 @@ public final class SqlWorker {
                 }
             }
             try (Connection student = DriverManager.getConnection(url, "STUDENT", "local-judge-only")) {
-                // STUDENT has only SELECT on employees; H2's setReadOnly requires admin rights.
+                // STUDENT has only SELECT on employees; do not invoke admin-only settings.
                 try (Statement statement = student.createStatement()) {
                     statement.setQueryTimeout(2);
                     statement.setMaxRows(51);
