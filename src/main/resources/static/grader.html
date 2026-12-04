@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>코드 실습 · Java Study Coach V6</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172139;background:#f6f7fb}
+    *{box-sizing:border-box}body{margin:0}main{max-width:850px;margin:32px auto;padding:0 18px 50px}
+    h1{font-size:clamp(1.7rem,4vw,2.4rem)}.card{background:#fff;border:1px solid #e1e6f0;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 8px 22px #1a31580b}
+    .muted{color:#5a657e}p{line-height:1.55}a{color:#3159dd}label{display:block;font-weight:700;margin-bottom:6px}
+    select,textarea,button{font:inherit;border-radius:10px}select{padding:10px;border:1px solid #cbd3e6;width:100%;max-width:450px}
+    textarea{display:block;min-height:300px;width:100%;padding:12px;border:1px solid #cbd3e6;font:14px/1.5 ui-monospace,monospace;resize:vertical}
+    button{border:0;background:#3159dd;color:white;font-weight:700;padding:11px 18px;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+    button:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b5c9ff;outline-offset:2px}
+    #error{color:#ba3030}#result{white-space:pre-wrap;background:#eef8f1;padding:12px;border-radius:8px}#history{display:grid;gap:7px}
+    .history-row{background:#f5f7ff;padding:9px;border-radius:8px}
+  </style>
+</head>
+<body><main>
+  <p><a href="/">← 학습 홈</a> · <a href="/meetings.html">GPT × Claude 학습 회의</a></p>
+  <h1>Java·SQL 코드 실습</h1>
+  <p class="muted">코드를 제출하면 격리 컨테이너에서 실행해 정해진 테스트와 비교합니다. 코드는 <strong>GPT·Claude로 전송하지 않으며</strong> 로컬 제출 기록에 저장됩니다. 관리자 권한이나 공개 서버에서 사용하지 마세요.</p>
+  <section class="card"><h2>문제 풀이</h2>
+    <p id="availability" role="status">채점 상태 확인 중…</p>
+    <form id="form">
+      <label for="challenge">문제</label><select id="challenge" required><option value="">문제를 선택하세요</option></select>
+      <p id="description" class="muted"></p>
+      <label for="code">제출 코드 (최대 5,000자)</label><textarea id="code" minlength="1" maxlength="5000" required spellcheck="false"></textarea>
+      <p><button id="submit" type="submit">실행 및 채점</button></p>
+    </form>
+    <p id="status" role="status"></p><p id="error" role="alert"></p>
+    <p id="result" hidden aria-live="polite"></p>
+  </section>
+  <section class="card"><h2>최근 제출 기록</h2><div id="history">불러오는 중…</div></section>
+</main>
+<script>
+  const el = name => document.getElementById(name);
+  const examples = {
+    601: 'import java.util.Scanner;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner input = new Scanner(System.in);\n    long a = input.nextLong();\n    long b = input.nextLong();\n    System.out.println(a + b);\n  }\n}',
+    602: 'SELECT department, COUNT(*)\nFROM employees\nGROUP BY department;'
+  };
+  let challenges = [];
+  let enabled = false;
+  async function api(path, options) {
+    const response = await fetch(path, options);
+    if (!response.ok) throw new Error(`요청 실패 (${response.status}). 채점 이미지와 설정 또는 입력을 확인해 주세요.`);
+    return response.json();
+  }
+  async function init() {
+    try {
+      const [status, tasks] = await Promise.all([api('/api/grade/status'), api('/api/grade/challenges')]);
+      enabled = status.enabled;
+      el('availability').textContent = enabled
+        ? '격리 실행이 활성화되어 있습니다. Docker 이미지가 없는 경우 실행 요청은 실패합니다.'
+        : '격리 실행이 비활성화되어 있습니다. README의 이미지 준비 절차 후 GRADER_ENABLED=true로 실행하세요.';
+      el('submit').disabled = !enabled;
+      challenges = tasks;
+      for (const task of tasks) {
+        const option = document.createElement('option'); option.value = String(task.id);
+        option.textContent = `${task.language} · ${task.title}`; el('challenge').append(option);
+      }
+    } catch (e) { el('error').textContent = e.message; }
+    await history();
+  }
+  el('challenge').addEventListener('change', () => {
+    const task = challenges.find(item => String(item.id) === el('challenge').value);
+    el('description').textContent = task ? `${task.description} 예시: ${task.example} · 테스트 ${task.testCount}개` : '';
+    el('code').value = task ? (examples[task.id] || '') : '';
+    el('result').hidden = true;
+  });
+  async function history() {
+    try {
+      const rows = await api('/api/grade/submissions?limit=10');
+      el('history').replaceChildren();
+      if (!rows.length) el('history').textContent = '제출 기록이 없습니다.';
+      for (const row of rows) {
+        const line = document.createElement('div'); line.className = 'history-row';
+        line.textContent = `#${row.id} ${row.language} · ${row.passedTests}/${row.totalTests} 통과 · ${row.feedback}`;
+        el('history').append(line);
+      }
+    } catch (e) { el('error').textContent = e.message; }
+  }
+  el('form').addEventListener('submit', async event => {
+    event.preventDefault(); if (!enabled) return;
+    el('error').textContent = ''; el('status').textContent = '격리 컨테이너에서 채점 중…';
+    el('submit').disabled = true;
+    try {
+      const row = await api('/api/grade/submissions', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({challengeId:Number(el('challenge').value), code:el('code').value})
+      });
+      el('result').hidden = false;
+      el('result').textContent = `${row.correct ? '정답' : '재도전'} · ${row.passedTests}/${row.totalTests} 테스트 통과\n${row.feedback}`;
+      await history();
+    } catch (e) { el('error').textContent = e.message; }
+    finally { el('status').textContent = ''; el('submit').disabled = !enabled; }
+  });
+  init();
+</script>
+</body></html>
