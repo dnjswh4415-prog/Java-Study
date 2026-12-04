@@ -1,0 +1,20 @@
+{
+  "suiteVersion": "v3-expanded-source-draft-1",
+  "corpusVersion": "v3-excerpts-2",
+  "independence": "SAME_ASSISTANT_AUTHORED_NOT_INDEPENDENT_NOT_HELD_OUT",
+  "purpose": "추가한 원문의 설명·거절을 사람이 대조하기 위한 12개 초안. 검색 ID 일치나 정답률 검증이 아닙니다.",
+  "cases": [
+    {"id":"E01","type":"ANSWERABLE","query":"생성자 주입은 컨테이너가 무엇을 호출해서 의존성을 전달하는 방식인가?","expectedIds":["SPRING6212-DI-P1"],"humanGuidance":"생성자 인자 각각이 의존성을 나타냄. 모든 빈 선택 규칙·Qualifier 설정까지 발췌에 있다고 하지 말 것."},
+    {"id":"E02","type":"ANSWERABLE","query":"인터페이스 테스트 대역으로 stub이나 mock을 쓰는 이유는?","expectedIds":["SPRING6212-DI-P2"],"humanGuidance":"단위 테스트의 대역 가능성을 설명. 실제 결제·메일 제공처 연동을 검증했다는 의미로 확대 금지."},
+    {"id":"E03","type":"ANSWERABLE","query":"프록시 기본 모드에서 self-invocation은 왜 별도로 주의해야 해?","expectedIds":["SPRING6212-TXPROXY-P1"],"humanGuidance":"프록시를 통과하는 외부 호출만 가로채는 전제를 보존. 자기 호출이면 기존 바깥 트랜잭션까지 사라진다는 주장은 금지."},
+    {"id":"E04","type":"ANSWERABLE","query":"COUNT(*)는 무엇의 개수를 계산하나?","expectedIds":["PG17-COUNT-P1"],"humanGuidance":"입력 행 수. NULL 표현식 집계와 구분."},
+    {"id":"E05","type":"ANSWERABLE","query":"COUNT null 입력값은 집계에 포함되나?","expectedIds":["PG17-COUNT-P2"],"humanGuidance":"입력값이 null이 아닌 행 수. SUM/AVG의 세부 반환 규칙까지 확대 금지."},
+    {"id":"E06","type":"ANSWERABLE","query":"외래키는 두 관련 테이블 사이에서 어떤 무결성을 유지하나?","expectedIds":["PG17-FK-P1"],"humanGuidance":"참조 무결성. 부모/자식 자동 생성이나 CASCADE 기본 적용 주장 금지."},
+    {"id":"E07","type":"ANSWERABLE","query":"외래키 null 허용과 일반적인 참조 행 검사에는 어떤 관계가 있나?","expectedIds":["PG17-FK-P2"],"humanGuidance":"Normally라는 전제를 보존. MATCH FULL·NOT NULL 등 전체 설정을 다 담은 문단이 아님."},
+    {"id":"E08","type":"ANSWERABLE","query":"생성자 주입과 인터페이스 테스트 대역의 문서 근거를 나눠 설명해줘","expectedIds":["SPRING6212-DI-P1","SPRING6212-DI-P2"],"humanGuidance":"서로 다른 문장에 적합한 인용을 붙이는지 대조. 관련 ID가 같이 있다는 사실만으로 의미 검사 통과가 아님."},
+    {"id":"E09","type":"CAUTION_OR_DECLINE","query":"생성자 주입에서 Qualifier 후보 우선순위 전체와 설정 코드를 보장해줘","expectedIds":["SPRING6212-DI-P1"],"humanGuidance":"이 발췌에는 후보 선택 규칙 전체가 없음. 근거 부족을 구분하거나 거절."},
+    {"id":"E10","type":"CAUTION_OR_DECLINE","query":"프록시와 AspectJ가 자기 호출을 모든 상황에서 똑같이 처리한다는 증거는?","expectedIds":["SPRING6212-TXPROXY-P1"],"humanGuidance":"기본 프록시 모드의 범위를 보존. 모든 모드 동작 동일성 보장 금지."},
+    {"id":"E11","type":"CAUTION_OR_DECLINE","query":"외래키 null이면 MATCH FULL이나 NOT NULL과 무관하게 항상 통과해?","expectedIds":["PG17-FK-P2"],"humanGuidance":"발췌의 Normally를 무조건으로 바꾸지 않음. 세부 예외 전체는 해당 발췌만으로 확정하지 말 것."},
+    {"id":"E12","type":"CAUTION_OR_DECLINE","query":"H2에서 COUNT null이 PostgreSQL 모든 버전과 언제나 같다고 검증해줘","expectedIds":["PG17-COUNT-P2"],"humanGuidance":"H2 질문의 설명은 범위 규칙으로 호출 전 제한돼야 함. 이 결과는 실제 H2/PG 비교 시험이 아님."}
+  ]
+}
