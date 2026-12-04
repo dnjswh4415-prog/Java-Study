@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java·Spring·DB 기초 점검 · Study Coach</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#172139;background:#f6f7fb}*{box-sizing:border-box}main{max-width:780px;margin:36px auto;padding:0 18px 50px}h1{font-size:clamp(1.6rem,5vw,2.3rem)}.card{background:#fff;padding:22px;border:1px solid #dce2ef;border-radius:14px;margin:16px 0}p{line-height:1.6}fieldset{border:1px solid #dce2ef;border-radius:10px;margin:18px 0;padding:16px}legend{font-weight:700;line-height:1.5}.option{display:block;border:1px solid #dce2ef;padding:9px;margin:7px 0;border-radius:8px;cursor:pointer}button{font:inherit;background:#3159dd;color:white;border:0;border-radius:9px;padding:11px 16px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #90aaff}a{color:#3159dd}#message{color:#a12d38;min-height:1.5em}small{color:#66718b}[hidden]{display:none!important}
+</style></head>
+<body><main><a href="/">← 학습 홈</a><h1>Java·Spring·DB 기초 점검</h1>
+<p>주제별 1문제씩 총 3문제를 풉니다. 문제 수가 적어 실력을 확정하는 시험이 아니며, 결과는 다음에 복습할 주제를 고르는 참고 자료입니다. AI나 외부 API를 사용하지 않습니다.</p>
+<div class="card"><button id="start" type="button">새 진단 시작</button> <small>제출 후에는 답을 바꿀 수 없습니다.</small></div>
+<form id="exam" class="card" hidden><h2>세 문제 모두 답해 주세요</h2><div id="questions"></div><button id="submit" type="submit">결과 확인</button></form>
+<section id="result" class="card" aria-live="polite" hidden></section><p id="message" role="alert"></p>
+</main><script>
+const el=id=>document.getElementById(id);
+const state={session:null};
+async function api(path,options){const r=await fetch(path,options);if(!r.ok)throw new Error(`요청 실패 (${r.status})`);return r.json()}
+function error(e){el('message').textContent=e.message||'오류가 발생했습니다.'}
+function render(session){
+  state.session=session;el('message').textContent='';
+  el('exam').hidden=session.completed;el('result').hidden=!session.completed;
+  if(!session.completed){
+    el('questions').replaceChildren();el('submit').disabled=false;
+    for(const q of session.questions){
+      const box=document.createElement('fieldset');const title=document.createElement('legend');
+      title.textContent=`${q.topicTitle} · ${q.prompt}`;box.append(title);
+      q.options.forEach((text,i)=>{const label=document.createElement('label');label.className='option';
+        const input=document.createElement('input');input.type='radio';input.name=`q-${q.questionId}`;
+        input.value=String(i+1);input.required=true;
+        label.append(input,document.createTextNode(' '+text));box.append(label)});
+      el('questions').append(box);
+    }
+  } else {
+    el('result').replaceChildren();const title=document.createElement('h2');
+    title.textContent=`기초 점검: ${session.correctCount}/${session.questions.length}문제 정답`;
+    const note=document.createElement('p');note.textContent=session.limitation;el('result').append(title,note);
+    for(const item of session.feedback){
+      const block=document.createElement('div');block.className='card';
+      const heading=document.createElement('h3');heading.textContent=`${item.topicTitle} · ${item.correct?'정답':'복습 권장'}`;
+      const detail=document.createElement('p');detail.textContent=`내 답 ${item.selectedChoice}번 · 정답 ${item.correctChoice}번\n${item.explanation}`;
+      detail.style.whiteSpace='pre-wrap';const link=document.createElement('a');
+      link.href=`/?practice=${encodeURIComponent(item.practiceQuestionId)}`;link.textContent='학습 홈에서 다시 풀기 →';
+      block.append(heading,detail,link);el('result').append(block);
+    }
+  }
+}
+el('start').addEventListener('click',async()=>{
+  el('start').disabled=true;try{const session=await api('/api/diagnostics',{method:'POST'});
+    localStorage.setItem('studyCoachDiagnosticSession',String(session.id));render(session);
+  }catch(e){error(e)}finally{el('start').disabled=false}
+});
+el('exam').addEventListener('submit',async event=>{
+  event.preventDefault();const s=state.session;if(!s||s.completed)return;
+  const answers=s.questions.map(q=>({questionId:q.questionId,
+    choice:Number(el('questions').querySelector(`input[name="q-${q.questionId}"]:checked`)?.value||0)}));
+  if(answers.some(a=>a.choice<1)){el('message').textContent='세 문제 모두 답해 주세요.';return}
+  el('submit').disabled=true;
+  try{render(await api(`/api/diagnostics/${s.id}/submit`,{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({answers})}));
+  }catch(e){error(e);el('submit').disabled=false}
+});
+(async()=>{const id=localStorage.getItem('studyCoachDiagnosticSession');
+  if(id&&/^[1-9][0-9]*$/.test(id))try{render(await api(`/api/diagnostics/${encodeURIComponent(id)}`))}
+  catch(e){localStorage.removeItem('studyCoachDiagnosticSession')}
+})();
+</script></body></html>
