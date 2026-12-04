@@ -9,6 +9,7 @@ spring:
   sql:
     init:
       mode: always
+      schema-locations: ["classpath:schema.sql", "classpath:schema-curriculum.sql"]
       data-locations: ["classpath:data.sql", "classpath:data-curriculum.sql"]
   h2:
     console:
