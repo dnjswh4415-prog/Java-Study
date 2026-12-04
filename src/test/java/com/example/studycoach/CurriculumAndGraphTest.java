@@ -23,12 +23,12 @@ class CurriculumAndGraphTest {
 
     @Test void practiceBankHasMetadataAndSeparateHoldout() throws Exception {
         mvc.perform(get("/api/curriculum")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(15))
+                .andExpect(jsonPath("$.length()").value(20))
                 .andExpect(jsonPath("$[0].questionId").value(101))
                 .andExpect(jsonPath("$[0].correctChoice").doesNotExist());
         assertEquals(24, jdbc.queryForObject("SELECT COUNT(*) FROM question_meta WHERE track='DIAGNOSTIC'", Integer.class));
         mvc.perform(get("/api/study-plan?limit=20")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalAvailable").value(15));
+                .andExpect(jsonPath("$.totalAvailable").value(20));
     }
 
     @Test void bfsShortestPathAndInputGuard() throws Exception {
