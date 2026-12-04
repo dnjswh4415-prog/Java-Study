@@ -17,6 +17,11 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Audit V3 corpus and opt-in evaluation contracts (no model calls)
+        run: python -m unittest discover -s scripts/verification/tests -p test_local_evaluation.py -v
       - name: Check extension JavaScript and security behavior
         run: |
           node --check focus-extension/domain.js
@@ -46,6 +51,13 @@ jobs:
             done
           fi
           exit "$result"
+      - name: Keep actual-service development retrieval observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-actual-retrieval-development-report
+          path: target/v3-actual-retrieval-evaluation.json
+          if-no-files-found: warn
       - name: Test standalone Java/Spring/DB integration lab
         run: mvn -B -f labs/inventory-api/pom.xml test
       - name: Build isolated judge and test Java/SQL inside containers

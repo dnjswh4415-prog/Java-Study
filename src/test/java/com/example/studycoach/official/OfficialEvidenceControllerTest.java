@@ -31,7 +31,7 @@ class OfficialEvidenceControllerTest {
         var reviews = jdbc.queryForList("SELECT * FROM recall_review_schedules ORDER BY question_id");
         var attempts = jdbc.queryForList("SELECT * FROM attempts ORDER BY id");
         mvc.perform(get("/api/v3/evidence/catalog")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.sources.length()").value(4)).andExpect(jsonPath("$.excerptCount").value(5));
+                .andExpect(jsonPath("$.sources.length()").value(8)).andExpect(jsonPath("$.excerptCount").value(12));
         mvc.perform(get("/api/v3/evidence/search").param("query", "List.copyOf"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].excerptId").value("JAVA21-LIST-P1"))
                 .andExpect(jsonPath("$.items[0].documentVersion").value("Java SE 21"))

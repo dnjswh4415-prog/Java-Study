@@ -1,0 +1,39 @@
+{
+  "purpose": "Packaged excerpt maintenance history, not a full document mirror or proof of semantic accuracy",
+  "entries": [
+    {
+      "corpusVersion": "v3-excerpts-1",
+      "date": "2026-12-04",
+      "sourceCount": 4,
+      "excerptCount": 5,
+      "excerptIds": [
+        "JAVA21-LIST-P1",
+        "SPRING6212-TX-P1",
+        "SPRING6212-TX-P2",
+        "PG17-GROUP-P1",
+        "PG17-MULTICOLUMN-P1"
+      ],
+      "change": "PR #19 packaged quotations, PR #20 opt-in explanation"
+    },
+    {
+      "corpusVersion": "v3-excerpts-2",
+      "date": "2026-12-04",
+      "sourceCount": 8,
+      "excerptCount": 12,
+      "addedExcerptIds": [
+        "SPRING6212-DI-P1",
+        "SPRING6212-DI-P2",
+        "SPRING6212-TXPROXY-P1",
+        "PG17-COUNT-P1",
+        "PG17-COUNT-P2",
+        "PG17-FK-P1",
+        "PG17-FK-P2"
+      ],
+      "changedExistingQuoteIds": [],
+      "change": "Add DI/unit-test doubles, proxy self-invocation, COUNT, foreign-key/null excerpts; lexical particle boundaries and explicit scope hints",
+      "newSourceVerification": "Readable official pages / pinned Spring source rechecked; formatting markup removed and whitespace canonicalized, original words preserved",
+      "independentSemanticReview": false,
+      "realOllamaEvaluation": "NOT_RUN"
+    }
+  ]
+}

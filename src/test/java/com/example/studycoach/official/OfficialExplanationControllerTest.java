@@ -41,7 +41,7 @@ class OfficialExplanationControllerTest {
     private static final String GOOD = "{\"status\":\"EXPLAINED\",\"statements\":[{\"text\":\"목록 수정은 허용하지 않습니다.\",\"excerptIds\":[\"JAVA21-LIST-P1\"]}]}";
     private Map<String, Object> request() {
         var body = new LinkedHashMap<String, Object>();
-        body.put("query", "List.of"); body.put("corpusVersion", "v3-excerpts-1"); body.put("localConsent", true);
+        body.put("query", "List.of"); body.put("corpusVersion", "v3-excerpts-2"); body.put("localConsent", true);
         return body;
     }
     private Map<String, List<Map<String,Object>>> snapshot() {
@@ -77,6 +77,10 @@ class OfficialExplanationControllerTest {
         body = request(); body.put("query", "List.of\nnext"); expect(body, 400);
         body = request(); body.put("sourceId", "bad"); expect(body, 400);
         body = request(); body.put("corpusVersion", "old"); expect(body, 409);
+        body = request(); body.put("corpusVersion", "v3-excerpts-1"); expect(body, 409);
+        body = request(); body.put("query", "H2에서 인덱스가 몇 배 빨라져"); expect(body, 422);
+        body = request(); body.put("query", "Python 리스트 컴프리헨션"); expect(body, 422);
+        body = request(); body.put("query", "인덱스 펀드 수익률"); expect(body, 422);
         body = request(); body.put("query", "우주선"); expect(body, 422);
         body = request(); body.put("sourceId", "PG17-GROUP"); expect(body, 422);
         verifyNoInteractions(ollama, gpt, claude);

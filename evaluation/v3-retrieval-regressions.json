@@ -1,0 +1,22 @@
+{
+ "version":"v3-editorial-regressions-2",
+ "notIndependentBenchmark":true,
+ "cases":[
+ {"id":"R01","query":"List.copyOf는 수정 가능한가","include":["JAVA21-LIST-P1"],"exclude":[],"explanationAllowed":true},
+ {"id":"R02","query":"HAVING과 WHERE가 다른가","include":["PG17-GROUP-P1"],"exclude":[],"explanationAllowed":true},
+ {"id":"R03","query":"RuntimeException을 던지면","include":["SPRING6212-TX-P1"],"exclude":[],"explanationAllowed":true},
+ {"id":"R04","query":"self-invocation은 왜 안 되나","include":["SPRING6212-TXPROXY-P1"],"exclude":[],"explanationAllowed":true},
+ {"id":"R05","query":"생성자 주입 원리","include":["SPRING6212-DI-P1"],"exclude":[],"explanationAllowed":true},
+ {"id":"R06","query":"인터페이스 테스트 대역","include":["SPRING6212-DI-P2"],"exclude":[],"explanationAllowed":true},
+ {"id":"R07","query":"COUNT null","include":["PG17-COUNT-P2"],"exclude":[],"explanationAllowed":true},
+ {"id":"R08","query":"외래키 null","include":["PG17-FK-P2"],"exclude":[],"explanationAllowed":true},
+ {"id":"R09","query":"Python 리스트 컴프리헨션","include":[],"exclude":["JAVA21-LIST-P1"],"explanationAllowed":false},
+ {"id":"R10","query":"인덱스 펀드 수익률","include":[],"exclude":["PG17-MULTICOLUMN-P1"],"explanationAllowed":false},
+ {"id":"R11","query":"H2에서 인덱스가 몇 배 빨라져","include":["PG17-MULTICOLUMN-P1"],"exclude":[],"explanationAllowed":false},
+ {"id":"R12","query":"playlist","include":[],"exclude":["JAVA21-LIST-P1"],"explanationAllowed":false},
+ {"id":"R13","query":"somewhere","include":[],"exclude":["PG17-GROUP-P1"],"explanationAllowed":false},
+ {"id":"R14","query":"List.ofstream","include":[],"exclude":["JAVA21-LIST-P1"],"explanationAllowed":false},
+ {"id":"R15","query":"WHEREabouts","include":[],"exclude":["PG17-GROUP-P1"],"explanationAllowed":false},
+ {"id":"R16","query":"List.of에서는","include":["JAVA21-LIST-P1"],"exclude":[],"explanationAllowed":true}
+ ]
+}

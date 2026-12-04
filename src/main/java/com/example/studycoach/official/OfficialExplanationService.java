@@ -17,7 +17,7 @@ import java.util.*;
 /** Retrieval + opt-in loopback model. Citation membership is NOT semantic entailment. */
 @Service
 public class OfficialExplanationService {
-    public static final String LIMITATION = "공식 원문 발췌 5개 중 검색된 문단만 전달한 로컬 AI 설명입니다. " +
+    public static final String LIMITATION = "공식 원문 발췌 12개 중 검색된 문단만 전달한 로컬 AI 설명입니다. " +
             "검사한 것은 JSON 형식과 인용 ID의 검색 결과 포함 여부뿐입니다. " +
             "문장과 인용의 의미 일치·근거 충분성·정확성·최신성은 검증하지 않았습니다. " +
             "유효한 인용 ID가 있어도 틀린 설명일 수 있습니다. PostgreSQL 문서로 H2 동작을 단정하지 마세요.";
@@ -51,6 +51,8 @@ public class OfficialExplanationService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "자료 버전이 바뀌었거나 없습니다. 다시 검색한 뒤 요청하세요.");
         if (found.items().isEmpty())
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "수록한 발췌를 찾지 못해 모델을 호출하지 않았습니다.");
+        if (!found.explanationAllowed())
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "자료 범위 제한으로 설명을 호출하지 않았습니다. " + found.scopeNotice());
         if (!ollama.ready())
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "로컬 Ollama가 비활성화되어 있습니다. 유료 API로 자동 전환하지 않습니다.");
         String prompt;
