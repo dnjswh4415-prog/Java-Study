@@ -1,5 +1,6 @@
 package com.example.studycoach;
 
+import com.example.studycoach.ai.DiagnosticGuideService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -20,8 +21,12 @@ import java.util.List;
 @RequestMapping("/api/diagnostics")
 public class DiagnosticController {
     private final DiagnosticService service;
+    private final DiagnosticGuideService guides;
 
-    public DiagnosticController(DiagnosticService service) { this.service = service; }
+    public DiagnosticController(DiagnosticService service, DiagnosticGuideService guides) {
+        this.service = service;
+        this.guides = guides;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -36,6 +41,9 @@ public class DiagnosticController {
         return service.submit(id, submission.answers().stream()
                 .map(a -> new DiagnosticService.Answer(a.questionId(), a.choice())).toList());
     }
+
+    @PostMapping("/{id}/ai-guide")
+    public DiagnosticGuideService.Guide explain(@PathVariable long id) { return guides.explain(id); }
 
     public record Submission(@NotNull @Size(min = 3, max = 3) List<@Valid Answer> answers) {}
     public record Answer(@NotNull @Min(1) Long questionId,

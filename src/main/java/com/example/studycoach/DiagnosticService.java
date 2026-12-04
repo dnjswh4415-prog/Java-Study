@@ -12,11 +12,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** A small, deterministic starting-point check; never calls an AI provider or changes spaced repetition. */
+/** A small, deterministic starting-point check; grading never calls an AI provider or changes spaced repetition. */
 @Service
 public class DiagnosticService {
     private static final String LIMITATION =
-            "주제별 2개 전용 문항 중 1개씩, 총 3문제입니다. 실력·자격을 확정하는 시험이나 AI 진단이 아닙니다.";
+            "주제별 전용 문항 4개 중 1개씩, 총 3문제입니다. 실력·자격을 확정하거나 재응시 점수로 향상을 판정할 수 없습니다.";
     private final JdbcTemplate jdbc;
 
     public DiagnosticService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
@@ -66,11 +66,13 @@ public class DiagnosticService {
                        q.option_a, q.option_b, q.option_c, q.option_d,
                        d.selected_choice, d.is_correct, d.correct_choice_snapshot,
                        d.explanation_snapshot,
-                       (SELECT MIN(pq.id) FROM questions pq JOIN question_meta pm ON pm.question_id = pq.id
-                         WHERE pq.topic_id = q.topic_id AND pm.track = 'PRACTICE') AS linked_practice_id
+                       COALESCE(link.practice_question_id,
+                         (SELECT MIN(pq.id) FROM questions pq JOIN question_meta pm ON pm.question_id = pq.id
+                           WHERE pq.topic_id = q.topic_id AND pm.track = 'PRACTICE')) AS linked_practice_id
                   FROM diagnostic_items d
                   JOIN questions q ON q.id = d.question_id
                   JOIN topics t ON t.id = q.topic_id
+                  LEFT JOIN diagnostic_practice_links link ON link.diagnostic_question_id = q.id
                  WHERE d.session_id = ? ORDER BY d.display_order
                 """, (rs, row) -> new Item(rs.getLong("question_id"), rs.getLong("topic_id"),
                 rs.getString("topic_title"), rs.getString("prompt"),

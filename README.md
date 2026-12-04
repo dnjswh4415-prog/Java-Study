@@ -6,8 +6,8 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 
 | 단계 | 정식 목표 | 현재 범위와 한계 |
 | --- | --- | --- |
-| V1 | 학습 AI·계획·진단·기록 | 규칙 기반 계획·기록, 선택적 로컬 AI 보충 해설, 주제별 1문제 진단 시제품. 충분한 규모의 진단/포괄적 AI는 아님 |
-| V2 | 문제은행·인출 시험·복습 | Java/Spring/DB 연습 15문제, 전용 진단 6문제, 이유 기록과 자동 복습. 콘텐츠 규모 작음 |
+| V1 | 학습 AI·계획·진단·기록 | 규칙 기반 계획·기록, 선택적 로컬 AI 보충 해설, 주제별 1문제 진단. 전용 문항은 주제별 4개로 확대, 오답 주제를 새 문제 계획에 참고. 충분한 규모의 진단/포괄적 AI는 아님 |
+| V2 | 문제은행·인출 시험·복습 | Java/Spring/DB 연습 15문제, 전용 진단 12문제, 이유 기록과 자동 복습. 콘텐츠 규모 작음 |
 | V3 | 공식 문서 RAG | 직접 작성한 공식 문서 **네 건의 요약**만 오프라인 검색하여 선택적으로 로컬 Ollama에 전달. 원문 전체 색인/임베딩/사실 검증 미구현 |
 | V4 | BFS·맞춤 심화 | 수동으로 정한 개념 관계 10개를 BFS로 탐색. 사용자 숙련도 기반 개인화는 미구현 |
 | V5 | Multi-Agent 회의·검증 | 요청한 **GPT와 Claude 두 제공처만** 사용, 동의 후 GPT→Claude→GPT→Claude. 모델 자체 검토이며 독립 사실 검증 아님 |
@@ -15,14 +15,19 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 | V7 | 집중·브라우저 확장 | H2 기반 집중 기록과 선택형 Chrome 사이트 차단 시제품 |
 | V8 | 경험·전략·면접 | 기록 집계 규칙 기반 전략, 동의 후 GPT 질문→Claude 피드백. 실제 합격 판정 아님 |
 
-과거 임시 V1~V5 명칭은 위 정식 로드맵과 다릅니다. 이번 확장은 V1~V4의 **작은 시제품**이며 로드맵의 완성을 뜻하지 않습니다. 실제 사용자 PC와 유료 API 사용은 CI로 검증되지 않았습니다.
+과거 임시 V1~V5 명칭은 위 정식 로드맵과 다릅니다. 이번 보완도 V1의 **시제품 개선**이며 로드맵의 완성을 뜻하지 않습니다. 실제 사용자 PC와 유료 API 사용은 CI로 검증되지 않았습니다.
 
-## 이번 확장: 문제·진단·학습 연결·근거
+## 진단·학습 계획 (V1 보완)
 
-- `/diagnostic.html`: Java·Spring·DB별 진단 전용 2문항 중 1문항씩, 회차별 총 3문제를 순환해 선택합니다. 일괄 제출 전 정답 비공개, 제출 1회, 로컬 H2 저장. 기존 풀이·복습과 분리됩니다. 진단 전용 문항은 일반 연습 API에서 제외합니다. 재응시 점수를 숙련도 상승의 증거로 해석하면 안 됩니다.
-- `/learning-path.html`: 연습 문제 15개와 난이도·선행 개념·일부 공식 출처 메타데이터, 수동 작성 개념 연결 10개의 BFS 탐색을 표시합니다. `GET /api/curriculum`, `GET /api/concept-paths/{id}`를 사용합니다. 연결은 학습 순서이지 개인화된 실력 평가가 아닙니다.
+[자세한 사용법·한계](docs/V1_GUIDED_DIAGNOSTIC.md) · 화면: `http://127.0.0.1:8080/diagnostic.html`. Java·Spring·DB 진단 전용 문항은 각 4개(총 12개)이며 한 회차에는 주제별 1개씩 총 3개만 순환 선택합니다. 제출 전에 정답을 숨기고 한 번만 채점하며 결과는 로컬 H2에 저장합니다. 각 문항의 관련 연습 링크는 수동으로 지정했습니다. 진단 제출만으로 일반 연습 기록이나 복습 일정은 바꾸지 않습니다.
+
+가장 최근 **완료한** 진단에서 틀린 주제의 새 문제는 `GET /api/study-plan`에서 먼저 제안합니다. 예정일이 된 복습은 계속 우선합니다. 진단 점수나 반복 응시로 실력 향상을 판단할 수 없습니다. 결과 화면에서 직접 클릭하고 `LOCAL_AI_ENABLED=true`로 Ollama를 켠 경우에만 `POST /api/diagnostics/{id}/ai-guide`가 내부 문항·선택·정답·해설을 **같은 PC의 로컬 모델**에 보내 설명을 생성합니다. 해설은 진단별 로컬 DB에 캐시되며 유료 GPT·Claude로 자동 전환하지 않습니다. 생성 결과는 사실 검증된 공식 근거가 아닙니다.
+
+## 문제·학습 경로·공식 근거
+
+- `/learning-path.html`: 연습 문제 15개와 난이도·선행 개념·일부 공식 출처 메타데이터, 수동 작성 개념 연결 10개의 BFS 탐색을 표시합니다. `GET /api/curriculum`, `GET /api/concept-paths/{id}`를 사용합니다. 연결은 학습 순서이지 개인화된 실력 평가가 아닙니다. 진단 문항은 일반 연습 API에서 제외합니다.
 - `GET /api/knowledge/search?query=...`: Java 21 List, Spring 의존성 주입/트랜잭션, PostgreSQL 17 인덱스의 공식 문서 링크와 직접 쓴 요약 총 4건을 키워드로 찾습니다. `POST /api/knowledge/explain`은 선택적 Ollama가 켜졌을 때만 검색된 요약으로 학습용 문장을 생성합니다. 근거가 없으면 답하지 않으며, 반환된 링크는 **서버가 선정한 출처**일 뿐 모델 답변에 대한 문장별 검증이 아닙니다. PostgreSQL과 H2의 동작을 동일시하지 마세요. [Java 21 List](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html) · [Spring DI](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html) · [Spring 트랜잭션](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html) · [PostgreSQL 17 인덱스](https://www.postgresql.org/docs/17/indexes.html).
-- [Java·Spring·DB 재고 예약 통합 실습](labs/inventory-api/README.md): 별도 프로젝트에서 직접 REST API, 검증, 트랜잭션, SQL과 테스트를 작성하도록 돕는 **학습 명세**입니다. 이 앱에서 Spring 과제의 실행·자동 채점은 하지 않습니다.
+- [Java·Spring·DB 재고 예약 통합 실습](labs/inventory-api/README.md): **별도 Maven 프로젝트의 참고 구현과 테스트**입니다. `mvn -B -f labs/inventory-api/pom.xml test`로 독립 실행하며 기존 학습 앱에서 Spring 제출 코드의 자동 채점을 하지는 않습니다.
 
 ## 로컬 AI 실행
 

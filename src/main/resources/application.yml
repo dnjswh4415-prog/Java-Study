@@ -10,7 +10,7 @@ spring:
     init:
       mode: always
       schema-locations: ["classpath:schema.sql", "classpath:schema-curriculum.sql"]
-      data-locations: ["classpath:data.sql", "classpath:data-curriculum.sql"]
+      data-locations: ["classpath:data.sql", "classpath:data-curriculum.sql", "classpath:data-v1.sql"]
   h2:
     console:
       enabled: false
