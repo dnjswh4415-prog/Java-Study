@@ -9,8 +9,8 @@ spring:
   sql:
     init:
       mode: always
-      schema-locations: ["classpath:schema.sql", "classpath:schema-curriculum.sql", "classpath:schema-v1.sql", "classpath:schema-v1-concepts.sql", "classpath:schema-v1-variants.sql", "classpath:schema-v1-targeted-practice.sql"]
-      data-locations: ["classpath:data-v1-practice-link-backfill.sql", "classpath:data.sql", "classpath:data-curriculum.sql", "classpath:data-v1.sql", "classpath:data-v1-concepts.sql", "classpath:data-v1-variants.sql", "classpath:data-v1-targeted-practice.sql"]
+      schema-locations: ["classpath:schema.sql", "classpath:schema-curriculum.sql", "classpath:schema-v1.sql", "classpath:schema-v1-concepts.sql", "classpath:schema-v1-variants.sql", "classpath:schema-v1-targeted-practice.sql", "classpath:schema-v2-recall.sql"]
+      data-locations: ["classpath:data-v1-practice-link-backfill.sql", "classpath:data.sql", "classpath:data-curriculum.sql", "classpath:data-v1.sql", "classpath:data-v1-concepts.sql", "classpath:data-v1-variants.sql", "classpath:data-v1-targeted-practice.sql", "classpath:data-v2-recall.sql"]
   h2:
     console:
       enabled: false
