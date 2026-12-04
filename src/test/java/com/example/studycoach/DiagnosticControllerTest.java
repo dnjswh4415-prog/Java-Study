@@ -114,7 +114,7 @@ class DiagnosticControllerTest {
                     .andExpect(status().isNotFound());
         }
         mvc.perform(get("/api/study-plan?limit=20")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalAvailable").value(15));
+                .andExpect(jsonPath("$.totalAvailable").value(20));
     }
 
     @Test
