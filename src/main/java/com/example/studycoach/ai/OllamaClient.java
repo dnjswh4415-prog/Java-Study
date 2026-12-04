@@ -1,6 +1,7 @@
 package com.example.studycoach.ai;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -22,6 +23,7 @@ public class OllamaClient {
     private final boolean enabled;
     private final String model;
 
+    @Autowired
     public OllamaClient(@Value("${coach.local-ai.enabled:false}") boolean enabled,
                         @Value("${coach.local-ai.model:qwen3:8b}") String model) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
