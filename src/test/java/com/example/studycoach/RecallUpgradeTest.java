@@ -31,7 +31,7 @@ class RecallUpgradeTest {
         var oldAttempt=jdbc.queryForMap("SELECT * FROM attempts WHERE id=91001");
         var oldReview=jdbc.queryForMap("SELECT * FROM review_schedules WHERE question_id=101");
         var oldDiagnostic=jdbc.queryForMap("SELECT * FROM diagnostic_items WHERE session_id=91002");
-        run(db,"schema-v2-recall.sql","data-v2-recall.sql");
+        run(db,"schema-v2-recall.sql","schema-v2-recall-variants.sql","data-v2-recall.sql","data-v2-recall-variants.sql");
         var service=new RecallService(jdbc);
         long id=service.start(1002).id();
         service.submit(id,"내가 쓴 문자열 설명"); service.assess(id,RecallService.Rating.GOOD);
@@ -44,7 +44,7 @@ class RecallUpgradeTest {
         jdbc.update("UPDATE recall_questions SET reference_answer='new reference',prompt='new prompt' WHERE id=1002");
         for(int reopen=0;reopen<2;reopen++) {
             DataSource reopened=new SimpleDriverDataSource(new org.h2.Driver(),url,"sa","");
-            run(reopened,OLD_SCHEMA);run(reopened,"schema-v2-recall.sql");run(reopened,OLD_DATA);run(reopened,"data-v2-recall.sql");
+            run(reopened,OLD_SCHEMA);run(reopened,"schema-v2-recall.sql","schema-v2-recall-variants.sql");run(reopened,OLD_DATA);run(reopened,"data-v2-recall.sql","data-v2-recall-variants.sql");
             var again=new JdbcTemplate(reopened);
             assertEquals(oldAttempt,again.queryForMap("SELECT * FROM attempts WHERE id=91001"));
             assertEquals(oldReview,again.queryForMap("SELECT * FROM review_schedules WHERE question_id=101"));
