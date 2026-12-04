@@ -13,6 +13,8 @@ spring:
     console:
       enabled: false
 coach:
+  grader:
+    enabled: ${GRADER_ENABLED:false}
   ai:
     daily-limit: 5
     openai:
