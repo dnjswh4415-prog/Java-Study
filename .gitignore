@@ -1,4 +1,5 @@
 target/
+grader-image/lib/
 study-coach-db*.db
 study-coach-db*.trace.db
 .idea/
