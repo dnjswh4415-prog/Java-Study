@@ -52,6 +52,7 @@ public class StudyController {
                   FROM questions q
                   LEFT JOIN review_schedules r ON r.question_id = q.id
                  WHERE q.topic_id = ?
+                   AND EXISTS (SELECT 1 FROM question_meta m WHERE m.question_id = q.id AND m.track = 'PRACTICE')
                    AND (r.next_review_at <= CURRENT_TIMESTAMP OR NOT EXISTS
                        (SELECT 1 FROM attempts a WHERE a.question_id = q.id))
                  ORDER BY CASE WHEN r.next_review_at <= CURRENT_TIMESTAMP THEN 0 ELSE 1 END,
@@ -70,7 +71,8 @@ public class StudyController {
     public Question questionById(@PathVariable long questionId) {
         List<Question> questions = jdbc.query("""
                 SELECT id, topic_id, prompt, option_a, option_b, option_c, option_d
-                  FROM questions WHERE id = ?
+                  FROM questions WHERE id = ? AND id IN
+                      (SELECT question_id FROM question_meta WHERE track = 'PRACTICE')
                 """, (rs, row) -> question(rs.getLong("id"), rs.getLong("topic_id"), rs.getString("prompt"),
                 rs.getString("option_a"), rs.getString("option_b"), rs.getString("option_c"),
                 rs.getString("option_d")), questionId);
@@ -95,6 +97,7 @@ public class StudyController {
                   JOIN questions q ON q.id = r.question_id
                   JOIN topics t ON t.id = q.topic_id
                  WHERE r.next_review_at <= CURRENT_TIMESTAMP
+                   AND EXISTS (SELECT 1 FROM question_meta m WHERE m.question_id = q.id AND m.track = 'PRACTICE')
                  ORDER BY r.next_review_at, q.id
                 """, (rs, row) -> new ReviewQuestion(
                 question(rs.getLong("id"), rs.getLong("topic_id"), rs.getString("prompt"),
@@ -107,8 +110,10 @@ public class StudyController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     public AnswerResult submit(@Valid @RequestBody AnswerRequest request) {
-        List<AnswerKey> keys = jdbc.query("SELECT correct_choice, explanation FROM questions WHERE id = ?",
-                (rs, row) -> new AnswerKey(rs.getInt("correct_choice"), rs.getString("explanation")),
+        List<AnswerKey> keys = jdbc.query("""
+                SELECT correct_choice, explanation FROM questions WHERE id = ?
+                   AND id IN (SELECT question_id FROM question_meta WHERE track = 'PRACTICE')
+                """, (rs, row) -> new AnswerKey(rs.getInt("correct_choice"), rs.getString("explanation")),
                 request.questionId());
         if (keys.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "문제를 찾을 수 없습니다.");
