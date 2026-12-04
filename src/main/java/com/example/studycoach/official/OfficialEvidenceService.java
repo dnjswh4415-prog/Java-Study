@@ -11,21 +11,23 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.regex.Pattern;
 
 /** Read-only, packaged short quotations. No HTTP client, database or model is used. */
 @Service
 public class OfficialEvidenceService {
-    public static final String LIMITATION = "공식 문서 4건의 선택 발췌 5개만 편집 키워드로 찾습니다. " +
+    public static final String LIMITATION = "공식 문서 8건의 선택 발췌 12개만 편집 키워드로 찾습니다. " +
             "키워드 일치는 질문에 답할 충분한 근거라는 뜻이 아닙니다. 전체 원문 검색·의미 검색·RAG 답변·사실 검증은 아닙니다.";
     private static final Map<String, Policy> POLICIES = Map.of(
             "JAVA21-LIST", new Policy("Java SE 21", "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#unmodifiable"),
             "SPRING6212-TX", new Policy("Spring Framework 6.2.12", "https://github.com/spring-projects/spring-framework/blob/e354390837e62c77a7ac386960df33fb357724b8/framework-docs/modules/ROOT/pages/data-access/transaction/declarative/rolling-back.adoc"),
             "PG17-GROUP", new Policy("PostgreSQL 17", "https://www.postgresql.org/docs/17/queries-table-expressions.html#QUERIES-GROUP"),
-            "PG17-MULTICOLUMN", new Policy("PostgreSQL 17", "https://www.postgresql.org/docs/17/indexes-multicolumn.html#INDEXES-MULTICOLUMN"));
+            "PG17-MULTICOLUMN", new Policy("PostgreSQL 17", "https://www.postgresql.org/docs/17/indexes-multicolumn.html#INDEXES-MULTICOLUMN"),
+            "SPRING6212-DI", new Policy("Spring Framework 6.2.12", "https://github.com/spring-projects/spring-framework/blob/e354390837e62c77a7ac386960df33fb357724b8/framework-docs/modules/ROOT/pages/core/beans/dependencies/factory-collaborators.adoc"),
+            "SPRING6212-TXPROXY", new Policy("Spring Framework 6.2.12", "https://github.com/spring-projects/spring-framework/blob/e354390837e62c77a7ac386960df33fb357724b8/framework-docs/modules/ROOT/pages/data-access/transaction/declarative/annotations.adoc"),
+            "PG17-COUNT", new Policy("PostgreSQL 17", "https://www.postgresql.org/docs/17/functions-aggregate.html#FUNCTIONS-AGGREGATE-TABLE"),
+            "PG17-FK", new Policy("PostgreSQL 17", "https://www.postgresql.org/docs/17/ddl-constraints.html#DDL-CONSTRAINTS-FK"));
     private final String corpusVersion;
     private final List<SourceInfo> sources;
     private final Map<String, List<Ref>> keywordIndex;
@@ -82,9 +84,11 @@ public class OfficialEvidenceService {
         }
         String normalized = normalizeQuery(query);
         if (normalized.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "검색 키워드를 입력하세요.");
+        String scopeNotice = EvidenceQueryRules.scopeNotice(normalized);
+        boolean incompatible = EvidenceQueryRules.incompatibleTopic(normalized);
         var matches = new HashMap<Ref, List<String>>();
         keywordIndex.forEach((alias, refs) -> {
-            if (matchesAlias(normalized, alias)) for (Ref ref : refs) {
+            if (!incompatible && matchesAlias(normalized, alias)) for (Ref ref : refs) {
                 if (sourceId == null || sourceId.equals(ref.doc().sourceId()))
                     matches.computeIfAbsent(ref, ignored -> new ArrayList<>()).add(alias);
             }
@@ -96,19 +100,16 @@ public class OfficialEvidenceService {
                     d.retrievedOn(), d.attribution(), p.section(), p.locator(), p.quote(), p.textSha256(),
                     List.copyOf(entry.getValue()), entry.getValue().size());
         }).sorted(Comparator.comparingInt(Hit::keywordHits).reversed().thenComparing(Hit::excerptId)).toList();
-        return new SearchResult(query.strip(), corpusVersion, "CURATED_ALIAS_INDEX", hits.size(),
-                hits.stream().limit(limit).toList(), false, LIMITATION);
+        return new SearchResult(query.strip(), corpusVersion, "CURATED_ALIAS_INDEX_V2", hits.size(),
+                hits.stream().limit(limit).toList(), false, LIMITATION,
+                !hits.isEmpty() && scopeNotice.isEmpty(), scopeNotice);
     }
 
     private static boolean matchesAlias(String query, String alias) {
-        // Korean particles attach to nouns; English aliases must not match inside playlist or elsewhere.
-        if (alias.codePoints().anyMatch(c -> c >= 0xAC00 && c <= 0xD7A3)) return query.contains(alias);
-        return Pattern.compile("(?<![\\p{L}\\p{N}._-])" + Pattern.quote(alias) + "(?![\\p{L}\\p{N}._-])")
-                .matcher(query).find();
+        return EvidenceQueryRules.matches(query, alias);
     }
     private static String normalizeQuery(String value) {
-        return Normalizer.normalize(value, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT)
-                .replaceAll("[^\\p{L}\\p{N}._-]+", " ").strip();
+        return EvidenceQueryRules.normalize(value);
     }
     static String canonicalQuote(String value) { return value.strip().replaceAll("(?U)\\s+", " "); }
     static String sha256(String value) {
@@ -137,5 +138,6 @@ public class OfficialEvidenceService {
                       String sourceUrl, String retrievedOn, String attribution, String section, String locator,
                       String quote, String textSha256, List<String> matchedKeywords, int keywordHits) {}
     public record SearchResult(String query, String corpusVersion, String retrievalMethod, int totalMatches,
-                               List<Hit> items, boolean answerGenerated, String limitation) {}
+                               List<Hit> items, boolean answerGenerated, String limitation,
+                               boolean explanationAllowed, String scopeNotice) {}
 }
