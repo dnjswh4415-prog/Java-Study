@@ -16,7 +16,7 @@ import java.util.Map;
 @Service
 public class DiagnosticService {
     private static final String LIMITATION =
-            "주제별 1문제, 총 3문제의 기초 점검입니다. 실력·자격을 확정하는 시험이나 AI 진단이 아닙니다.";
+            "주제별 2개 전용 문항 중 1개씩, 총 3문제입니다. 실력·자격을 확정하는 시험이나 AI 진단이 아닙니다.";
     private final JdbcTemplate jdbc;
 
     public DiagnosticService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
@@ -24,24 +24,27 @@ public class DiagnosticService {
     @Transactional
     public Session start() {
         List<Seed> seeds = jdbc.query("""
-                SELECT q.id, q.correct_choice, q.explanation
-                  FROM questions q
-                 WHERE q.topic_id IN (1, 2, 3)
-                   AND q.id = (SELECT MIN(q2.id) FROM questions q2 WHERE q2.topic_id = q.topic_id)
-                 ORDER BY q.topic_id
-                """, (rs, n) -> new Seed(rs.getLong("id"), rs.getInt("correct_choice"),
-                rs.getString("explanation")));
-        if (seeds.size() != 3) {
+                SELECT q.id, q.topic_id, q.correct_choice, q.explanation
+                  FROM questions q JOIN question_meta m ON m.question_id = q.id
+                 WHERE q.topic_id IN (1, 2, 3) AND m.track = 'DIAGNOSTIC'
+                 ORDER BY q.topic_id, q.id
+                """, (rs, n) -> new Seed(rs.getLong("topic_id"), rs.getLong("id"),
+                rs.getInt("correct_choice"), rs.getString("explanation")));
+        Map<Long, List<Seed>> pools = new HashMap<>();
+        for (Seed seed : seeds) pools.computeIfAbsent(seed.topicId(), ignored -> new java.util.ArrayList<>()).add(seed);
+        if (pools.size() != 3 || !pools.keySet().containsAll(List.of(1L, 2L, 3L))
+                || pools.values().stream().anyMatch(pool -> pool.size() < 2)) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "진단에 필요한 Java·Spring·DB 문제가 모두 준비되지 않았습니다.");
+                    "진단 전용 Java·Spring·DB 문제가 모두 준비되지 않았습니다.");
         }
         KeyHolder key = new GeneratedKeyHolder();
         jdbc.update(connection -> connection.prepareStatement(
                 "INSERT INTO diagnostic_sessions DEFAULT VALUES", new String[]{"ID"}), key);
         if (key.getKey() == null) throw new IllegalStateException("진단 세션 ID가 생성되지 않았습니다.");
         long id = key.getKey().longValue();
-        for (int i = 0; i < seeds.size(); i++) {
-            Seed seed = seeds.get(i);
+        for (int i = 0; i < 3; i++) {
+            List<Seed> topicPool = pools.get((long) i + 1);
+            Seed seed = topicPool.get(Math.floorMod(id, topicPool.size()));
             jdbc.update("""
                     INSERT INTO diagnostic_items(session_id, question_id, display_order,
                                                  correct_choice_snapshot, explanation_snapshot)
@@ -62,7 +65,9 @@ public class DiagnosticService {
                 SELECT d.question_id, q.topic_id, t.title AS topic_title, q.prompt,
                        q.option_a, q.option_b, q.option_c, q.option_d,
                        d.selected_choice, d.is_correct, d.correct_choice_snapshot,
-                       d.explanation_snapshot
+                       d.explanation_snapshot,
+                       (SELECT MIN(pq.id) FROM questions pq JOIN question_meta pm ON pm.question_id = pq.id
+                         WHERE pq.topic_id = q.topic_id AND pm.track = 'PRACTICE') AS linked_practice_id
                   FROM diagnostic_items d
                   JOIN questions q ON q.id = d.question_id
                   JOIN topics t ON t.id = q.topic_id
@@ -73,7 +78,8 @@ public class DiagnosticService {
                         rs.getString("option_c"), rs.getString("option_d")),
                 rs.getObject("selected_choice", Integer.class),
                 rs.getObject("is_correct", Boolean.class),
-                rs.getInt("correct_choice_snapshot"), rs.getString("explanation_snapshot")), id);
+                rs.getInt("correct_choice_snapshot"), rs.getString("explanation_snapshot"),
+                rs.getLong("linked_practice_id")), id);
         boolean done = completed.getFirst();
         List<Question> questions = items.stream().map(item -> new Question(item.questionId(),
                 item.topicId(), item.topicTitle(), item.prompt(), item.options())).toList();
@@ -81,7 +87,7 @@ public class DiagnosticService {
         if (!done) return new Session(id, false, questions, List.of(), null, LIMITATION);
         List<Feedback> feedback = items.stream().map(item -> new Feedback(item.questionId(),
                 item.topicTitle(), item.selectedChoice(), item.correctChoice(),
-                item.isCorrect(), item.explanation(), item.questionId())).toList();
+                item.isCorrect(), item.explanation(), item.linkedPracticeId())).toList();
         int correct = (int) feedback.stream().filter(Feedback::correct).count();
         return new Session(id, true, questions, feedback, correct, LIMITATION);
     }
@@ -133,9 +139,9 @@ public class DiagnosticService {
                            int correctChoice, boolean correct, String explanation, long practiceQuestionId) {}
     public record Session(long id, boolean completed, List<Question> questions,
                           List<Feedback> feedback, Integer correctCount, String limitation) {}
-    private record Seed(long questionId, int correctChoice, String explanation) {}
+    private record Seed(long topicId, long questionId, int correctChoice, String explanation) {}
     private record Key(long questionId, int correctChoice) {}
     private record Item(long questionId, long topicId, String topicTitle, String prompt,
                         List<String> options, Integer selectedChoice, Boolean isCorrect,
-                        int correctChoice, String explanation) {}
+                        int correctChoice, String explanation, long linkedPracticeId) {}
 }

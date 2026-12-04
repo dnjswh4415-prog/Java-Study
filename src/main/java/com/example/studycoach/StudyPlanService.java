@@ -36,8 +36,9 @@ public class StudyPlanService {
                   FROM questions q
                   JOIN topics t ON t.id = q.topic_id
                   LEFT JOIN review_schedules r ON r.question_id = q.id
-                 WHERE r.next_review_at <= CURRENT_TIMESTAMP
-                    OR NOT EXISTS (SELECT 1 FROM attempts a WHERE a.question_id = q.id)
+                 WHERE (r.next_review_at <= CURRENT_TIMESTAMP
+                    OR NOT EXISTS (SELECT 1 FROM attempts a WHERE a.question_id = q.id))
+                   AND EXISTS (SELECT 1 FROM question_meta m WHERE m.question_id = q.id AND m.track = 'PRACTICE')
                 """, (rs, row) -> new Candidate(rs.getLong("id"), rs.getLong("topic_id"),
                 rs.getString("title"), rs.getString("prompt"), rs.getInt("due") == 1,
                 rs.getTimestamp("next_review_at") == null ? null : rs.getTimestamp("next_review_at").toLocalDateTime()));

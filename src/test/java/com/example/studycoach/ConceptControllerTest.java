@@ -21,8 +21,8 @@ class ConceptControllerTest {
     void seededCardsHaveReasonsExamplesMisconceptionsAndPracticeLinks() throws Exception {
         mvc.perform(get("/api/concepts"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalMatches").value(9))
-                .andExpect(jsonPath("$.items.length()").value(9));
+                .andExpect(jsonPath("$.totalMatches").value(15))
+                .andExpect(jsonPath("$.items.length()").value(15));
         mvc.perform(get("/api/concepts/101"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.topicTitle").value("Java"))
@@ -43,7 +43,7 @@ class ConceptControllerTest {
                 .andExpect(jsonPath("$.totalMatches").value(0));
         mvc.perform(get("/api/concepts?topicId=2&limit=2"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalMatches").value(3))
+                .andExpect(jsonPath("$.totalMatches").value(5))
                 .andExpect(jsonPath("$.items.length()").value(2))
                 .andExpect(jsonPath("$.items[0].topicId").value(2));
         mvc.perform(get("/api/concepts?query=없을단어"))

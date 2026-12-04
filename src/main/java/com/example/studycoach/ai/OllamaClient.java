@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
@@ -22,6 +23,7 @@ public class OllamaClient {
     private final RestClient client;
     private final boolean enabled;
     private final String model;
+    private final AtomicBoolean busy = new AtomicBoolean(false);
 
     @Autowired
     public OllamaClient(@Value("${coach.local-ai.enabled:false}") boolean enabled,
@@ -52,6 +54,10 @@ public class OllamaClient {
         if (!ready()) {
             throw new ResponseStatusException(SERVICE_UNAVAILABLE, "로컬 AI가 꺼져 있거나 모델 설정이 올바르지 않습니다.");
         }
+        if (!busy.compareAndSet(false, true)) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,
+                    "로컬 모델이 다른 요청을 처리 중입니다.");
+        }
         try {
             JsonNode response = client.post().uri("/api/chat")
                     .contentType(MediaType.APPLICATION_JSON)
@@ -77,6 +83,8 @@ public class OllamaClient {
             // Never leak model server response bodies or any user-provided reasoning.
             throw new ResponseStatusException(SERVICE_UNAVAILABLE,
                     "Ollama 연결 또는 모델 호출에 실패했습니다. 실행 상태와 설치된 모델을 확인해 주세요.");
+        } finally {
+            busy.set(false);
         }
     }
 }
