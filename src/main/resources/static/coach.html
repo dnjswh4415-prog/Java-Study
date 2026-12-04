@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학습 전략과 AI 기술 면접 · Java Study Coach V8</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172139;background:#f6f7fb}*{box-sizing:border-box}body{margin:0}main{max-width:850px;margin:30px auto;padding:0 18px 60px}
+.card{padding:22px;margin:16px 0;background:white;border:1px solid #e1e6f0;border-radius:16px;box-shadow:0 8px 22px #1a31580b}h1{font-size:clamp(1.6rem,4vw,2.3rem)}h2{margin-top:0}p,li{line-height:1.6}
+a{color:#3159dd}button{padding:9px 14px;border:1px solid #3159dd;border-radius:9px;background:#3159dd;color:#fff;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+select,textarea{font:inherit;width:100%;padding:10px;border:1px solid #becbe1;border-radius:8px}select{max-width:520px}textarea{min-height:150px;resize:vertical}
+label{display:block;font-weight:700;margin:10px 0 6px}label.inline{display:flex;gap:8px;align-items:flex-start;font-weight:500}label.inline input{margin-top:5px}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #adc3ff;outline-offset:2px}.muted{color:#5a657e}#error{color:#af3232;min-height:1.5em}.item{border:1px solid #e1e6f0;border-radius:10px;padding:12px;margin:8px 0}.feedback{white-space:pre-wrap;background:#edf2ff;border-radius:10px;padding:12px}[hidden]{display:none!important}
+</style></head><body><main>
+<p><a href="/">← 학습 홈</a> · <a href="/focus.html">집중 관리</a> · <a href="/grader.html">코드 실습</a></p>
+<h1>나의 학습 전략 · AI 기술 면접</h1>
+<p class="muted">추천은 저장된 학습 기록을 계산한 <strong>규칙 기반 제안</strong>입니다. 면접 질문은 GPT, 답변 피드백은 Claude가 작성하며 실제 면접이나 공식 문서 검증을 대신하지 않습니다.</p>
+<section class="card"><h2>경험에서 만든 다음 학습 계획</h2><p id="summary">불러오는 중…</p><div id="insights"></div><p class="muted">학습 이력이나 코드·집중 기록 전체는 AI에 보내지 않습니다. 집중 타이머 완료는 실제 집중 증명이 아닙니다.</p></section>
+<section class="card"><h2>AI 기술 면접</h2><p id="availability" role="status">설정 확인 중…</p>
+<label for="concept">면접 주제</label><select id="concept"><option value="">주제를 선택하세요</option></select>
+<p class="muted">GPT에 선택한 자체 개념 카드만 전송해 질문을 만듭니다. 하루 시작 3회까지이며 실패한 호출도 한도에 포함될 수 있습니다.</p>
+<label class="inline"><input id="ask-consent" type="checkbox"> 카드 내용을 GPT 외부 API에 보내는 데 동의합니다. 질문에 개인정보를 쓰지 않겠습니다.</label>
+<p><button id="ask" type="button">질문 만들기</button></p>
+<div id="interview" hidden><h3>면접 질문</h3><p id="question" class="feedback"></p>
+<label for="answer">내 답변 (20~2,000자)</label><textarea id="answer" minlength="20" maxlength="2000" placeholder="근거와 사례를 들어 설명해 보세요."></textarea>
+<label class="inline"><input id="answer-consent" type="checkbox"> 내 답변과 질문·카드를 Claude 외부 API에 보내 피드백받는 데 동의합니다. 민감정보는 입력하지 않았습니다.</label>
+<p><button id="submit-answer" type="button">답변 제출·피드백 받기</button></p>
+<p id="feedback" class="feedback" hidden></p></div>
+<p id="error" role="alert"></p></section>
+<section class="card"><h2>최근 면접 기록</h2><div id="history">불러오는 중…</div><p class="muted">면접 기록과 답변은 내 PC의 H2 데이터베이스에 남습니다. 다시 평가 버튼은 없으며 중복 유료 호출을 막습니다.</p></section>
+<script>
+const $=id=>document.getElementById(id);let current=null,busy=false;
+async function api(path,options){const r=await fetch(path,options);if(!r.ok)throw new Error(`요청 실패 (${r.status}). 설정·사용 한도·입력을 확인해 주세요.`);return r.json();}
+function render(){ $('ask').disabled=busy||!$('concept').value; $('submit-answer').disabled=busy||!current||current.status!=='OPEN';
+$('interview').hidden=!current;$('question').textContent=current?.question||'';
+$('feedback').hidden=!current?.feedback;$('feedback').textContent=current?.feedback||'';
+if(current && current.status!=='OPEN')$('submit-answer').disabled=true; }
+async function refresh(){try{
+const [insights,available,history,concepts]=await Promise.all([
+api('/api/v8/insights'),api('/api/v8/interviews/availability'),api('/api/v8/interviews?limit=10'),api('/api/concepts?limit=30')]);
+$('summary').textContent=`코드 제출 ${insights.codeSubmissions}회 중 정답 ${insights.correctCodeSubmissions}회 · 지난 7일 설정된 집중 ${insights.plannedFocusMinutesLast7Days}분 · 완료한 면접 ${insights.completedInterviews}회`;
+$('insights').replaceChildren();for(const item of insights.topics){const div=document.createElement('div');div.className='item';div.textContent=`${item.topicTitle} · 전체 정답 ${item.correctAttempts}/${item.totalAttempts}회 · 최근 ${item.recentCorrect}/${item.recentAttempts}회 · 기한 지난 복습 ${item.dueReviews}개 — ${item.reason}`;$('insights').append(div);}
+$('availability').textContent=`GPT ${available.gptReady?'설정됨':'미설정'} / Claude ${available.claudeReady?'설정됨':'미설정'} · 오늘 남은 면접 시작 ${available.remaining}/${available.dailyLimit}회`;
+$('history').replaceChildren();if(!history.length)$('history').textContent='아직 면접 기록이 없습니다.';
+for(const item of history){const btn=document.createElement('button');btn.type='button';btn.textContent=`#${item.id} · ${item.status} · ${item.question}`;btn.addEventListener('click',async()=>{try{current=await api(`/api/v8/interviews/${item.id}`);$('answer').value=current.answer||'';$('answer-consent').checked=false;render();}catch(e){$('error').textContent=e.message;}});$('history').append(btn);}
+if($('concept').options.length===1){for(const card of concepts.items){const option=document.createElement('option');option.value=String(card.id);option.textContent=`${card.topicTitle} · ${card.title}`;$('concept').append(option);}}
+}catch(e){$('error').textContent=e.message;}render();}
+async function post(path,body){return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+$('concept').addEventListener('change',render);
+$('ask').addEventListener('click',async()=>{if(busy)return;if(!$('ask-consent').checked){$('error').textContent='외부 전송 동의가 필요합니다.';return;}
+busy=true;$('error').textContent='';render();try{current=await post('/api/v8/interviews',{conceptId:Number($('concept').value),consentToExternalAI:true});$('answer').value='';$('answer-consent').checked=false;await refresh();}catch(e){$('error').textContent=e.message;}finally{busy=false;render();}});
+$('submit-answer').addEventListener('click',async()=>{if(busy||!current||current.status!=='OPEN')return;if(!$('answer-consent').checked){$('error').textContent='답변 외부 전송 동의가 필요합니다.';return;}
+const answer=$('answer').value.trim();if(answer.length<20||answer.length>2000){$('error').textContent='답변은 20~2,000자여야 합니다.';return;}
+busy=true;$('error').textContent='';render();try{current=await post(`/api/v8/interviews/${current.id}/answer`,{answer,consentToExternalAI:true});await refresh();}catch(e){$('error').textContent=e.message;try{current=await api(`/api/v8/interviews/${current.id}`);}catch(_){/* preserve form */}}finally{busy=false;render();}});
+refresh();
+</script></main></body></html>
