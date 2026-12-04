@@ -78,15 +78,18 @@ class DiagnosticControllerTest {
     void gradesOnceReopensResultAndNeverChangesPracticeOrCallsAnyModel() throws Exception {
         JsonNode session = start();
         long id = session.path("id").asLong();
+        Map<Integer,Integer> answerKey = Map.of(111,2,112,3,211,3,212,2,311,1,312,2);
+        List<Integer> choices = new java.util.ArrayList<>();
+        for (JsonNode q : session.path("questions")) choices.add(answerKey.get(q.path("questionId").asInt()));
         mvc.perform(post("/api/diagnostics/{id}/submit", id).contentType(MediaType.APPLICATION_JSON)
-                .content(payload(session, List.of(1, 1, 1))))
+                .content(payload(session, choices)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.completed").value(true))
-                .andExpect(jsonPath("$.correctCount").value(2))
+                .andExpect(jsonPath("$.correctCount").value(3))
                 .andExpect(jsonPath("$.feedback.length()").value(3))
-                .andExpect(jsonPath("$.feedback[0].correctChoice").value(1))
-                .andExpect(jsonPath("$.feedback[2].correct").value(false));
+                .andExpect(jsonPath("$.feedback[0].practiceQuestionId").value(101))
+                .andExpect(jsonPath("$.feedback[2].correct").value(true));
         mvc.perform(get("/api/diagnostics/{id}", id)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.correctCount").value(2));
+                .andExpect(jsonPath("$.correctCount").value(3));
         mvc.perform(post("/api/diagnostics/{id}/submit", id).contentType(MediaType.APPLICATION_JSON)
                 .content(payload(session, List.of(2, 2, 2))))
                 .andExpect(status().isConflict());
@@ -97,6 +100,18 @@ class DiagnosticControllerTest {
         verify(gpt, never()).respond(anyString(), anyString());
         verify(claude, never()).respond(anyString(), anyString());
         verify(ollama, never()).explain(anyString(), anyString());
+    }
+
+    @Test
+    void holdoutQuestionsDoNotAppearInPracticeOrAllowEarlyAnswerReveal() throws Exception {
+        for (int id : List.of(111,112,211,212,311,312)) {
+            mvc.perform(get("/api/questions/{id}", id)).andExpect(status().isNotFound());
+            mvc.perform(post("/api/attempts").contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"questionId\":"+id+",\"choice\":1}"))
+                    .andExpect(status().isNotFound());
+        }
+        mvc.perform(get("/api/study-plan?limit=20")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalAvailable").value(15));
     }
 
     @Test
