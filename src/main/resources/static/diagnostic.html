@@ -5,7 +5,7 @@
 :root{font-family:system-ui,sans-serif;color:#172139;background:#f6f7fb}*{box-sizing:border-box}main{max-width:780px;margin:36px auto;padding:0 18px 50px}h1{font-size:clamp(1.6rem,5vw,2.3rem)}.card{background:#fff;padding:22px;border:1px solid #dce2ef;border-radius:14px;margin:16px 0}p{line-height:1.6}fieldset{border:1px solid #dce2ef;border-radius:10px;margin:18px 0;padding:16px}legend{font-weight:700;line-height:1.5}.option{display:block;border:1px solid #dce2ef;padding:9px;margin:7px 0;border-radius:8px;cursor:pointer}button{font:inherit;background:#3159dd;color:white;border:0;border-radius:9px;padding:11px 16px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #90aaff}a{color:#3159dd}#message{color:#a12d38;min-height:1.5em}small{color:#66718b}[hidden]{display:none!important}
 </style></head>
 <body><main><a href="/">← 학습 홈</a> · <a href="/learning-path.html">학습 경로</a><h1>Java·Spring·DB 기초 점검</h1>
-<p>주제별 진단 전용 2문제 중 1문제씩 총 3문제를 풉니다. 문제 수가 적어 실력을 확정하는 시험이 아니며, 결과는 다음에 복습할 주제를 고르는 참고 자료입니다. AI나 외부 API를 사용하지 않습니다.</p>
+<p>Java·Spring·DB 각 1문제씩 총 3문제를 풉니다. 주제별 전용 문항 4개 중 한 개씩 순환합니다. 이 정도의 표본과 반복 응시로는 실력 향상이나 자격을 판정할 수 없습니다. 기본 결과와 학습 계획은 규칙 기반이며 AI 없이 작동합니다. <a href="https://github.com/dnjswh4415-prog/Java-Study/blob/main/docs/V1_GUIDED_DIAGNOSTIC.md" rel="noopener noreferrer" target="_blank">변경 범위와 사용법</a></p>
 <div class="card"><button id="start" type="button">새 진단 시작</button> <small>제출 후에는 답을 바꿀 수 없습니다.</small></div>
 <form id="exam" class="card" hidden><h2>세 문제 모두 답해 주세요</h2><div id="questions"></div><button id="submit" type="submit">결과 확인</button></form>
 <section id="result" class="card" aria-live="polite" hidden></section><p id="message" role="alert"></p>
@@ -37,10 +37,27 @@ function render(session){
       const heading=document.createElement('h3');heading.textContent=`${item.topicTitle} · ${item.correct?'정답':'복습 권장'}`;
       const detail=document.createElement('p');detail.textContent=`내 답 ${item.selectedChoice}번 · 정답 ${item.correctChoice}번\n${item.explanation}`;
       detail.style.whiteSpace='pre-wrap';const link=document.createElement('a');
-      link.href=`/?practice=${encodeURIComponent(item.practiceQuestionId)}`;link.textContent='같은 주제 연습 문제 풀기 →';
+      link.href=`/?practice=${encodeURIComponent(item.practiceQuestionId)}`;link.textContent='관련 연습 문제 풀기 →';
       block.append(heading,detail,link);el('result').append(block);
     }
+    const hint=document.createElement('p');
+    hint.textContent='선택 기능: LOCAL_AI_ENABLED=true와 설치된 Ollama 모델이 있을 때만 해설을 생성합니다. 내부 문항·선택·정답·해설이 로컬 모델에 전달되고 결과는 로컬 DB에 보관됩니다. GPT·Claude로 전송하지 않으며, 생성 내용은 사실 검증되지 않았습니다.';
+    const guideButton=document.createElement('button');guideButton.type='button';
+    guideButton.textContent='로컬 AI 진단 해설 요청';guideButton.addEventListener('click',()=>requestGuide(session.id,guideButton));
+    const guide=document.createElement('div');guide.id='ai-guide';guide.setAttribute('aria-live','polite');
+    el('result').append(hint,guideButton,guide);
   }
+}
+async function requestGuide(id,button){
+  button.disabled=true;el('message').textContent='';
+  try{
+    const guide=await api(`/api/diagnostics/${encodeURIComponent(id)}/ai-guide`,{method:'POST'});
+    const node=el('ai-guide');node.replaceChildren();
+    const heading=document.createElement('h3');heading.textContent=`로컬 AI 해설 (${guide.model}${guide.cached?' · 저장된 결과':''})`;
+    const detail=document.createElement('p');detail.textContent=guide.guidance;detail.style.whiteSpace='pre-wrap';
+    const note=document.createElement('small');note.textContent=guide.limitation;
+    node.append(heading,detail,note);
+  }catch(e){error(e)}finally{button.disabled=false}
 }
 el('start').addEventListener('click',async()=>{
   el('start').disabled=true;try{const session=await api('/api/diagnostics',{method:'POST'});
