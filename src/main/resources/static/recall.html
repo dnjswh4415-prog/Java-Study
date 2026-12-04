@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V2 인출 연습 · Study Coach</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#172139;background:#f6f7fb}*{box-sizing:border-box}main{max-width:900px;margin:30px auto;padding:0 18px 60px}a{color:#3159dd}p,li{line-height:1.65}.card{background:white;border:1px solid #e2e6f0;border-radius:14px;padding:22px;margin:18px 0}button{font:inherit;padding:9px 14px;border:1px solid #3159dd;border-radius:8px;background:#3159dd;color:white;cursor:pointer;margin:4px}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #aac0ff;outline-offset:2px}textarea{font:inherit;width:100%;min-height:170px;padding:12px;border:1px solid #cbd3e6;border-radius:8px}.muted{color:#505a74}.preserve{white-space:pre-wrap;overflow-wrap:anywhere}#message{color:#b73535;min-height:1.5em}[hidden]{display:none!important}h2{font-size:1.25rem}li{margin:12px 0}.row{display:flex;gap:8px;flex-wrap:wrap}
+</style></head><body><main>
+<p><a href="/">← 객관식 학습 홈</a> · <a href="/v1-learning.html">V1 학습 흐름</a></p>
+<h1>V2 · 선택지 없이 기억에서 꺼내기</h1>
+<p>Java·Spring·DB의 내부 작성 인출 문제 12개입니다. 먼저 내 답을 저장한 뒤 참고 답안·점검 기준을 보고 <strong>자기평가</strong>합니다. 자동 정오답 채점이나 AI 평가가 아니며, 자기평가를 실력 점수로 계산하지 않습니다.</p>
+<p class="muted">답변은 로컬 H2에 저장되며 외부 AI로 보내지 않습니다. 개인정보·비밀은 쓰지 마세요. 객관식 20문제·기존 일일 목표·정답률과는 별도 기록입니다.</p>
+<p id="message" role="alert" aria-live="polite"></p>
+<section class="card"><h2>1. 인출 문제 선택</h2><p class="muted">기한 복습 → 새 문제 → 조기 연습 순서입니다. 미완료 기록이 있으면 이어서 엽니다. 참고 답안은 제출 전에 이 화면/API로 제공하지 않습니다.</p><button id="refresh" type="button">목록·기록 새로고침</button><ol id="questions"></ol></section>
+<section id="session" class="card" hidden aria-labelledby="session-title"><h2 id="session-title"></h2><p id="prompt" class="preserve"></p><p id="version" class="muted"></p>
+<form id="answer-form"><label for="answer">내 답변 (1~3000자, 제출 후 수정 불가)</label><textarea id="answer" required maxlength="3000"></textarea><button id="submit" type="submit">내 답 저장 후 참고 답안 보기</button></form>
+<div id="feedback" hidden><h3>내부 작성 참고 답안</h3><p id="reference" class="preserve"></p><h3>직접 비교할 점검 기준</h3><p id="rubric" class="preserve"></p><p><a id="practice">연결된 객관식 연습 열기</a></p>
+<div id="assessment"><h3>2. 자기평가 저장</h3><p>못 떠올림 → 1일, 부분적으로 떠올림 → 2일, 핵심을 설명함 → 연속 자기평가에 따라 2·5·14일 후 복습합니다. 조기 연습의 부분/핵심 평가는 기한·연속 횟수를 늘리지 않습니다. 조기 ‘못 떠올림’은 횟수를 초기화하고 기한을 앞당길 수 있습니다.</p><div class="row"><button type="button" data-rating="AGAIN">못 떠올림</button><button type="button" data-rating="HARD">부분적으로 떠올림</button><button type="button" data-rating="GOOD">핵심을 설명함</button></div></div>
+<p id="outcome" aria-live="polite"></p><p id="limitation" class="muted"></p></div>
+<button id="reload-session" type="button">이 기록 다시 불러오기</button></section>
+<section class="card"><h2>3. 최근 인출 기록 (최대 20개)</h2><p class="muted">답 제출 전·자기평가 대기·저장을 구분합니다. 재조회는 응시나 자기평가를 새로 생성하지 않습니다.</p><ul id="history"></ul></section>
+</main><script src="/recall.js"></script></body></html>
