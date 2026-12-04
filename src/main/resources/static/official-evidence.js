@@ -68,10 +68,11 @@ async function loadCatalog() {
   }
 }
 function renderResult(data) {
-  if (!Array.isArray(data.items) || data.answerGenerated !== false) throw new Error('발췌 검색 응답을 확인할 수 없습니다.');
+  if (!Array.isArray(data.items) || data.answerGenerated !== false || typeof data.explanationAllowed !== 'boolean' || typeof data.scopeNotice !== 'string') throw new Error('발췌 검색 응답을 확인할 수 없습니다.');
   el('evidence-results').replaceChildren();
   el('evidence-status').textContent = `‘${data.query}’ · 일치 ${data.totalMatches}개 중 ${data.items.length}개 표시 · ${data.corpusVersion}`;
   text(el('evidence-results'), 'p', data.limitation);
+  if (data.scopeNotice) text(el('evidence-results'), 'p', data.scopeNotice);
   if (!data.items.length) text(el('evidence-results'), 'p', '수록한 키워드에서 찾지 못했습니다. 범위 밖 주제를 추측해 답하지 않습니다.');
   for (const item of data.items) {
     const article = text(el('evidence-results'), 'article', ''); article.id = 'quote-' + item.excerptId;
@@ -84,8 +85,9 @@ function renderResult(data) {
     const details = text(article, 'details', ''); text(details, 'summary', '저장 발췌 SHA-256 확인');
     text(details, 'code', item.textSha256); sourceLink(article, item.sourceUrl);
   }
-  lastSearch = {query: data.query, corpusVersion: data.corpusVersion, sourceId: el('evidence-source').value || null, items: data.items};
-  clearExplanation(); el('explanation-panel').hidden = !data.items.length;
+  lastSearch = data.explanationAllowed && data.items.length ?
+    {query: data.query, corpusVersion: data.corpusVersion, sourceId: el('evidence-source').value || null, items: data.items} : null;
+  clearExplanation(); el('explanation-panel').hidden = !lastSearch;
 }
 function renderExplanation(data, selected) {
   const allowed = new Set(selected.items.map(item => item.excerptId));

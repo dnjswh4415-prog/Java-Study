@@ -26,7 +26,7 @@ class OfficialExplanationServiceTest {
             {"status":"EXPLAINED","statements":[{"text":"목록은 수정 불가이지만 원소는 가변일 수 있습니다.","excerptIds":["JAVA21-LIST-P1"]}]}
             """;
     private OfficialExplanationService.Request request(String query) {
-        return new OfficialExplanationService.Request(query, null, "v3-excerpts-1", true);
+        return new OfficialExplanationService.Request(query, null, "v3-excerpts-2", true);
     }
     @BeforeEach void ready() { when(ollama.ready()).thenReturn(true); when(ollama.model()).thenReturn("qwen3:4b"); }
 
@@ -50,14 +50,21 @@ class OfficialExplanationServiceTest {
     }
 
     @Test void consentVersionFilterAndEmptySearchFailBeforeAnyModelCall() {
-        assertStatus(400, () -> service.explain(new OfficialExplanationService.Request("List.of", null, "v3-excerpts-1", false)));
+        assertStatus(400, () -> service.explain(new OfficialExplanationService.Request("List.of", null, "v3-excerpts-2", false)));
         assertStatus(409, () -> service.explain(new OfficialExplanationService.Request("List.of", null, "old", true)));
         assertStatus(400, () -> service.explain(request("List.of\nnext")));
         assertStatus(422, () -> service.explain(request("우주선")));
-        assertStatus(422, () -> service.explain(new OfficialExplanationService.Request("List.of", "PG17-GROUP", "v3-excerpts-1", true)));
+        assertStatus(422, () -> service.explain(new OfficialExplanationService.Request("List.of", "PG17-GROUP", "v3-excerpts-2", true)));
+        assertStatus(422, () -> service.explain(request("H2에서 인덱스가 몇 배 빨라져")));
+        assertStatus(422, () -> service.explain(request("Python 리스트 컴프리헨션")));
+        assertStatus(422, () -> service.explain(request("인덱스 펀드 수익률")));
         verify(ollama, never()).ready(); verify(ollama, never()).explain(anyString(), anyString());
     }
 
+    @Test void previousCorpusVersionIsRejectedBeforeModelCall() {
+        assertStatus(409, () -> service.explain(new OfficialExplanationService.Request("List.of", null, "v3-excerpts-1", true)));
+        verifyNoInteractions(ollama);
+    }
     @Test void disabledBusyAndConnectionFailureNeverTriggerRetryOrFallback() {
         when(ollama.ready()).thenReturn(false);
         assertStatus(503, () -> service.explain(request("List.of")));
