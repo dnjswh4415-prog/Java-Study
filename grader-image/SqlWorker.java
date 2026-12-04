@@ -4,10 +4,12 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.h2.api.ErrorCode;
 
 /** Disposable SQL test worker, run ONLY inside the offline resource-limited container. */
 public final class SqlWorker {
@@ -46,11 +48,21 @@ public final class SqlWorker {
                     insert.setInt(1, Integer.parseInt(row[0]));
                     insert.setString(2, row[1]);
                     insert.setString(3, row[2]);
-                    insert.setInt(4, Integer.parseInt(row[3]));
+                    insert.setInt(4, Integer.parseInt(row[3]);
                     insert.executeUpdate();
                 }
             }
             try (Connection student = DriverManager.getConnection(url, "STUDENT", "local-judge-only")) {
+                // Verify the actual database privilege, not just executeQuery rejecting DML.
+                // The WHERE clause changes no data even if the privilege is accidentally granted.
+                try (Statement probe = student.createStatement()) {
+                    try {
+                        probe.executeUpdate("UPDATE employees SET salary = salary + 1 WHERE id = -1");
+                        throw new SecurityException("SQL worker account unexpectedly has write access");
+                    } catch (SQLException denied) {
+                        if (denied.getErrorCode() != ErrorCode.NOT_ENOUGH_RIGHTS_FOR_1) throw denied;
+                    }
+                }
                 // STUDENT has only SELECT on employees; do not invoke admin-only settings.
                 try (Statement statement = student.createStatement()) {
                     statement.setQueryTimeout(2);
