@@ -28,7 +28,8 @@ class LocalTutorDisabledTest {
     @Test
     void defaultDisabledNoPaidFallback() throws Exception {
         mvc.perform(get("/api/local-ai/availability"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.enabled").value(false));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.enabled").value(false))
+                .andExpect(jsonPath("$.model").value("qwen3:4b"));
         mvc.perform(post("/api/local-ai/explanations").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"attemptId\":1}"))
                 .andExpect(status().isServiceUnavailable());

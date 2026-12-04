@@ -25,7 +25,7 @@ public class OllamaClient {
 
     @Autowired
     public OllamaClient(@Value("${coach.local-ai.enabled:false}") boolean enabled,
-                        @Value("${coach.local-ai.model:qwen3:8b}") String model) {
+                        @Value("${coach.local-ai.model:qwen3:4b}") String model) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2_000);
         factory.setReadTimeout(120_000); // first model load may take time

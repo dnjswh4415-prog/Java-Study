@@ -17,10 +17,10 @@
 
 ## 선택적 로컬 LLM: 풀이 후 보충 해설 (시제품)
 
-RAM 32GB·RTX 4060을 쓰는 단일 사용자 PC를 가정합니다. GPU가 RTX 4060인지 4060 Ti(8/16GB)인지, 다른 프로그램의 VRAM 점유량은 확인되지 않았습니다. **시작 모델은 `qwen3:8b`**(Ollama 배포 파일 약 5.2GB, Q4_K_M). 파일 크기가 실행 시 VRAM 총량과 같지는 않으므로 실제 속도·GPU 적재 여부는 사용자 PC에서 확인해야 합니다. 메모리 부족·속도 문제면 `qwen3:4b`(약 2.5GB)로 낮추세요. 모델 자료: [Qwen3 8B](https://ollama.com/library/qwen3:8b), [Qwen3 4B](https://ollama.com/library/qwen3:4b).
+RAM 32GB·RTX 4060을 쓰는 단일 사용자 PC를 가정합니다. GPU가 RTX 4060인지 4060 Ti(8/16GB)인지, 다른 프로그램의 VRAM 점유량은 확인되지 않았습니다. **기본 모델은 `qwen3:4b`**(Ollama 배포 파일 약 2.5GB, Q4_K_M)입니다. 4060의 실제 VRAM과 다른 프로그램의 점유량을 모르는 상태에서는 가볍게 시작하는 편이 안전합니다. 파일 크기가 실행 시 VRAM 총량과 같지는 않으므로 실제 속도·GPU 적재 여부는 사용자 PC에서 확인하세요. 여유가 있고 설명 품질을 더 시험해 보고 싶으면 `qwen3:8b`(배포 파일 약 5.2GB)로 바꿀 수 있습니다. 모델 자료: [Qwen3 4B](https://ollama.com/library/qwen3:4b), [Qwen3 8B](https://ollama.com/library/qwen3:8b).
 
-1. [Ollama](https://ollama.com/download)를 PC에 설치하고 **같은 PC의 로컬 서버**를 실행하세요(기본 주소 `127.0.0.1:11434`). `ollama pull qwen3:8b`로 모델을 미리 내려받으세요. 이미 Ollama가 실행 중이면 `ollama serve`를 중복으로 켜지 않습니다.
-2. Java 21·Maven 환경에서 앱 실행 시 환경변수 `LOCAL_AI_ENABLED=true`를 설정하세요. 모델 변경 시 `OLLAMA_MODEL=qwen3:4b`처럼 지정합니다. 예: macOS/Linux 셸 `LOCAL_AI_ENABLED=true mvn spring-boot:run`; PowerShell `$env:LOCAL_AI_ENABLED='true'; mvn spring-boot:run`. 기본값은 **꺼짐**이며 `OLLAMA_MODEL` 기본값은 `qwen3:8b`입니다. 모델 미설치/연결 실패 시 503 응답을 내고 **GPT·Claude 유료 API로 자동 전환하지 않습니다**.
+1. [Ollama](https://ollama.com/download)를 PC에 설치하고 **같은 PC의 로컬 서버**를 실행하세요(기본 주소 `127.0.0.1:11434`). `ollama pull qwen3:4b`로 모델을 미리 내려받으세요. 이미 Ollama가 실행 중이면 `ollama serve`를 중복으로 켜지 않습니다.
+2. Java 21·Maven 환경에서 앱 실행 시 환경변수 `LOCAL_AI_ENABLED=true`를 설정하세요. 더 큰 모델을 시험하려면 별도로 다운로드한 뒤 `OLLAMA_MODEL=qwen3:8b`처럼 지정합니다. 예: macOS/Linux 셸 `LOCAL_AI_ENABLED=true mvn spring-boot:run`; PowerShell `$env:LOCAL_AI_ENABLED='true'; mvn spring-boot:run`. 기본값은 **꺼짐**이며 `OLLAMA_MODEL` 기본값은 `qwen3:4b`입니다. 모델 미설치/연결 실패 시 503 응답을 내고 **GPT·Claude 유료 API로 자동 전환하지 않습니다**.
 3. `http://127.0.0.1:8080/local-tutor.html`에서 문제를 풀고 이유를 제출한 뒤 **로컬 AI 보충 해설 요청** 버튼을 누르세요. 기존 학습 홈의 문제 풀이 기능은 그대로 유지됩니다. 문제·선택지·정답·내부 해설·내부 개념 카드·학습자가 적은 이유가 **같은 PC의 Ollama**로 보내집니다. 외부 GPT/Claude에는 보내지지 않으나 로컬 프로세스 및 파일 접근 권한이 있는 프로그램에는 노출될 수 있으므로 비밀/개인정보는 입력하지 마세요. 생성된 해설은 풀이별로 H2 파일 DB에 캐시되어 같은 풀이를 재요청하면 다시 생성하지 않습니다. 한 번에 한 요청만 처리합니다.
 
 `GET /api/local-ai/availability`는 **설정 활성 여부**만 표시하며 Ollama 연결/설치 여부를 검증하지 않습니다. `POST /api/local-ai/explanations`에 `{"attemptId":123}`을 보내면 해당 **제출된 풀이**에 대해서만 생성합니다. 답 제출 응답에 `attemptId`가 추가되었습니다. 정답 판정은 기존 DB 정답표가 담당하며 모델 출력이 판정을 덮어쓰지 않습니다. 내부 개념 카드/문제 기반일 뿐 **공식 문서 검색(RAG)·출처 검증이 아니며** 모델의 환각 가능성이 있습니다. HTTP 호출 규격은 [Ollama Chat API](https://docs.ollama.com/api/chat)를 따릅니다. CI는 모의 Ollama 응답으로 시험하며 실제 사용자 GPU·Ollama 동작은 아직 검증되지 않았습니다.

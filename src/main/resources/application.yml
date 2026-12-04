@@ -15,7 +15,7 @@ spring:
 coach:
   local-ai:
     enabled: ${LOCAL_AI_ENABLED:false}
-    model: ${OLLAMA_MODEL:qwen3:8b}
+    model: ${OLLAMA_MODEL:qwen3:4b}
   grader:
     enabled: ${GRADER_ENABLED:false}
   ai:
