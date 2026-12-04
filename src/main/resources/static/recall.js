@@ -4,6 +4,7 @@ const labels = {AGAIN: '못 떠올림', HARD: '부분적으로 떠올림', GOOD:
 const statuses = {OPEN: '답 제출 전', ANSWERED: '자기평가 대기', ASSESSED: '자기평가 저장'};
 let currentId = null;
 let busy = false;
+const selectedQuestion = new URLSearchParams(window.location.search).get('questionId');
 async function api(path, options) {
   const response = await fetch(path, options);
   if (!response.ok) throw new Error(`요청 실패 (${response.status}). 저장 요청이었다면 이 기록을 다시 불러와 상태를 확인하세요.`);
@@ -29,7 +30,9 @@ function render(session) {
   el('session').hidden = false;
   el('session-title').textContent = `${session.topicTitle} · ${session.title} · ${statuses[session.status]}`;
   el('prompt').textContent = session.prompt;
-  el('version').textContent = session.version;
+  const difficulty = {FOUNDATION: '기초', APPLICATION: '적용'}[session.difficulty] || '분류 기록 없음';
+  const exposure = session.previousExposures == null ? '기록 없음' : `${session.previousExposures}회`;
+  el('version').textContent = `${session.version} · 편집 분류: ${difficulty} · 시작 전 같은 문항 노출: ${exposure}`;
   el('answer').value = session.answer || '';
   el('answer').disabled = session.status !== 'OPEN';
   el('submit').disabled = session.status !== 'OPEN';
@@ -47,12 +50,14 @@ function render(session) {
 async function lists() {
   const [questions, history] = await Promise.all([api('/api/recall/questions'), api('/api/recall/sessions?limit=20')]);
   el('questions').replaceChildren();
-  for (const question of questions) {
+  const visible = selectedQuestion === null ? questions : questions.filter(q => String(q.id) === selectedQuestion);
+  if (selectedQuestion !== null && visible.length === 0) el('message').textContent = '선택한 인출 개념을 찾을 수 없습니다. 전체 목록으로 돌아가세요.';
+  for (const question of visible) {
     const li = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
     const category = {REVIEW: '기한 복습', NEW: '새 문제', EARLY: '조기 연습'}[question.category];
-    button.textContent = `${category} · ${question.topicTitle} · ${question.title}`;
+    button.textContent = `${category} · ${question.topicTitle} · ${question.title} · ${question.variantCount || 1}문항 중 시작/재개`;
     button.addEventListener('click', () => action(async () => {
       render(await post('/api/recall/sessions', {questionId: question.id}));
       await lists();
@@ -86,6 +91,9 @@ el('reload-session').addEventListener('click', () => action(async () => { if (cu
 async function boot() {
   const id = new URLSearchParams(window.location.search).get('id');
   if (id !== null && !safeId(id)) { el('message').textContent = '잘못된 인출 기록 번호입니다.'; return; }
+  if ((selectedQuestion !== null && !safeId(selectedQuestion)) || (id !== null && selectedQuestion !== null)) {
+    el('message').textContent = '잘못된 인출 개념 번호 또는 중복된 조회 조건입니다.'; return;
+  }
   await action(async () => { if (id !== null) render(await api(`/api/recall/sessions/${Number(id)}`)); await lists(); });
 }
 boot();
