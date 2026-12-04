@@ -107,6 +107,9 @@ class MistakeControllerTest {
         answer(101, 1, "매개변수 목록으로 구별합니다");
         answer(102, 2, "인터페이스에 의존하면 교체하기 쉽습니다");
         answer(103, 3, "불변 리스트라서 예외가 발생합니다");
-        mvc.perform(get("/api/topics/1/next")).andExpect(status().isNotFound());
+        // Two new practice questions remain available; scheduled old ones stay hidden.
+        mvc.perform(get("/api/topics/1/next"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(104));
     }
 }
