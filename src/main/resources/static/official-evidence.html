@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V3 공식 원문 발췌 검색</title>
+<style>:root{font-family:system-ui,sans-serif;background:#f6f7fb;color:#172139}main{max-width:900px;margin:32px auto;padding:0 18px}section,article{background:white;border:1px solid #dce2ef;border-radius:12px;padding:18px;margin:14px 0}input,select,button{font:inherit;padding:10px;max-width:100%;box-sizing:border-box}input{width:100%;margin:8px 0}button{background:#3159dd;color:white;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.5}a{color:#3159dd}blockquote{margin:12px 0;padding:14px;border-left:4px solid #3159dd;background:#f4f6fc;line-height:1.7}p,code{overflow-wrap:anywhere;line-height:1.6}.muted{color:#4b5870}[hidden]{display:none!important}</style>
+<script src="/official-evidence.js" defer></script></head><body><main>
+<nav><a href="/">홈</a> · <a href="/study-hub.html">학습 모아보기</a> · <a href="/learning-path.html">기존 자료·학습 경로</a></nav>
+<h1>공식 원문 발췌 검색 <small>V3 첫 기반</small></h1>
+<p>공식 문서 <strong>4건의 짧은 발췌 5개</strong>를 편집한 키워드로 찾습니다. 영문은 공식 원문 인용이며, 한글 문단 위치·키워드는 내부 편집 정보입니다. 전체 원문 검색·의미 검색·RAG 답변은 아직 아닙니다.</p>
+<p class="muted">키워드가 일치해도 질문을 해결할 충분한 근거라는 뜻은 아닙니다. 해시는 저장된 발췌의 변경 감지용이며 원문의 진위·최신성이나 답변의 사실성을 증명하지 않습니다. 검색어·결과를 학습 기록으로 저장하거나 AI에 전송하지 않습니다.</p>
+<section aria-labelledby="search-heading"><h2 id="search-heading">수록한 문단에서 찾기</h2>
+<form id="evidence-form"><label for="evidence-query">검색어 또는 질문 (160자 이내)</label><input id="evidence-query" maxlength="160" required placeholder="예: List.copyOf 가변 원소 / 체크 예외 롤백 / HAVING / 복합 인덱스">
+<label for="evidence-source">출처 범위</label> <select id="evidence-source" disabled><option value="">전체 수록 자료</option></select> <button id="evidence-submit" disabled>발췌 검색</button></form>
+<p id="evidence-status" role="status" aria-live="polite"></p><div id="evidence-results"></div></section>
+<section><h2>수록 범위와 문서 버전</h2><p>Java 21·PostgreSQL 17은 해당 버전 계열의 선택 발췌입니다. Spring 문서만 공식 저장소 커밋에 고정했으며, 앱의 실제 의존성 패치와 같다는 뜻은 아닙니다. H2를 PostgreSQL 문서로 검증하지 않습니다.</p><div id="evidence-catalog">자료 목록을 불러오는 중…</div><button id="catalog-retry" type="button">목록 다시 조회</button></section>
+<p class="muted">자동 수집·갱신이나 모델 호출은 없습니다. 키워드에 없는 표현이나 범위 밖 주제는 찾지 못할 수 있습니다. 기존 네 요약 검색과 선택적 로컬 AI 설명은 ‘기존 자료·학습 경로’에 별도로 남아 있습니다.</p>
+</main></body></html>

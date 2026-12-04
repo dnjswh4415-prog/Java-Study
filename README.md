@@ -12,14 +12,14 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 | --- | --- | --- |
 | V1 | 학습 AI·계획·진단·기록 | 목표·규칙 계획·풀이/진단 기록과 선택적 로컬 Ollama 개념 질문을 하나의 화면으로 연결. 회차당 주제별 한 문항 진단의 측정 타당성 및 PC 실사용은 미검증 |
 | V2 | 문제은행·인출 시험·복습 | 객관식 연습 20문제·진단 24문제와 별도로 인출 12개 개념·24문항, 제출 후 참고 답안·자기평가·개념별 독립 복습. 모드별 계획·최근 기록 통합 화면. 자동 정오답/AI 채점이 아니며 콘텐츠·전문가 검토·PC 검증은 남음 |
-| V3 | 공식 문서 RAG | 직접 작성한 공식 문서 **네 건의 요약**만 오프라인 검색하여 선택적으로 로컬 Ollama에 전달. 원문 전체 색인/임베딩/사실 검증 미구현 |
+| V3 | 공식 문서 RAG | 새 화면은 공식 문서 4건의 짧은 원문 발췌 5개를 버전·문단 위치·해시와 함께 편집 키워드로 검색. 기존 자체 요약 4건·선택적 Ollama 설명과 분리. 전체 수집·의미 검색·새 생성 답변은 아직 없음 |
 | V4 | BFS·맞춤 심화 | 수동으로 정한 개념 관계 10개를 BFS로 탐색. 사용자 숙련도 기반 개인화는 미구현 |
 | V5 | Multi-Agent 회의·검증 | 요청한 **GPT와 Claude 두 제공처만** 사용, 동의 후 GPT→Claude→GPT→Claude. 모델 자체 검토이며 독립 사실 검증 아님 |
 | V6 | Java/SQL 채점 | 각 1문제, Docker 격리 실행; 기본 OFF. 완전한 보안 경계 아님 |
 | V7 | 집중·브라우저 확장 | H2 기반 집중 기록과 선택형 Chrome 사이트 차단 시제품 |
 | V8 | 경험·전략·면접 | 기록 집계 규칙 기반 전략, 동의 후 GPT 질문→Claude 피드백. 실제 합격 판정 아님 |
 
-과거 임시 V1~V5 명칭은 위 정식 로드맵과 다릅니다. 이번 V1/V2 보완은 **기능 동선·콘텐츠 개선**이며 진단의 타당성이나 실사용 검증 완료를 뜻하지 않습니다. 실제 사용자 PC와 유료 API 사용은 CI로 검증되지 않았습니다.
+과거 임시 V1~V5 명칭은 위 정식 로드맵과 다릅니다. V1/V2의 기능 동선·콘텐츠 개선과 V3의 발췌 검색 기반은 진단의 타당성이나 전체 RAG·실사용 검증 완료를 뜻하지 않습니다. 실제 사용자 PC와 유료 API 사용은 CI로 검증되지 않았습니다.
 
 ## 진단·학습 계획 (V1 보완)
 
@@ -35,6 +35,7 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 
 ## 문제·학습 경로·공식 근거
 
+- `/official-evidence.html` (정식 V3 첫 기반): 공식 문서 4건의 짧은 원문 5개를 편집 키워드로 찾고 버전·절/문단 위치·확인일·SHA-256을 봅니다. 새 `/api/v3/evidence`는 모델이나 DB를 사용하지 않는 읽기 전용 검색이며, 검색 일치가 충분한 근거라는 뜻은 아닙니다. 기존 요약 기반 AI 설명과 연결하지 않습니다. [수록 범위·정규화·검색 계약·남은 검증](docs/V3_OFFICIAL_EXCERPTS.md).
 - `/learning-path.html`: 연습 문제 20개와 난이도·선행 개념·일부 공식 출처 메타데이터, 수동 작성 개념 연결 10개의 BFS 탐색을 표시합니다. `GET /api/curriculum`, `GET /api/concept-paths/{id}`를 사용합니다. 연결은 학습 순서이지 개인화된 실력 평가가 아닙니다. 진단 문항은 일반 연습 API에서 제외합니다.
 - `GET /api/knowledge/search?query=...`: Java 21 List, Spring 의존성 주입/트랜잭션, PostgreSQL 17 인덱스의 공식 문서 링크와 직접 쓴 요약 총 4건을 키워드로 찾습니다. `POST /api/knowledge/explain`은 선택적 Ollama가 켜졌을 때만 검색된 요약으로 학습용 문장을 생성합니다. 근거가 없으면 답하지 않으며, 반환된 링크는 **서버가 선정한 출처**일 뿐 모델 답변에 대한 문장별 검증이 아닙니다. PostgreSQL과 H2의 동작을 동일시하지 마세요. [Java 21 List](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html) · [Spring DI](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html) · [Spring 트랜잭션](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html) · [PostgreSQL 17 인덱스](https://www.postgresql.org/docs/17/indexes.html).
 - [Java·Spring·DB 재고 예약 통합 실습](labs/inventory-api/README.md): **별도 Maven 프로젝트의 참고 구현과 테스트**입니다. `mvn -B -f labs/inventory-api/pom.xml test`로 독립 실행하며 기존 학습 앱에서 Spring 제출 코드의 자동 채점을 하지는 않습니다.

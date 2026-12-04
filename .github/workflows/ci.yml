@@ -28,6 +28,8 @@ jobs:
           node --test src/test/js/recall.test.cjs
           node --check src/main/resources/static/study-hub.js
           node --test src/test/js/study-hub.test.cjs
+          node --check src/main/resources/static/official-evidence.js
+          node --test src/test/js/official-evidence.test.cjs
       - name: Run tests and surface failures
         shell: bash
         run: |
