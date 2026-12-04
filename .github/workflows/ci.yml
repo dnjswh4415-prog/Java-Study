@@ -31,7 +31,6 @@ jobs:
           result=$?
           cat "$RUNNER_TEMP/maven-test.log"
           if [ "$result" -ne 0 ]; then
-            # Surface the Maven error summary as GitHub check annotations.
             grep '^\[ERROR\]' "$RUNNER_TEMP/maven-test.log" | head -25 | while IFS= read -r line; do
               line=${line//%/%25}
               line=${line//$'\r'/%0D}
@@ -40,6 +39,8 @@ jobs:
             done
           fi
           exit "$result"
+      - name: Test standalone Java/Spring/DB integration lab
+        run: mvn -B -f labs/inventory-api/pom.xml test
       - name: Build isolated judge and test Java/SQL inside containers
         run: |
           mvn -B dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
