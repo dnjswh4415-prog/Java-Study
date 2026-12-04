@@ -124,5 +124,13 @@ CREATE TABLE IF NOT EXISTS interview_sessions (
     evaluated_at TIMESTAMP
 );
 
+-- Optional, loopback-only Ollama tutor output. The source attempt must already exist.
+CREATE TABLE IF NOT EXISTS local_ai_explanations (
+    attempt_id BIGINT PRIMARY KEY REFERENCES attempts(id),
+    model VARCHAR(80) NOT NULL,
+    explanation VARCHAR(4000) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_attempts_question ON attempts(question_id);
 CREATE INDEX IF NOT EXISTS idx_reviews_due ON review_schedules(next_review_at);

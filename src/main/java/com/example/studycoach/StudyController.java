@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.PreparedStatement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -113,8 +116,18 @@ public class StudyController {
         AnswerKey key = keys.getFirst();
         boolean correct = request.choice().equals(key.correctChoice());
         String reason = request.reason() == null || request.reason().isBlank() ? null : request.reason().trim();
-        jdbc.update("INSERT INTO attempts(question_id, selected_choice, is_correct, learner_reason) VALUES (?, ?, ?, ?)",
-                request.questionId(), request.choice(), correct, reason);
+        KeyHolder keysForAttempt = new GeneratedKeyHolder();
+        jdbc.update(connection -> {
+            PreparedStatement statement = connection.prepareStatement(
+                    "INSERT INTO attempts(question_id, selected_choice, is_correct, learner_reason) VALUES (?, ?, ?, ?)",
+                    new String[]{"ID"});
+            statement.setLong(1, request.questionId());
+            statement.setInt(2, request.choice());
+            statement.setBoolean(3, correct);
+            statement.setString(4, reason);
+            return statement;
+        }, keysForAttempt);
+        long attemptId = keysForAttempt.getKey().longValue();
         List<Integer> streaks = jdbc.query("SELECT streak FROM review_schedules WHERE question_id = ?",
                 (rs, row) -> rs.getInt("streak"), request.questionId());
         int previousStreak = streaks.isEmpty() ? 0 : streaks.getFirst();
@@ -126,7 +139,7 @@ public class StudyController {
                 """, request.questionId(), plan.streak(), Timestamp.valueOf(nextReviewAt));
         Progress progress = progress();
         return new AnswerResult(correct, key.correctChoice(), key.explanation(),
-                progress.total(), progress.correct(), plan.intervalDays(), nextReviewAt.toString());
+                progress.total(), progress.correct(), plan.intervalDays(), nextReviewAt.toString(), attemptId);
     }
 
     @GetMapping("/progress")
@@ -161,7 +174,7 @@ public class StudyController {
                                 @Size(max = 1500) String reason) {}
     public record AnswerResult(boolean correct, int correctChoice, String explanation,
                                long totalAttempts, long correctAttempts, int reviewIntervalDays,
-                               String nextReviewAt) {}
+                               String nextReviewAt, long attemptId) {}
     public record TopicProgress(long id, String title, long total, long correct, long due) {}
     public record Progress(long total, long correct, long due, List<TopicProgress> byTopic) {}
     private record AnswerKey(int correctChoice, String explanation) {}

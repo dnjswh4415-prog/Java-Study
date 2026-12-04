@@ -1,0 +1,82 @@
+package com.example.studycoach.ai;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.springframework.http.HttpStatus.BAD_GATEWAY;
+import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
+
+/** Separate, strictly loopback-only client: never uses the paid provider gateways. */
+@Component
+public class OllamaClient {
+    private final RestClient client;
+    private final boolean enabled;
+    private final String model;
+
+    @Autowired
+    public OllamaClient(@Value("${coach.local-ai.enabled:false}") boolean enabled,
+                        @Value("${coach.local-ai.model:qwen3:4b}") String model) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(2_000);
+        factory.setReadTimeout(120_000); // first model load may take time
+        this.client = RestClient.builder().baseUrl("http://127.0.0.1:11434")
+                .requestFactory(factory).build();
+        this.enabled = enabled;
+        this.model = model.strip();
+    }
+
+    // Test-only constructor: mock request factory, without a listening HTTP server.
+    OllamaClient(boolean enabled, String model, RestClient client) {
+        this.enabled = enabled;
+        this.model = model;
+        this.client = client;
+    }
+
+    public boolean ready() {
+        return enabled && model.matches("[a-zA-Z0-9][a-zA-Z0-9_.:/-]{0,79}");
+    }
+
+    public String model() { return model; }
+
+    public String explain(String system, String prompt) {
+        if (!ready()) {
+            throw new ResponseStatusException(SERVICE_UNAVAILABLE, "로컬 AI가 꺼져 있거나 모델 설정이 올바르지 않습니다.");
+        }
+        try {
+            JsonNode response = client.post().uri("/api/chat")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of(
+                            "model", model,
+                            "stream", false,
+                            "think", false,
+                            "keep_alive", "5m",
+                            "options", Map.of("num_ctx", 4096, "num_predict", 600, "temperature", 0.3),
+                            "messages", List.of(
+                                    Map.of("role", "system", "content", system),
+                                    Map.of("role", "user", "content", prompt))))
+                    .retrieve().body(JsonNode.class);
+            if (response == null || !response.path("done").asBoolean(false)) {
+                throw new ResponseStatusException(BAD_GATEWAY, "로컬 모델 응답이 완료되지 않았습니다.");
+            }
+            String text = response.path("message").path("content").asText("").strip();
+            if (text.isEmpty() || text.length() > 4000) {
+                throw new ResponseStatusException(BAD_GATEWAY, "로컬 모델의 텍스트 응답을 사용할 수 없습니다.");
+            }
+            return text;
+        } catch (RestClientException ex) {
+            // Never leak model server response bodies or any user-provided reasoning.
+            throw new ResponseStatusException(SERVICE_UNAVAILABLE,
+                    "Ollama 연결 또는 모델 호출에 실패했습니다. 실행 상태와 설치된 모델을 확인해 주세요.");
+        }
+    }
+}

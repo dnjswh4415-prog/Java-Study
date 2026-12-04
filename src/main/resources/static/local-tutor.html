@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>로컬 AI 보충 학습 · Study Coach</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#172139;background:#f6f7fb}*{box-sizing:border-box}main{max-width:760px;margin:38px auto;padding:0 16px 48px}h1{font-size:clamp(1.6rem,5vw,2.3rem)}.card{background:white;border:1px solid #dce2ef;border-radius:14px;margin:18px 0;padding:22px}p{line-height:1.6}button,select,textarea{font:inherit}button{padding:10px 14px;background:#3159dd;color:white;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.5}select{padding:8px;max-width:100%}textarea{width:100%;min-height:96px;padding:10px;margin:8px 0;resize:vertical}.option{display:block;padding:10px;border:1px solid #dce2ef;border-radius:8px;margin:7px 0}#feedback,#local-result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;background:#edf2ff;padding:15px;border-radius:8px;margin:15px 0}#status{color:#a12d38;min-height:1.5em}[hidden]{display:none!important}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #90aaff}
+  </style>
+</head>
+<body><main>
+  <a href="/">← 학습 홈</a>
+  <h1>풀이 후 로컬 AI 보충 해설</h1>
+  <p>기존 문제의 정답은 DB 정답표로 판정합니다. 모델은 해설만 생성하며 공식 문서 검색·사실 검증을 하지 않습니다.</p>
+  <section class="card"><h2>로컬 AI 연결 설정</h2><p id="availability">확인 중…</p>
+    <p>Ollama를 같은 PC에서 실행하고 모델을 내려받은 뒤 앱을 <code>LOCAL_AI_ENABLED=true</code>로 실행하세요. 연결이 실패해도 유료 GPT·Claude API로 자동 전환하지 않습니다.</p></section>
+  <section class="card"><h2>문제 풀기</h2>
+    <label for="topic">주제</label> <select id="topic"><option value="">선택해 주세요</option></select>
+    <button id="next" type="button">문제 가져오기</button>
+    <form id="quiz" hidden><h3 id="prompt"></h3><div id="options"></div>
+      <label for="reason">이 답을 선택한 이유 (8~1500자)</label><textarea id="reason" required minlength="8" maxlength="1500"></textarea>
+      <button id="submit" type="submit">답 제출하기</button></form>
+    <div id="feedback" role="status" hidden></div>
+    <div id="local-area" hidden><p>버튼을 누르면 문제·선택지·정답·내부 해설·내가 적은 이유가 로컬 Ollama에 전달됩니다. 비밀이나 개인정보는 입력하지 마세요.</p>
+      <button id="explain" type="button">로컬 AI 보충 해설 요청</button>
+      <div id="local-result" role="status" hidden></div></div>
+  </section>
+  <p id="status" role="alert"></p>
+</main>
+<script>
+  const el = id => document.getElementById(id);
+  const state = { question:null, attemptId:null, enabled:false };
+  async function api(path,options){const response=await fetch(path,options);if(!response.ok)throw new Error(`요청 실패 (${response.status})`);return response.json()}
+  const error=err=>{el('status').textContent=err.message||'오류가 발생했습니다.'};
+  async function initialize(){
+    try{
+      const [status,topics]=await Promise.all([api('/api/local-ai/availability'),api('/api/topics')]);
+      state.enabled=status.enabled;
+      el('availability').textContent=status.enabled ? `${status.model} 설정 활성화 (설치·연결 상태는 첫 요청에서 확인)` : '비활성화됨 — 환경변수 설정 후 앱을 다시 시작하세요.';
+      for(const item of topics){const opt=document.createElement('option');opt.value=String(item.id);opt.textContent=item.title;el('topic').append(opt)}
+    }catch(err){error(err)}
+  }
+  function render(question){
+    state.question=question;state.attemptId=null;
+    el('status').textContent='';el('quiz').hidden=false;el('feedback').hidden=true;el('local-area').hidden=true;el('local-result').hidden=true;
+    el('feedback').textContent='';el('local-result').textContent='';el('reason').value='';el('reason').disabled=false;el('submit').disabled=false;
+    el('prompt').textContent=question.prompt;el('options').replaceChildren();
+    question.options.forEach((text,i)=>{const label=document.createElement('label');label.className='option';const radio=document.createElement('input');radio.type='radio';radio.name='choice';radio.value=String(i+1);radio.required=true;label.append(radio,document.createTextNode(' '+text));el('options').append(label)});
+  }
+  el('next').addEventListener('click',async()=>{
+    const id=el('topic').value;if(!id){el('status').textContent='먼저 주제를 선택하세요.';return}
+    try{render(await api(`/api/topics/${encodeURIComponent(id)}/next`))}catch(err){error(err)}
+  });
+  el('quiz').addEventListener('submit',async event=>{
+    event.preventDefault();const selected=el('quiz').querySelector('input[name="choice"]:checked');if(!selected||!state.question)return;
+    el('submit').disabled=true;el('status').textContent='';
+    try{
+      const result=await api('/api/attempts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({questionId:state.question.id,choice:Number(selected.value),reason:el('reason').value.trim()})});
+      state.attemptId=result.attemptId;el('reason').disabled=true;el('options').querySelectorAll('input').forEach(input=>input.disabled=true);
+      el('feedback').textContent=`${result.correct?'정답':'오답'} · 정답 ${result.correctChoice}번\n${result.explanation}\n다음 복습: ${result.reviewIntervalDays}일 뒤`;
+      el('feedback').hidden=false;el('local-area').hidden=!state.enabled;el('explain').disabled=false;
+    }catch(err){el('submit').disabled=false;error(err)}
+  });
+  el('explain').addEventListener('click',async()=>{
+    if(!state.attemptId||!state.enabled)return;
+    const id=state.attemptId;el('explain').disabled=true;el('local-result').hidden=false;el('local-result').textContent='해설 생성 중…';
+    try{
+      const result=await api('/api/local-ai/explanations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({attemptId:id})});
+      if(state.attemptId===id)el('local-result').textContent=`${result.model}${result.cached?' · 저장된 해설':''}\n${result.explanation}\n\n내부 자료 기반 AI 생성 텍스트입니다. 정확성을 직접 확인하세요.`;
+    }catch(err){if(state.attemptId===id)el('local-result').textContent=`로컬 호출 실패: ${err.message}. Ollama와 모델 설치를 확인하세요. 유료 API로 전환되지 않았습니다.`}
+    finally{el('explain').disabled=false}
+  });
+  initialize();
+</script>
+</body></html>
