@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 @Service
 public class DiagnosticService {
     private static final String LIMITATION =
-            "Java·Spring·DB 각 4개 개념 중 1개씩, 총 3문제입니다. 개념당 문항이 1개여서 실력·자격·향상을 판정할 수 없습니다.";
+            "Java·Spring·DB 각 4개 개념 중 1개씩, 총 3문제입니다. 현재 문항은행은 개념당 2문항이지만 표본이 작고 재노출되므로 실력·자격·향상을 판정할 수 없습니다.";
     private final JdbcTemplate jdbc;
 
     public DiagnosticService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
@@ -67,6 +67,8 @@ public class DiagnosticService {
                 "INSERT INTO diagnostic_sessions DEFAULT VALUES", new String[]{"ID"}), key);
         if (key.getKey() == null) throw new IllegalStateException("진단 세션 ID가 생성되지 않았습니다.");
         long id = key.getKey().longValue();
+        // Balance concepts first; within the chosen concept prefer unseen/less-seen questions.
+        // All started sessions count as exposure, including abandoned sessions.
         Comparator<Seed> leastSeen = Comparator.comparingLong(Seed::conceptUses)
                 .thenComparingLong(Seed::conceptLast)
                 .thenComparingLong(Seed::questionUses)
@@ -76,9 +78,9 @@ public class DiagnosticService {
             Seed seed = pools.get((long) i + 1).stream().min(leastSeen).orElseThrow();
             jdbc.update("""
                     INSERT INTO diagnostic_items(session_id, question_id, display_order,
-                                                 correct_choice_snapshot, explanation_snapshot)
-                    VALUES (?, ?, ?, ?, ?)
-                    """, id, seed.questionId(), i + 1, seed.correctChoice(), seed.explanation());
+                                                 correct_choice_snapshot, explanation_snapshot, prior_exposure_count)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """, id, seed.questionId(), i + 1, seed.correctChoice(), seed.explanation(), seed.questionUses());
             jdbc.update("""
                     INSERT INTO diagnostic_item_concepts(session_id, question_id, concept_key, concept_title)
                     VALUES (?, ?, ?, ?)
@@ -98,7 +100,7 @@ public class DiagnosticService {
                 SELECT d.question_id, q.topic_id, t.title AS topic_title, q.prompt,
                        q.option_a, q.option_b, q.option_c, q.option_d,
                        d.selected_choice, d.is_correct, d.correct_choice_snapshot,
-                       d.explanation_snapshot,
+                       d.explanation_snapshot, d.prior_exposure_count,
                        COALESCE(ic.concept_key, 'LEGACY') AS concept_key,
                        COALESCE(ic.concept_title, '이전 기록(미분류)') AS concept_title,
                        COALESCE(link.practice_question_id,
@@ -119,7 +121,7 @@ public class DiagnosticService {
                 rs.getObject("is_correct", Boolean.class),
                 rs.getInt("correct_choice_snapshot"), rs.getString("explanation_snapshot"),
                 rs.getString("concept_key"), rs.getString("concept_title"),
-                rs.getLong("linked_practice_id")), id);
+                rs.getLong("linked_practice_id"), rs.getObject("prior_exposure_count", Long.class)), id);
         boolean done = completed.getFirst();
         List<Question> questions = items.stream().map(item -> new Question(item.questionId(),
                 item.topicId(), item.topicTitle(), item.prompt(), item.options())).toList();
@@ -127,7 +129,8 @@ public class DiagnosticService {
         if (!done) return new Session(id, false, questions, List.of(), null, LIMITATION);
         List<Feedback> feedback = items.stream().map(item -> new Feedback(item.questionId(),
                 item.topicTitle(), item.conceptKey(), item.conceptTitle(), item.selectedChoice(),
-                item.correctChoice(), item.isCorrect(), item.explanation(), item.linkedPracticeId())).toList();
+                item.correctChoice(), item.isCorrect(), item.explanation(), item.linkedPracticeId(),
+                item.priorExposureCount())).toList();
         int correct = (int) feedback.stream().filter(Feedback::correct).count();
         return new Session(id, true, questions, feedback, correct, LIMITATION);
     }
@@ -176,7 +179,7 @@ public class DiagnosticService {
                            String prompt, List<String> options) {}
     public record Feedback(long questionId, String topicTitle, String conceptKey, String conceptTitle,
                            int selectedChoice, int correctChoice, boolean correct,
-                           String explanation, long practiceQuestionId) {}
+                           String explanation, long practiceQuestionId, Long priorExposureCount) {}
     public record Session(long id, boolean completed, List<Question> questions,
                           List<Feedback> feedback, Integer correctCount, String limitation) {}
     private record Seed(long topicId, long questionId, int correctChoice, String explanation,
@@ -186,5 +189,5 @@ public class DiagnosticService {
     private record Item(long questionId, long topicId, String topicTitle, String prompt,
                         List<String> options, Integer selectedChoice, Boolean isCorrect,
                         int correctChoice, String explanation, String conceptKey,
-                        String conceptTitle, long linkedPracticeId) {}
+                        String conceptTitle, long linkedPracticeId, Long priorExposureCount) {}
 }
