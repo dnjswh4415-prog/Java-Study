@@ -69,12 +69,12 @@ class V1GuidedDiagnosticTest {
         return json.readTree(response);
     }
 
-    @Test void fourItemsPerTopicRotateAndCuratedLinksPointToPractice() throws Exception {
+    @Test void firstFourConceptsRotateAndCuratedLinksPointToPractice() throws Exception {
         var javaQuestions = new java.util.HashSet<Integer>();
         for (int i = 0; i < 4; i++) javaQuestions.add(start().path("questions").get(0).path("questionId").asInt());
         assertEquals(Set.of(111,112,113,114), javaQuestions);
-        assertEquals(12, jdbc.queryForObject("SELECT COUNT(*) FROM question_meta WHERE track='DIAGNOSTIC'", Integer.class));
-        assertEquals(12, jdbc.queryForObject("SELECT COUNT(*) FROM diagnostic_practice_links", Integer.class));
+        assertEquals(24, jdbc.queryForObject("SELECT COUNT(*) FROM question_meta WHERE track='DIAGNOSTIC'", Integer.class));
+        assertEquals(24, jdbc.queryForObject("SELECT COUNT(*) FROM diagnostic_practice_links", Integer.class));
         assertEquals(0, jdbc.queryForObject("""
                 SELECT COUNT(*) FROM diagnostic_practice_links l
                 LEFT JOIN question_meta diagnostic ON diagnostic.question_id=l.diagnostic_question_id
