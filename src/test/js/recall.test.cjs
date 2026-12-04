@@ -142,3 +142,30 @@ test('failed save retains draft; reload checks server state without resubmission
   assert.equal(app.nodes.get('answer').disabled,true);
   assert.equal(app.calls.filter(c=>c.method==='POST').length,1);
 });
+
+
+test('concept deep link only narrows the safe list and requires an explicit start', async () => {
+  const app=boot('?questionId=1001');await settle();
+  assert.equal(app.calls.length,2);
+  assert.ok(app.calls.every(c=>c.method==='GET'));
+  assert.equal(app.nodes.get('questions').children.length,1);
+  const absent=boot('?questionId=9999');await settle();
+  assert.equal(absent.nodes.get('questions').children.length,0);
+  assert.match(absent.nodes.get('message').textContent,/찾을 수 없습니다/);
+  assert.ok(absent.calls.every(c=>c.method==='GET'));
+});
+
+test('invalid concept ids or conflicting record/concept queries cause no request', async () => {
+  for(const query of ['?questionId=0','?questionId=-1','?questionId=no','?questionId=9007199254740992','?id=42&questionId=1001']) {
+    const app=boot(query);await settle();assert.equal(app.calls.length,0);
+  }
+});
+
+test('editorial level and exposure snapshots distinguish new records from missing old metadata', async () => {
+  const old=boot('?id=42');await settle();
+  assert.match(old.nodes.get('version').textContent,/분류 기록 없음/);
+  assert.match(old.nodes.get('version').textContent,/노출: 기록 없음/);
+  const recent=boot('?id=42',()=>({...answered,difficulty:'APPLICATION',previousExposures:0}));await settle();
+  assert.match(recent.nodes.get('version').textContent,/편집 분류: 적용/);
+  assert.match(recent.nodes.get('version').textContent,/노출: 0회/);
+});

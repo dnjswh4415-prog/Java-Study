@@ -23,6 +23,7 @@ public class RecallService {
         return jdbc.query("""
                 SELECT q.id, q.topic_id, t.title AS topic_title, q.title, q.prompt, q.version_label,
                        r.next_review_at,
+                       1 + (SELECT COUNT(*) FROM recall_question_variants v WHERE v.question_id=q.id) AS variant_count,
                        CASE WHEN r.next_review_at <= CURRENT_TIMESTAMP THEN 'REVIEW'
                             WHEN r.question_id IS NULL THEN 'NEW' ELSE 'EARLY' END AS category
                   FROM recall_questions q JOIN topics t ON t.id=q.topic_id
@@ -32,7 +33,7 @@ public class RecallService {
                           r.next_review_at, q.id
                 """, (rs, row) -> new Question(rs.getLong("id"), rs.getLong("topic_id"),
                 rs.getString("topic_title"), rs.getString("title"), rs.getString("prompt"),
-                rs.getString("version_label"), rs.getString("category"),
+                rs.getString("version_label"), rs.getString("category"), rs.getInt("variant_count"),
                 rs.getTimestamp("next_review_at") == null ? null : rs.getTimestamp("next_review_at").toLocalDateTime()));
     }
 
@@ -43,15 +44,25 @@ public class RecallService {
         List<Long> pending = jdbc.query("SELECT id FROM recall_sessions WHERE question_id=? AND assessed_at IS NULL ORDER BY id LIMIT 1",
                 (rs, row) -> rs.getLong(1), questionId);
         if (!pending.isEmpty()) return get(pending.getFirst());
+        Variant variant = nextVariant(questionId);
         var key = new GeneratedKeyHolder();
         jdbc.update(connection -> {
             var ps = connection.prepareStatement("""
                     INSERT INTO recall_sessions(question_id,title_snapshot,prompt_snapshot,reference_snapshot,
-                                                rubric_snapshot,version_snapshot,practice_id_snapshot)
-                    SELECT id,title,prompt,reference_answer,rubric,version_label,practice_question_id
-                      FROM recall_questions WHERE id=?
+                        rubric_snapshot,version_snapshot,practice_id_snapshot,variant_key_snapshot,
+                        difficulty_snapshot,previous_exposures_snapshot)
+                    VALUES (?,?,?,?,?,?,?,?,?,?)
                     """, new String[]{"ID"});
             ps.setLong(1, questionId);
+            ps.setString(2, variant.title());
+            ps.setString(3, variant.prompt());
+            ps.setString(4, variant.reference());
+            ps.setString(5, variant.rubric());
+            ps.setString(6, variant.version());
+            ps.setLong(7, variant.practiceId());
+            ps.setString(8, variant.key());
+            ps.setString(9, variant.difficulty());
+            ps.setLong(10, variant.exposures());
             return ps;
         }, key);
         if (key.getKey() == null) throw new IllegalStateException("인출 기록 ID가 없습니다.");
@@ -75,7 +86,8 @@ public class RecallService {
                             rs.getLong("practice_id_snapshot"), "SELF") : null,
                     rs.getString("self_rating"),
                     rs.getTimestamp("next_review_snapshot") == null ? null : rs.getTimestamp("next_review_snapshot").toLocalDateTime(),
-                    rs.getObject("schedule_changed", Boolean.class), LIMITATION);
+                    rs.getObject("schedule_changed", Boolean.class), rs.getString("variant_key_snapshot"),
+                    rs.getString("difficulty_snapshot"), rs.getObject("previous_exposures_snapshot", Long.class), LIMITATION);
         }, id);
         if (rows.isEmpty()) throw missing();
         return rows.getFirst();
@@ -141,6 +153,29 @@ public class RecallService {
                 rs.getString("self_rating")), limit);
     }
 
+    private Variant nextVariant(long questionId) {
+        // Old sessions predate variants and necessarily used the BASE prompt. Count them for
+        // selection only; do not fabricate missing historical difficulty/exposure snapshots.
+        return jdbc.query("""
+                SELECT c.*, (SELECT COUNT(*) FROM recall_sessions s WHERE s.question_id=c.question_id
+                     AND COALESCE(s.variant_key_snapshot,'BASE')=c.variant_key) AS exposures
+                  FROM (
+                    SELECT q.id AS question_id, 'BASE' AS variant_key, q.title, q.prompt,
+                           q.reference_answer, q.rubric, q.version_label, q.practice_question_id,
+                           'FOUNDATION' AS difficulty FROM recall_questions q WHERE q.id=?
+                    UNION ALL
+                    SELECT v.question_id, v.variant_key, v.title, v.prompt,
+                           v.reference_answer, v.rubric, v.version_label, q.practice_question_id,
+                           v.difficulty FROM recall_question_variants v
+                           JOIN recall_questions q ON q.id=v.question_id WHERE v.question_id=?
+                  ) c
+                 ORDER BY exposures, CASE WHEN c.variant_key='BASE' THEN 0 ELSE 1 END, c.variant_key LIMIT 1
+                """, (rs, row) -> new Variant(rs.getString("variant_key"), rs.getString("title"),
+                rs.getString("prompt"), rs.getString("reference_answer"), rs.getString("rubric"),
+                rs.getString("version_label"), rs.getLong("practice_question_id"),
+                rs.getString("difficulty"), rs.getLong("exposures")), questionId, questionId).getFirst();
+    }
+
     private void lockQuestion(long questionId) {
         if (jdbc.query("SELECT id FROM recall_questions WHERE id=? FOR UPDATE", (rs, row) -> rs.getLong(1), questionId).isEmpty())
             throw missing();
@@ -157,11 +192,14 @@ public class RecallService {
 
     public enum Rating { AGAIN, HARD, GOOD }
     public record Question(long id, long topicId, String topicTitle, String title, String prompt,
-                           String version, String category, LocalDateTime nextReviewAt) {}
+                           String version, String category, int variantCount, LocalDateTime nextReviewAt) {}
     public record Feedback(String referenceAnswer, String rubric, long practiceQuestionId, String assessmentType) {}
     public record Session(long id, long questionId, long topicId, String topicTitle, String title, String prompt,
                           String version, String status, String answer, Feedback feedback, String selfRating,
-                          LocalDateTime nextReviewAt, Boolean scheduleChanged, String limitation) {}
+                          LocalDateTime nextReviewAt, Boolean scheduleChanged, String variantKey, String difficulty,
+                          Long previousExposures, String limitation) {}
     public record History(long id, long questionId, String title, LocalDateTime createdAt, String status, String selfRating) {}
     private record Schedule(int streak, LocalDateTime nextReviewAt) {}
+    private record Variant(String key, String title, String prompt, String reference, String rubric,
+                           String version, long practiceId, String difficulty, long exposures) {}
 }

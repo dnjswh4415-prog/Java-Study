@@ -26,6 +26,8 @@ jobs:
           node --test src/test/js/v1-learning.test.cjs
           node --check src/main/resources/static/recall.js
           node --test src/test/js/recall.test.cjs
+          node --check src/main/resources/static/study-hub.js
+          node --test src/test/js/study-hub.test.cjs
       - name: Run tests and surface failures
         shell: bash
         run: |
