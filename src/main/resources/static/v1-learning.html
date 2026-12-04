@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V1 학습 흐름 · Study Coach</title><style>
+:root{font-family:system-ui,'Apple SD Gothic Neo',sans-serif;color:#1E2433;background:#f6f7fb}*{box-sizing:border-box}body{margin:0}main{max-width:1060px;margin:auto;padding:24px 18px 60px}h1{font-size:clamp(1.6rem,4vw,2.3rem)}h2{font-size:1.14rem;margin:0 0 14px}p{line-height:1.6}a{color:#1751D0}.muted{color:#505A74}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(295px,1fr));gap:16px}.card{background:#FDFDFF;border:1px solid #E2E6F0;border-radius:14px;padding:20px;margin:16px 0;min-width:0}.wide{grid-column:1/-1}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}button{background:#1751D0;color:white;border:0;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8FAEEA}input,select,textarea{font:inherit;padding:9px;border:1px solid #CDD3E0;border-radius:8px;max-width:100%}textarea{width:100%;min-height:100px;resize:vertical}li{line-height:1.65;margin:7px 0;overflow-wrap:anywhere}ul{padding-left:22px}#message{color:#C1232C;min-height:1.5em}#ai-answer{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#505A74}progress{width:100%;accent-color:#1751D0} .pill{padding:4px 8px;border-radius:6px;background:#E8EEFB;font-size:.86rem} .warning{border-left:4px solid #A87F00;padding-left:12px}
+</style></head><body><main>
+<p><a href="/">← 학습 홈</a> · <a href="/diagnostic.html">기초 진단</a> · <a href="/learning-path.html">문제·개념 경로</a></p>
+<h1>V1 · 오늘의 학습 흐름</h1>
+<p class="muted">목표를 정하고, 진단으로 복습할 방향을 참고한 뒤, 계획에 따라 풀고 기록을 돌아보세요. 정답 판정과 계획은 규칙 기반입니다. 진단 한 문항의 결과나 풀이 횟수를 실력으로 단정하지 않습니다.</p>
+<p id="message" role="alert" aria-live="polite"></p>
+<div class="grid">
+<section class="card" aria-labelledby="goal-title"><h2 id="goal-title">1. 오늘의 목표</h2>
+<form id="goal-form" class="row"><label for="goal">하루 풀이 수</label><input id="goal" type="number" min="1" max="20" required style="width:80px"><button type="submit">목표 저장</button></form>
+<p id="goal-text" aria-live="polite">불러오는 중…</p><progress id="goal-bar" max="1" value="0"></progress><p><small>서버 PC의 로컬 날짜 기준이며 횟수는 숙련도 점수가 아닙니다.</small></p></section>
+<section class="card" aria-labelledby="progress-title"><h2 id="progress-title">2. 지금까지의 연습</h2>
+<p id="progress-text">불러오는 중…</p><p><a href="/diagnostic.html">진단 시작 또는 결과 확인 →</a></p><p><a href="/local-tutor.html">풀이 후 AI 설명 요청 →</a></p></section>
+<section class="card wide" aria-labelledby="plan-title"><h2 id="plan-title">3. 다음에 풀기</h2>
+<p><small>예정된 복습을 먼저 보여주고, 최근 완료한 진단의 오답 주제는 새 문제에서 참고합니다.</small></p>
+<ol id="plan"></ol><p id="plan-empty" hidden>지금 추천할 새 문제나 기한이 된 복습이 없습니다.</p><button id="reload" type="button">새로고침</button></section>
+<section class="card" aria-labelledby="activity-title"><h2 id="activity-title">4. 기록 돌아보기</h2>
+<p id="fortnight">불러오는 중…</p><h3>최근 풀이</h3><ul id="attempts"></ul><h3>완료한 진단</h3><ul id="exams"></ul>
+<p><small>현재 진단이 끝나야 점수를 표시합니다. 문제 수와 점수만으로 실력을 판정하지 않습니다.</small></p></section>
+<section class="card" aria-labelledby="tutor-title"><h2 id="tutor-title">5. 개념 질문 (선택)</h2>
+<p class="warning">Ollama 기본 OFF. 이 PC에 모델을 설치하고 <code>LOCAL_AI_ENABLED=true</code>로 앱을 켠 뒤에만 동작합니다. 질문·생성 답변은 로컬 DB에 저장되며 외부 GPT·Claude로 전송하지 않습니다. 개인정보나 비밀을 쓰지 마세요.</p>
+<form id="tutor-form"><label for="concept">참고할 내부 개념 카드</label><br><select id="concept" required></select><br><label for="question">질문 (5~500자)</label><textarea id="question" maxlength="500" minlength="5" required placeholder="예: 인터페이스에 의존하면 테스트가 왜 쉬워지나요?"></textarea><button id="ask" type="submit">로컬 AI에게 질문</button></form>
+<p id="ai-answer" aria-live="polite"></p><p><small>내부 카드 기반 참고 설명일 뿐 공식 문서 RAG·사실 검증·채점이 아닙니다.</small></p><h3>최근 질문</h3><ul id="tutor-history"></ul></section>
+</div></main><script>
+const el=id=>document.getElementById(id);
+async function api(path,options){const res=await fetch(path,options);if(!res.ok)throw new Error(`요청 실패 (${res.status}). 서버·설정 상태를 확인해 주세요.`);return res.json()}
+function failure(e){el('message').textContent=e.message||'요청 오류'}
+function text(node,value){node.textContent=value}
+function list(node,items,render){node.replaceChildren();for(const item of items){const li=document.createElement('li');render(li,item);node.append(li)}}
+function linked(li,label,url){const a=document.createElement('a');a.href=url;a.textContent=label;li.append(a)}
+async function load(){el('message').textContent='';try{
+ const [goal,progress,activity,cards]=await Promise.all([api('/api/goals/daily'),api('/api/progress'),api('/api/v1/activity?limit=10'),api('/api/concepts?limit=30')]);
+ el('goal').value=goal.target;text(el('goal-text'),`${goal.done}/${goal.target}회 · ${goal.achieved?'오늘 목표 달성':`남은 ${goal.remaining}회`}`);
+ el('goal-bar').max=goal.target;el('goal-bar').value=Math.min(goal.done,goal.target);
+ text(el('progress-text'),`누적 ${progress.total}회 풀이 · 정답 ${progress.correct}회 · 복습 예정 ${progress.due}문제`);
+ const plan=await api(`/api/study-plan?limit=${Math.min(10,Math.max(1,goal.remaining))}`);
+ list(el('plan'),plan.items,(li,item)=>{const label=document.createElement('span');label.className='pill';label.textContent=item.category==='REVIEW'?'복습':'새 문제';li.append(label,document.createTextNode(' '));linked(li,`${item.topicTitle} · ${item.prompt}`,`/?practice=${encodeURIComponent(item.questionId)}`);const why=document.createElement('small');why.textContent=` — ${item.why}`;li.append(why)});
+ el('plan-empty').hidden=plan.items.length>0;
+ const recent=activity.days.reduce((a,d)=>a+d.total,0);text(el('fortnight'),`최근 14일 ${recent}회 풀이 (횟수는 실력 판정이 아닙니다)`);
+ list(el('attempts'),activity.attempts,(li,a)=>{linked(li,`${a.topicTitle} · ${a.prompt}`,`/?practice=${encodeURIComponent(a.questionId)}`);li.append(document.createTextNode(` · ${a.correct?'정답':'오답'} · ${a.createdAt}`))});
+ list(el('exams'),activity.diagnostics,(li,e)=>linked(li,`${e.completedAt} · ${e.correct}/${e.total}문제`, `/diagnostic.html`));
+ const chosen=el('concept').value;el('concept').replaceChildren();for(const c of cards.items){const opt=document.createElement('option');opt.value=String(c.id);opt.textContent=`${c.topicTitle} · ${c.title}`;el('concept').append(opt)}if(chosen)el('concept').value=chosen;
+ await loadTutorHistory();
+ }catch(e){failure(e)}}
+async function loadTutorHistory(){const history=await api('/api/v1/tutor/history?limit=5');list(el('tutor-history'),history,(li,m)=>{const strong=document.createElement('strong');strong.textContent=`${m.conceptTitle} · ${m.question}`;const p=document.createElement('p');p.textContent=m.answer;li.append(strong,p)})}
+el('goal-form').addEventListener('submit',async e=>{e.preventDefault();const target=Number(el('goal').value);if(!Number.isInteger(target)||target<1||target>20){failure(new Error('목표는 1~20개입니다.'));return}try{await api('/api/goals/daily',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({target})});await load()}catch(err){failure(err)}});
+el('tutor-form').addEventListener('submit',async e=>{e.preventDefault();const button=el('ask');button.disabled=true;el('message').textContent='';try{const result=await api('/api/v1/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({conceptId:Number(el('concept').value),question:el('question').value})});text(el('ai-answer'),`${result.answer}\n\n${result.limitation}`);await loadTutorHistory()}catch(err){failure(err)}finally{button.disabled=false}});
+el('reload').addEventListener('click',load);load();
+</script></body></html>
