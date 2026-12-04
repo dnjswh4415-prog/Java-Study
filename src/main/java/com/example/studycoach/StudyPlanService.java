@@ -58,7 +58,7 @@ public class StudyPlanService {
             String why = c.due() ? "예정된 복습일이 지났습니다."
                     : stats.total() == 0 ? "아직 풀지 않은 주제의 첫 문제입니다."
                     : "이 주제의 오답 " + stats.wrong() + "/" + stats.total() + "회, 아직 풀지 않은 문제입니다.";
-            return new PlanItem(c.questionId(), c.topicId(), c.topicTitle(), c.prompt,
+            return new PlanItem(c.questionId(), c.topicId(), c.topicTitle(), c.prompt(),
                     c.due() ? "REVIEW" : "NEW", why);
         }).toList();
         return new StudyPlan(items, topics, candidates.size());
