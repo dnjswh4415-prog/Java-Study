@@ -48,7 +48,7 @@ public final class SqlWorker {
                     insert.setInt(1, Integer.parseInt(row[0]));
                     insert.setString(2, row[1]);
                     insert.setString(3, row[2]);
-                    insert.setInt(4, Integer.parseInt(row[3]);
+                    insert.setInt(4, Integer.parseInt(row[3]));
                     insert.executeUpdate();
                 }
             }
