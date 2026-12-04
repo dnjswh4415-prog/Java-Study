@@ -1,5 +1,6 @@
 package com.example.studycoach.focus;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -21,6 +22,7 @@ public class FocusService {
     private final JdbcTemplate jdbc;
     private final Clock clock;
 
+    @Autowired
     public FocusService(JdbcTemplate jdbc) {
         this(jdbc, Clock.systemUTC());
     }
@@ -109,15 +111,15 @@ public class FocusService {
         long todayStart = today.atStartOfDay(zone).toInstant().toEpochMilli();
         long weekStart = today.minusDays(6).atStartOfDay(zone).toInstant().toEpochMilli();
         List<StatRow> rows = jdbc.query("""
-                SELECT state, focus_minutes, started_at_ms
-                  FROM focus_sessions WHERE started_at_ms >= ?
-                """, (rs, i) -> new StatRow(rs.getString(1), rs.getInt(2), rs.getLong(3)), weekStart);
+                SELECT focus_minutes, completed_at_ms
+                  FROM focus_sessions
+                 WHERE state = 'COMPLETED' AND completed_at_ms >= ?
+                """, (rs, i) -> new StatRow(rs.getInt(1), rs.getLong(2)), weekStart);
         int todayCount = 0, todayMinutes = 0, weekCount = 0, weekMinutes = 0;
         for (StatRow row : rows) {
-            if (!row.state().equals("COMPLETED")) continue;
             weekCount++;
             weekMinutes += row.minutes();
-            if (row.startedAtMs() >= todayStart) {
+            if (row.completedAtMs() >= todayStart) {
                 todayCount++;
                 todayMinutes += row.minutes();
             }
@@ -185,7 +187,7 @@ public class FocusService {
                           long startedAtMs, Long deadlineAtMs, long remainingSeconds, Long completedAtMs) {}
     public record Stats(int completedToday, int plannedFocusMinutesToday,
                         int completedLast7Days, int plannedFocusMinutesLast7Days) {}
-    private record StatRow(String state, int minutes, long startedAtMs) {}
+    private record StatRow(int minutes, long completedAtMs) {}
     private record Row(long id, String goal, int focusMinutes, int breakMinutes, String state,
                        long startedAtMs, long deadlineMs, long remainingMs, Long completedAtMs) {
         boolean terminal() { return state.equals("COMPLETED") || state.equals("CANCELLED"); }
