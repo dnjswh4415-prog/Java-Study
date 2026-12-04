@@ -49,7 +49,7 @@ public final class SqlWorker {
                 }
             }
             try (Connection student = DriverManager.getConnection(url, "STUDENT", "local-judge-only")) {
-                student.setReadOnly(true);
+                // STUDENT has only SELECT on employees; H2's setReadOnly requires admin rights.
                 try (Statement statement = student.createStatement()) {
                     statement.setQueryTimeout(2);
                     statement.setMaxRows(51);
