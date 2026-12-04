@@ -1,0 +1,33 @@
+package com.example.studycoach.grader;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+/** Opt-in real-container smoke test, run after building the judge image. */
+@EnabledIfEnvironmentVariable(named = "GRADER_SMOKE", matches = "true")
+class DockerSandboxSmokeTest {
+    private final DockerSandbox sandbox = new DockerSandbox(true);
+
+    @Test
+    void javaRunsInsideAnIsolatedContainer() {
+        var result = sandbox.run(DockerSandbox.Kind.JAVA,
+                "import java.util.Scanner; public class Main { public static void main(String[] args) { "
+                        + "Scanner s = new Scanner(System.in); System.out.println(s.nextLong()+s.nextLong()); } }",
+                "", "1 2");
+        assertEquals(0, result.exitCode(), result.output());
+        assertEquals("3", result.output());
+    }
+
+    @Test
+    void sqlReadOnlyUserProducesFixtureRowsAndRejectsWrites() {
+        var correct = sandbox.run(DockerSandbox.Kind.SQL,
+                "SELECT department, COUNT(*) FROM employees GROUP BY department", "A", "");
+        assertEquals(0, correct.exitCode(), correct.output());
+        assertEquals("Backend\t2\nData\t1\nFrontend\t1", correct.output());
+        var forbidden = sandbox.run(DockerSandbox.Kind.SQL, "DROP TABLE employees", "A", "");
+        assertNotEquals(0, forbidden.exitCode(), "SQL should be read-only");
+    }
+}
