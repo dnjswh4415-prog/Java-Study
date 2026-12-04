@@ -14,7 +14,7 @@
 <section class="card" aria-labelledby="progress-title"><h2 id="progress-title">2. 지금까지의 연습</h2>
 <p id="progress-text">불러오는 중…</p><p><a href="/diagnostic.html">진단 시작 또는 결과 확인 →</a></p><p><a href="/local-tutor.html">풀이 후 AI 설명 요청 →</a></p></section>
 <section class="card wide" aria-labelledby="plan-title"><h2 id="plan-title">3. 다음에 풀기</h2>
-<p><small>예정된 복습을 먼저 보여주고, 최근 완료한 진단의 오답 주제는 새 문제에서 참고합니다.</small></p>
+<p><small>예정된 복습을 먼저 보여주고, 최근 완료한 진단의 오답에 연결된 새 문제는 우선 제안합니다.</small></p>
 <ol id="plan"></ol><p id="plan-empty" hidden>지금 추천할 새 문제나 기한이 된 복습이 없습니다.</p><button id="reload" type="button">새로고침</button></section>
 <section class="card" aria-labelledby="activity-title"><h2 id="activity-title">4. 기록 돌아보기</h2>
 <p id="fortnight">불러오는 중…</p><h3>최근 풀이</h3><ul id="attempts"></ul><h3>완료한 진단</h3><ul id="exams"></ul>
@@ -40,7 +40,7 @@ async function load(){el('message').textContent='';try{
  el('plan-empty').hidden=plan.items.length>0;
  const recent=activity.days.reduce((a,d)=>a+d.total,0);text(el('fortnight'),`최근 14일 ${recent}회 풀이 (횟수는 실력 판정이 아닙니다)`);
  list(el('attempts'),activity.attempts,(li,a)=>{linked(li,`${a.topicTitle} · ${a.prompt}`,`/?practice=${encodeURIComponent(a.questionId)}`);li.append(document.createTextNode(` · ${a.correct?'정답':'오답'} · ${a.createdAt}`))});
- list(el('exams'),activity.diagnostics,(li,e)=>linked(li,`${e.completedAt} · ${e.correct}/${e.total}문제`, `/diagnostic.html`));
+ list(el('exams'),activity.diagnostics,(li,e)=>linked(li,`${e.completedAt} · ${e.correct}/${e.total}문제`, `/diagnostic.html?id=${encodeURIComponent(e.id)}`));
  const chosen=el('concept').value;el('concept').replaceChildren();for(const c of cards.items){const opt=document.createElement('option');opt.value=String(c.id);opt.textContent=`${c.topicTitle} · ${c.title}`;el('concept').append(opt)}if(chosen)el('concept').value=chosen;
  await loadTutorHistory();
  }catch(e){failure(e)}}

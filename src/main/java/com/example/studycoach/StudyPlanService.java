@@ -7,11 +7,10 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Read-only plan: due reviews first, then unseen from a recent diagnostic review topic or weaker practice topics. */
+/** Read-only plan: due reviews first, then unseen linked practice and weaker practice topics. */
 @Service
 public class StudyPlanService {
     private final JdbcTemplate jdbc;
@@ -31,12 +30,20 @@ public class StudyPlanService {
                 """, (rs, row) -> new TopicStats(rs.getLong("id"), rs.getString("title"),
                 rs.getLong("total"), rs.getLong("wrong")));
         Map<Long, TopicStats> byId = topics.stream().collect(Collectors.toMap(TopicStats::id, Function.identity()));
-        // One question per topic is a review hint, not a competence score; never displace due reviews.
-        Set<Long> diagnosticReviewTopics = Set.copyOf(jdbc.query("""
-                SELECT DISTINCT q.topic_id FROM diagnostic_items d JOIN questions q ON q.id = d.question_id
+        // A wrong item is a hint to try its curated related exercise, never a concept mastery score.
+        // Only the most recent completed diagnostic counts; unfinished sessions do not replace it.
+        List<Map.Entry<Long, String>> cues = jdbc.query("""
+                SELECT link.practice_question_id, ic.concept_title
+                  FROM diagnostic_items d
+                  JOIN diagnostic_item_concepts ic
+                    ON ic.session_id=d.session_id AND ic.question_id=d.question_id
+                  JOIN diagnostic_practice_links link ON link.diagnostic_question_id=d.question_id
                  WHERE d.session_id = (SELECT MAX(id) FROM diagnostic_sessions WHERE completed_at IS NOT NULL)
                    AND d.is_correct = FALSE
-                """, (rs, row) -> rs.getLong("topic_id")));
+                """, (rs, row) -> Map.entry(rs.getLong("practice_question_id"),
+                rs.getString("concept_title")));
+        Map<Long, String> linkedPractice = cues.stream().collect(Collectors.toMap(
+                Map.Entry::getKey, Map.Entry::getValue, (first, ignored) -> first));
         List<Candidate> candidates = jdbc.query("""
                 SELECT q.id, q.topic_id, t.title, q.prompt, r.next_review_at,
                        CASE WHEN r.next_review_at <= CURRENT_TIMESTAMP THEN 1 ELSE 0 END AS due
@@ -55,8 +62,8 @@ public class StudyPlanService {
                 int dateOrder = Comparator.nullsFirst(Comparator.<LocalDateTime>naturalOrder()).compare(a.nextReviewAt(), b.nextReviewAt());
                 if (dateOrder != 0) return dateOrder;
             } else {
-                if (diagnosticReviewTopics.contains(a.topicId()) != diagnosticReviewTopics.contains(b.topicId()))
-                    return diagnosticReviewTopics.contains(a.topicId()) ? -1 : 1;
+                if (linkedPractice.containsKey(a.questionId()) != linkedPractice.containsKey(b.questionId()))
+                    return linkedPractice.containsKey(a.questionId()) ? -1 : 1;
                 int weakness = Double.compare(byId.get(b.topicId()).wrongRate(), byId.get(a.topicId()).wrongRate());
                 if (weakness != 0) return weakness;
             }
@@ -65,8 +72,8 @@ public class StudyPlanService {
         List<PlanItem> items = candidates.stream().limit(limit).map(c -> {
             TopicStats stats = byId.get(c.topicId());
             String why = c.due() ? "예정된 복습일이 지났습니다."
-                    : diagnosticReviewTopics.contains(c.topicId())
-                    ? "최근 기초 점검의 이 주제 한 문항 오답(참고 신호): 관련 새 문제부터 확인해 보세요."
+                    : linkedPractice.containsKey(c.questionId())
+                    ? "최근 진단 ‘" + linkedPractice.get(c.questionId()) + "’ 한 문항 오답(참고 신호): 연결된 연습 문제입니다."
                     : stats.total() == 0 ? "아직 풀지 않은 주제의 첫 문제입니다."
                     : "이 주제의 오답 " + stats.wrong() + "/" + stats.total() + "회, 아직 풀지 않은 문제입니다.";
             return new PlanItem(c.questionId(), c.topicId(), c.topicTitle(), c.prompt(),
