@@ -66,6 +66,18 @@ test('empty plans and histories show absence rather than fabricated activity',as
  assert.match(app.nodes.get('recall-summary').textContent,/0개 개념 · 0문항/);
 });
 
+test('all twelve two-prompt groups show twenty-four without changing objective totals',async()=>{
+ const groups=Array.from({length:12},(_,i)=>({id:1001+i,category:'NEW',topicTitle:'개념',title:`그룹 ${i+1}`,variantCount:2}));
+ const app=boot(path=>path==='/api/recall/questions'?groups:fixtures[path]);
+ await settle();
+ assert.match(app.nodes.get('recall-summary').textContent,/12개 개념 · 24문항/);
+ assert.match(app.nodes.get('objective-summary').textContent,/풀이 8회 · 정답 3회/);
+ assert.equal(app.nodes.get('recall-plan').children.length,12);
+ assert.ok(app.calls.every(c=>c.options===undefined));
+ assert.match(html,/12개 개념·24문항/);
+ assert.match(readFileSync('src/main/resources/static/recall.html','utf8'),/인출 24문항/);
+});
+
 test('overlapping refreshes do not issue another batch of requests',async()=>{
  const releases=[];
  const app=boot(path=>new Promise(resolve=>releases.push(()=>resolve(fixtures[path]))));
