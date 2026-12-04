@@ -32,7 +32,7 @@ test('quotation and titles stay text, with safe links and explicit scope', async
   assert.ok(nodes.some(n=>n.textContent.includes('<img')));
   const link=nodes.find(n=>n.href);assert.equal(link.href,metadata.sourceUrl);assert.equal(link.rel,'noopener noreferrer');
   assert.equal(source.includes('innerHTML'),false);assert.match(html,/RAG 답변은 아직 아닙니다/);
-  assert.match(html,/変更|변경 감지/);assert.match(html,/학습 기록으로 저장하거나 AI에 전송하지 않습니다/);
+  assert.match(html,/변경 감지/);assert.match(html,/학습 기록으로 저장하거나 AI에 전송하지 않습니다/);
 });
 test('non-official or executable source URLs never become links', async()=>{
   for(const url of ['javascript:alert(1)','https://docs.oracle.com.evil.test/a','http://www.postgresql.org/docs/17/a','https://github.com/attacker/repo','https://user@www.postgresql.org/docs/17/a']){
