@@ -11,7 +11,7 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 | 단계 | 정식 목표 | 현재 범위와 한계 |
 | --- | --- | --- |
 | V1 | 학습 AI·계획·진단·기록 | 목표·규칙 계획·풀이/진단 기록과 선택적 로컬 Ollama 개념 질문을 하나의 화면으로 연결. 회차당 주제별 한 문항 진단의 측정 타당성 및 PC 실사용은 미검증 |
-| V2 | 문제은행·인출 시험·복습 | Java/Spring/DB 연습 20문제, 전용 진단 24문제, 이유 기록과 자동 복습. 콘텐츠 규모 작음 |
+| V2 | 문제은행·인출 시험·복습 | 객관식 연습 20문제·진단 24문제와 별도로 선택지 없는 인출 12문제, 제출 후 참고 답안·자기평가·독립 복습. 자동 정오답/AI 채점이 아니며 콘텐츠·통합 동선은 추가 보완 필요 |
 | V3 | 공식 문서 RAG | 직접 작성한 공식 문서 **네 건의 요약**만 오프라인 검색하여 선택적으로 로컬 Ollama에 전달. 원문 전체 색인/임베딩/사실 검증 미구현 |
 | V4 | BFS·맞춤 심화 | 수동으로 정한 개념 관계 10개를 BFS로 탐색. 사용자 숙련도 기반 개인화는 미구현 |
 | V5 | Multi-Agent 회의·검증 | 요청한 **GPT와 Claude 두 제공처만** 사용, 동의 후 GPT→Claude→GPT→Claude. 모델 자체 검토이며 독립 사실 검증 아님 |
@@ -29,6 +29,10 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 
 `/v1-learning.html`은 목표·추천 계획·최근 풀이/완료 진단·14일 풀이 횟수와 내부 개념 카드 질문을 연결합니다. `GET /api/v1/activity`는 활동 기록만, `POST /api/v1/tutor`는 사용자 요청이 있을 때만 내부 카드 한 장과 질문을 Ollama로 전송하고 성공 답변만 H2에 저장합니다. `GET /api/v1/tutor/history`로 질문을 재조회합니다. 질문과 풀이 이유에 비밀·개인정보를 적지 마세요.
 
+## 선택지 없는 인출 연습 (정식 V2 첫 보완)
+
+`http://127.0.0.1:8080/recall.html`에서 Java·Spring·DB 인출 12문제를 풉니다. **내 답을 먼저 저장 → 내부 참고 답안·점검 기준 확인 → 자기평가 → 별도 자동 복습** 순서이며 외부 AI를 호출하지 않습니다. 자기평가는 객관식 정답률·일일 목표에 합산하지 않습니다. 같은 문제의 미완료 기록은 이어 열고, 제출한 답·평가는 한 번만 저장합니다. 과거 문제/답안/기준/연결은 회차 스냅샷으로 보존합니다. 기한 복습을 우선하며 조기 GOOD/HARD 반복으로 복습일·연속 횟수를 늘리지 않습니다. [API·복습 규칙·검증 경계](docs/V2_RECALL.md). 개념별 문항 다양화·전문가 검토·실제 PC 검증은 남아 있으며 V2 전체 완성이 아닙니다.
+
 ## 문제·학습 경로·공식 근거
 
 - `/learning-path.html`: 연습 문제 20개와 난이도·선행 개념·일부 공식 출처 메타데이터, 수동 작성 개념 연결 10개의 BFS 탐색을 표시합니다. `GET /api/curriculum`, `GET /api/concept-paths/{id}`를 사용합니다. 연결은 학습 순서이지 개인화된 실력 평가가 아닙니다. 진단 문항은 일반 연습 API에서 제외합니다.
@@ -37,7 +41,7 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 
 ## 로컬 AI 실행
 
-RAM 32GB·RTX 4060 사용자를 기준으로 기본은 OFF, 기본 모델은 `qwen3:4b`입니다. VRAM 실측치와 다른 프로그램 점유량은 모릅니다. [Ollama](https://ollama.com/download)를 같은 PC에 설치한 뒤 `ollama pull qwen3:4b`를 실행하세요. 앱 실행 시 macOS/Linux: `LOCAL_AI_ENABLED=true mvn spring-boot:run`, PowerShell: `$env:LOCAL_AI_ENABLED='true'; mvn spring-boot:run`. 설치된 모델을 변경하려면 `OLLAMA_MODEL`을 지정하세요. 앱에서 Ollama 주소는 `127.0.0.1:11434`로 고정입니다. `/local-tutor.html`에서 답을 제출한 뒤 **직접 버튼을 눌러** 보충 설명을 요청합니다. 내부 문제·정답·내가 쓴 이유는 로컬 Ollama로 보내고 설명을 로컬 DB에 캐시합니다. 비밀이나 개인정보를 입력하지 마세요. Ollama 실패 시 503이 반환되며 GPT·Claude 유료 API로 **자동 전환하지 않습니다**. AI 설명의 사실성은 검증되지 않았습니다. 모델 배포 파일 크기는 [4B](https://ollama.com/library/qwen3:4b) 약 2.5GB이며 실행 VRAM과 동일하지 않습니다.
+RAM 32GB·RTX 4060 사용자를 기준으로 기본은 OFF, 기본 모델은 `qwen3:4b`입니다. VRAM 실측치와 다른 프로그램 점유량은 모릅니다. [Ollama](https://ollama.com/download)를 같은 PC에 설치한 뒤 `ollama pull qwen3:4b`를 실행하세요. 앱 실행 시 macOS/Linux: `LOCAL_AI_ENABLED=true mvn spring-boot:run`, PowerShell: `$env:LOCAL_AI_ENABLED='true'; mvn spring-boot:run`. 설치된 모델을 변경하려면 `OLLAMA_MODEL`을 지정하세요. 앱에서 Ollama 주소는 `127.0.0.1:11434`로 고정입니다. `/local-tutor.html`에서 답을 제출한 뒤 **직접 버튼을 눌러** 보충 설명을 요청합니다. 내부 문제·정답·내가 쓴 이유는 로컬 Ollama로 보내고 설명을 로컬 DB에 캐시합니다. 비밀나 개인정보를 입력하지 마세요. Ollama 실패 시 503이 반환되며 GPT·Claude 유료 API로 **자동 전환하지 않습니다**. AI 설명의 사실성은 검증되지 않았습니다. 모델 배포 파일 크기는 [4B](https://ollama.com/library/qwen3:4b) 약 2.5GB이며 실행 VRAM과 동일하지 않습니다.
 
 ## 기존 기능 실행과 제한
 
