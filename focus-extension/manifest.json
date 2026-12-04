@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Java Study Coach · 집중 차단",
+  "description": "로컬 학습 세션에 맞춰 선택한 사이트의 새 페이지 탐색을 차단합니다.",
+  "version": "0.7.0",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "alarms", "declarativeNetRequest"],
+  "host_permissions": ["http://127.0.0.1:8080/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_popup": "popup.html"}
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>집중 관리 · Java Study Coach V7</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172139;background:#f6f7fb}
+    *{box-sizing:border-box}body{margin:0}main{max-width:820px;margin:30px auto;padding:0 18px 50px}
+    h1{font-size:clamp(1.7rem,4vw,2.4rem)}h2{margin-top:0}.card{background:#fff;border:1px solid #e1e6f0;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 8px 22px #1a31580b}
+    p,li{line-height:1.6}.muted{color:#59677e}a{color:#3159dd}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    label{display:block;font-weight:700;margin:10px 0 5px}input,button{font:inherit;border-radius:9px}input{border:1px solid #cbd3e6;padding:10px}input[type=text]{max-width:100%;width:480px}input[type=number]{width:88px}
+    button{border:1px solid #3159dd;background:#3159dd;color:#fff;font-weight:700;padding:10px 15px;cursor:pointer}button.secondary{background:#fff;color:#3159dd}button:disabled{opacity:.5;cursor:not-allowed}
+    button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #adc3ff;outline-offset:2px}
+    #countdown{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;margin:10px 0}#error{color:#b22e2e;min-height:1.3em}#history{display:grid;gap:8px}
+    .item{border:1px solid #e0e5ef;border-radius:10px;padding:10px}small{color:#65718b}[hidden]{display:none!important}
+  </style>
+</head>
+<body><main>
+  <p><a href="/">← 학습 홈</a> · <a href="/grader.html">Java·SQL 실습</a></p>
+  <h1>집중 관리</h1>
+  <p class="muted">목표와 시간을 정하고 집중·휴식·일시정지를 기록하세요. 시간 경과는 서버에 저장되어 페이지를 닫아도 이어집니다. <strong>경과 시간이 실제 집중을 증명하지는 않습니다.</strong></p>
+  <section class="card" aria-labelledby="start-title"><h2 id="start-title">새 세션</h2>
+    <form id="start-form">
+      <label for="goal">이번 집중 목표</label><input id="goal" type="text" minlength="2" maxlength="120" required placeholder="예: SQL GROUP BY 문제 3개 풀기">
+      <div class="row"><div><label for="focus-minutes">집중 (분)</label><input id="focus-minutes" type="number" min="5" max="120" value="25" required></div>
+      <div><label for="break-minutes">휴식 (분)</label><input id="break-minutes" type="number" min="1" max="30" value="5" required></div></div>
+      <p><button id="start" type="submit">집중 시작</button></p>
+    </form>
+  </section>
+  <section class="card" aria-labelledby="session-title"><h2 id="session-title">현재 세션</h2>
+    <p id="phase" role="status">불러오는 중…</p><div id="countdown" role="timer" aria-label="남은 시간">--:--</div>
+    <p id="current-goal" class="muted"></p>
+    <div class="row">
+      <button id="pause" type="button" hidden>일시정지</button>
+      <button id="resume" type="button" hidden>재개</button>
+      <button id="skip" type="button" class="secondary" hidden>휴식 건너뛰기</button>
+      <button id="stop" type="button" class="secondary" hidden>세션 종료</button>
+    </div><p id="error" role="alert"></p>
+  </section>
+  <section class="card"><h2>학습 기록</h2>
+    <p id="stats" class="muted">통계 불러오는 중…</p>
+    <p class="muted"><small>완료한 세션의 <strong>설정된 집중 시간</strong> 합계입니다. 일시정지·실제 학습 여부를 검증한 수치는 아닙니다. 날짜는 기기의 서버 시간대 기준입니다.</small></p>
+    <div id="history"></div>
+  </section>
+  <section class="card"><h2>선택 사항 · 브라우저 확장</h2>
+    <p>저장소의 <code>focus-extension/</code>을 크롬 확장 프로그램 개발자 모드에서 ‘압축해제된 확장 프로그램을 로드’로 설치할 수 있습니다. 팝업에서 방해 사이트를 직접 입력하고 차단을 켜야 동작합니다.</p>
+    <p class="muted">집중 단계에만 지정한 사이트의 <strong>새 페이지 탐색</strong>을 차단합니다. 이미 열려 있는 탭, 다른 브라우저·앱·기기, 시크릿 모드(별도 허용 전)는 제어하지 못합니다. 서버 연결이 끊기면 차단 규칙을 해제합니다. 자동 동기화는 약 1분 간격이며 즉시 반영하려면 팝업의 ‘지금 동기화’를 누르세요.</p>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  let session = null, busy = false, syncedAt = performance.now();
+  async function api(path, options) {
+    const res = await fetch(path, options);
+    if (!res.ok) throw new Error(`요청이 실패했습니다 (${res.status}). 서버와 입력을 확인해 주세요.`);
+    return res.json();
+  }
+  function render() {
+    const state = session?.state;
+    $('start').disabled = busy || !!session;
+    $('phase').textContent = !session ? '진행 중인 세션이 없습니다.' : ({FOCUS:'집중 중',PAUSED:'일시정지',BREAK:'휴식 중'})[state];
+    $('current-goal').textContent = session ? `목표: ${session.goal}` : '';
+    for (const [id, allowed] of Object.entries({pause:state==='FOCUS',resume:state==='PAUSED',skip:state==='BREAK',stop:!!session})) {
+      $(id).hidden = !allowed; $(id).disabled = busy;
+    }
+    let secs = session ? session.remainingSeconds : 0;
+    if (session?.deadlineAtMs) secs = Math.max(0, session.remainingSeconds-Math.floor((performance.now()-syncedAt)/1000));
+    $('countdown').textContent = !session ? '--:--' : `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`;
+  }
+  async function refresh() {
+    try {
+      const [current,stats,history] = await Promise.all([
+        api('/api/focus/current'),api('/api/focus/stats'),api('/api/focus/history?limit=10')]);
+      session = current.session; syncedAt = performance.now();
+      $('stats').textContent = `오늘 ${stats.completedToday}회 완료 · 설정 집중시간 ${stats.plannedFocusMinutesToday}분 / 최근 7일 ${stats.completedLast7Days}회 · ${stats.plannedFocusMinutesLast7Days}분`;
+      $('history').replaceChildren();
+      if (!history.length) $('history').textContent = '아직 세션 기록이 없습니다.';
+      for (const item of history) {
+        const div = document.createElement('div'); div.className='item';
+        const label = ({COMPLETED:'완료',CANCELLED:'중단',FOCUS:'집중 중',PAUSED:'일시정지',BREAK:'휴식 중'})[item.state];
+        div.textContent = `${new Date(item.startedAtMs).toLocaleString('ko-KR')} · ${label} · ${item.goal} · 집중 ${item.focusMinutes}분 / 휴식 ${item.breakMinutes}분`;
+        $('history').append(div);
+      }
+      $('error').textContent = '';
+    } catch (e) { $('error').textContent = e.message; }
+    render();
+  }
+  async function perform(path, body) {
+    if (busy) return;
+    busy=true;render();$('error').textContent='';
+    try { await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); await refresh(); }
+    catch(e){ $('error').textContent=e.message; }
+    finally{busy=false;render();}
+  }
+  $('start-form').addEventListener('submit', e => {
+    e.preventDefault();
+    perform('/api/focus/sessions',{goal:$('goal').value,focusMinutes:Number($('focus-minutes').value),breakMinutes:Number($('break-minutes').value)});
+  });
+  for (const [id,action] of Object.entries({pause:'pause',resume:'resume',skip:'skip-break',stop:'stop'})) {
+    $(id).addEventListener('click',()=>{if(session) perform(`/api/focus/sessions/${session.id}/${action}`);});
+  }
+  setInterval(render,1000);
+  setInterval(()=>{if(!busy)refresh();},10000);
+  refresh();
+</script>
+</body></html>

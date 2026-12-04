@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>집중 차단</title>
+<style>
+  :root{font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#172139}body{width:310px;margin:0;padding:16px}h1{font-size:18px;margin:0 0 8px}p{margin:8px 0}.muted{color:#5a667e}
+  textarea{width:100%;height:130px;box-sizing:border-box;padding:9px;resize:vertical;border:1px solid #bdc9de;border-radius:8px;font:inherit}
+  button{background:#3159dd;color:white;border:0;border-radius:8px;padding:8px 10px;font:inherit;font-weight:700;cursor:pointer}
+  button.secondary{background:#eef1fd;color:#2047bd}button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #adc3ff;outline-offset:2px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}label{font-weight:700}#error{color:#b22e2e;min-height:1.5em}#status{padding:8px;background:#f3f5fb;border-radius:8px}a{color:#3159dd}
+</style></head><body>
+<h1>집중 차단</h1>
+<p><a href="http://127.0.0.1:8080/focus.html" target="_blank" rel="noopener">집중 관리 페이지 열기 ↗</a></p>
+<p id="status" role="status">상태 불러오는 중…</p>
+<form id="settings">
+  <p><label><input id="enabled" type="checkbox"> 집중 중 방해 사이트 차단</label></p>
+  <label for="domains">차단할 도메인 (한 줄에 하나, 최대 20개)</label>
+  <textarea id="domains" spellcheck="false" placeholder="youtube.com&#10;instagram.com" aria-describedby="hint"></textarea>
+  <p id="hint" class="muted">주소나 경로 없이 도메인만 입력하세요. 기본값은 차단 꺼짐이며 방문 기록은 수집하지 않습니다.</p>
+  <div class="row"><button type="submit">설정 저장</button><button id="sync" type="button" class="secondary">지금 동기화</button></div>
+</form>
+<p id="error" role="alert"></p>
+<script src="domain.js"></script><script src="popup.js"></script>
+</body></html>

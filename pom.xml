@@ -10,9 +10,9 @@
   </parent>
   <groupId>com.example</groupId>
   <artifactId>java-study-coach</artifactId>
-  <version>0.6.0</version>
+  <version>0.7.0</version>
   <name>java-study-coach</name>
-  <description>Single-user Java/Spring/DB study coach with isolated V6 Java and SQL grading</description>
+  <description>Local Java study coach with V7 focus sessions and opt-in browser extension</description>
   <properties>
     <java.version>21</java.version>
   </properties>

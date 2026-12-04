@@ -11,12 +11,18 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Check extension JavaScript and security behavior
+        run: |
+          node --check focus-extension/domain.js
+          node --check focus-extension/background.js
+          node --check focus-extension/popup.js
+          node --test src/test/js/focus-extension.test.cjs
       - name: Run tests and surface failures
         shell: bash
         run: |
