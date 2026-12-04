@@ -41,7 +41,7 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 
 ## 로컬 AI 실행
 
-RAM 32GB·RTX 4060 사용자를 기준으로 기본은 OFF, 기본 모델은 `qwen3:4b`입니다. VRAM 실측치와 다른 프로그램 점유량은 모릅니다. [Ollama](https://ollama.com/download)를 같은 PC에 설치한 뒤 `ollama pull qwen3:4b`를 실행하세요. 앱 실행 시 macOS/Linux: `LOCAL_AI_ENABLED=true mvn spring-boot:run`, PowerShell: `$env:LOCAL_AI_ENABLED='true'; mvn spring-boot:run`. 설치된 모델을 변경하려면 `OLLAMA_MODEL`을 지정하세요. 앱에서 Ollama 주소는 `127.0.0.1:11434`로 고정입니다. `/local-tutor.html`에서 답을 제출한 뒤 **직접 버튼을 눌러** 보충 설명을 요청합니다. 내부 문제·정답·내가 쓴 이유는 로컬 Ollama로 보내고 설명을 로컬 DB에 캐시합니다. 비밀나 개인정보를 입력하지 마세요. Ollama 실패 시 503이 반환되며 GPT·Claude 유료 API로 **자동 전환하지 않습니다**. AI 설명의 사실성은 검증되지 않았습니다. 모델 배포 파일 크기는 [4B](https://ollama.com/library/qwen3:4b) 약 2.5GB이며 실행 VRAM과 동일하지 않습니다.
+RAM 32GB·RTX 4060 사용자를 기준으로 기본은 OFF, 기본 모델은 `qwen3:4b`입니다. VRAM 실측치와 다른 프로그램 점유량은 모릅니다. [Ollama](https://ollama.com/download)를 같은 PC에 설치한 뒤 `ollama pull qwen3:4b`를 실행하세요. 앱 실행 시 macOS/Linux: `LOCAL_AI_ENABLED=true mvn spring-boot:run`, PowerShell: `$env:LOCAL_AI_ENABLED='true'; mvn spring-boot:run`. 설치된 모델을 변경하려면 `OLLAMA_MODEL`을 지정하세요. 앱에서 Ollama 주소는 `127.0.0.1:11434`로 고정입니다. `/local-tutor.html`에서 답을 제출한 뒤 **직접 버튼을 눌러** 보충 설명을 요청합니다. 내부 문제·정답·내가 쓴 이유는 로컬 Ollama로 보내고 설명을 로컬 DB에 캐시합니다. 비밀이나 개인정보를 입력하지 마세요. Ollama 실패 시 503이 반환되며 GPT·Claude 유료 API로 **자동 전환하지 않습니다**. AI 설명의 사실성은 검증되지 않았습니다. 모델 배포 파일 크기는 [4B](https://ollama.com/library/qwen3:4b) 약 2.5GB이며 실행 VRAM과 동일하지 않습니다.
 
 ## 기존 기능 실행과 제한
 

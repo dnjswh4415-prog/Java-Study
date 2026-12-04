@@ -7,7 +7,7 @@
 - Java 21, Maven, 여유 디스크 공간을 확인합니다. GitHub `main`을 최신 상태로 가져옵니다. Ollama/격리 채점은 선택 기능입니다.
 - 기존 앱을 **완전히 종료한 뒤**, 실행 폴더의 `study-coach-db.mv.db`를 다른 안전한 폴더에 복사합니다. 잠금 파일이 남아 있거나 앱이 실행 중이라면 복사하지 마세요. DB에 기록이 없다면 새 DB부터 시작할 수 있습니다.
 - Windows PowerShell 예: `Copy-Item .\study-coach-db.mv.db .\study-coach-db.before-upgrade.mv.db`; macOS/Linux 예: `cp study-coach-db.mv.db study-coach-db.before-upgrade.mv.db`. 복사본 크기가 0이 아닌지 확인합니다. 소스·비밀번호·키는 공유하지 마세요.
-- 이번 앱은 `CREATE TABLE IF NOT EXISTS`와 시작 시드 데이터 MERGE를 사용합니다. Flyway 같은 순차 마이그레이션과 자동 롤백은 **아직 없으므로** 실제 DB가 중요한 경우 백업 후 업그레이드하세요. 복원 시에는 앱을 종료하고 새 DB 파일을 보존한 뒤 백업 사본으로 교체합니다.
+- 이번 앱은 `CREATE TABLE IF NOT EXISTS`와 시작 시 시드 데이터 MERGE를 사용합니다. Flyway 같은 순차 마이그레이션과 자동 롤백은 **아직 없으므로** 실제 DB가 중요한 경우 백업 후 업그레이드하세요. 복원 시에는 앱을 종료하고 새 DB 파일을 보존한 뒤 백업 사본으로 교체합니다.
 
 ## 2. 자동 테스트와 핵심 기능
 
