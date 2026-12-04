@@ -8,7 +8,6 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.sql.Statement;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.concurrent.Semaphore;
@@ -61,7 +60,7 @@ public class MeetingService {
             }
             GeneratedKeyHolder key = new GeneratedKeyHolder();
             jdbc.update(connection -> connection.prepareStatement(
-                    "INSERT INTO ai_meeting_requests DEFAULT VALUES", Statement.RETURN_GENERATED_KEYS), key);
+                    "INSERT INTO ai_meeting_requests DEFAULT VALUES", new String[]{"ID"}), key);
             if (key.getKey() == null) throw new IllegalStateException("AI 요청 식별자를 만들지 못했습니다.");
             long id = key.getKey().longValue();
             String source = source(card);
