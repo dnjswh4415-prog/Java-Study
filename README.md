@@ -1,5 +1,7 @@
 # Java Study Coach — 로컬 학습 시제품
 
+> **V3 corpus v2 변경 안내** — PR #20의 `c991830` 기준으로 원문을 8건/12개로 확대했습니다. 코드 검증 상태는 해당 PR의 Java 21 CI와 병합 기록을 별도로 확인하세요. 실제 PC/Ollama 검증 완료를 뜻하지 않습니다. [변경·평가 한계](docs/V3_RETRIEVAL_EVALUATION.md)와 [V3 이후 진행 기준](docs/NEXT_STAGES_GATES.md)을 먼저 확인하세요. PR #19/#20의 4건/5개 안내는 당시 corpus v1 기록입니다.
+
 Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **인증이 없으므로 인터넷에 공개하지 마세요.** Java 21·Maven 3.9+ 환경에서 `mvn test` 후 `mvn spring-boot:run`으로 실행하고 `http://127.0.0.1:8080/`에 접속합니다. 기존 H2 파일 DB가 있다면 앱을 종료한 뒤 `study-coach-db.mv.db`를 먼저 백업하세요. 새 스키마와 시드 데이터는 재시작 시 적용되지만, 순차 데이터 마이그레이션·자동 복원은 없습니다. [사용자 PC 점검 체크리스트](docs/PC_CHECKLIST.md)는 아직 수행되지 않은 절차입니다.
 
 **보완 순서:** [정식 V1→V7 작업 계획과 검증 경계](docs/V1_TO_V7_PLAN.md). V8은 이번 순차 보완 범위에서 제외하며 기존 기능은 유지합니다.
@@ -12,7 +14,7 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 | --- | --- | --- |
 | V1 | 학습 AI·계획·진단·기록 | 목표·규칙 계획·풀이/진단 기록과 선택적 로컬 Ollama 개념 질문을 하나의 화면으로 연결. 회차당 주제별 한 문항 진단의 측정 타당성 및 PC 실사용은 미검증 |
 | V2 | 문제은행·인출 시험·복습 | 객관식 연습 20문제·진단 24문제와 별도로 인출 12개 개념·24문항, 제출 후 참고 답안·자기평가·개념별 독립 복습. 모드별 계획·최근 기록 통합 화면. 자동 정오답/AI 채점이 아니며 콘텐츠·전문가 검토·PC 검증은 남음 |
-| V3 | 공식 문서 RAG | 공식 문서 4건의 원문 발췌 5개·편집 키워드 검색과 별도 동의 후 선택적 Ollama 설명. 서버는 JSON·검색된 인용 ID 포함 여부만 검사하며 의미/사실성은 미검증. 전체 수집·의미 검색·근거 충분성 판정·독립 검색 평가는 아직 없음 |
+| V3 | 공식 문서 RAG | 공식 문서 8건의 원문 발췌 12개·편집 키워드 검색과 별도 동의 후 선택적 Ollama 설명. 서버는 JSON·검색된 인용 ID 포함 여부만 검사하며 의미/사실성은 미검증. 전체 수집·의미 검색·근거 충분성 판정·독립 검색 평가는 아직 없음 |
 | V4 | BFS·맞춤 심화 | 수동으로 정한 개념 관계 10개를 BFS로 탐색. 사용자 숙련도 기반 개인화는 미구현 |
 | V5 | Multi-Agent 회의·검증 | 요청한 **GPT와 Claude 두 제공처만** 사용, 동의 후 GPT→Claude→GPT→Claude. 모델 자체 검토이며 독립 사실 검증 아님 |
 | V6 | Java/SQL 채점 | 각 1문제, Docker 격리 실행; 기본 OFF. 완전한 보안 경계 아님 |
@@ -35,7 +37,7 @@ Java 21 / Spring Boot 3.5 / H2 기반 단일 사용자 학습 앱입니다. **�
 
 ## 문제·학습 경로·공식 근거
 
-- `/official-evidence.html` (정식 V3 한정 범위): 공식 문서 4건의 짧은 원문 5개를 편집 키워드로 찾고 버전·절/문단 위치·확인일·SHA-256을 봅니다. GET `/api/v3/evidence/catalog`·`/search`는 모델/DB 무호출. 검색 뒤 전송 동의·별도 버튼이 있어야 POST `/api/v3/evidence/explain`이 같은 PC Ollama를 한 번 호출하며 유료 API로 전환하지 않습니다. 질문과 서버 재검색 발췌만 보내고 앱 DB에 저장하지 않습니다. 검색 0건·자료 버전 불일치·모델 OFF는 호출 전 거부, 잘못된 JSON·검색 밖/없는 인용 ID는 출력 거부입니다. **검색 일치나 유효한 인용 ID는 충분한 근거·문장 의미·사실성 검증이 아닙니다.** 기존 네 자체 요약 기반 AI 설명은 별개로 유지합니다. [PR #19 발췌 기반](docs/V3_OFFICIAL_EXCERPTS.md) · [선택적 설명·인용 ID 검사와 검증 한계](docs/V3_LOCAL_CITATIONS.md).
+- `/official-evidence.html` (정식 V3 한정 범위): 공식 문서 8건의 짧은 원문 12개를 편집 키워드로 찾고 버전·절/문단 위치·확인일·SHA-256을 봅니다. GET `/api/v3/evidence/catalog`·`/search`는 모델/DB 무호출. 검색 뒤 전송 동의·별도 버튼이 있어야 POST `/api/v3/evidence/explain`이 같은 PC Ollama를 한 번 호출하며 유료 API로 전환하지 않습니다. 질문과 서버 재검색 발췌만 보내고 앱 DB에 저장하지 않습니다. 검색 0건·자료 버전 불일치·모델 OFF는 호출 전 거부, 잘못된 JSON·검색 밖/없는 인용 ID는 출력 거부입니다. **검색 일치나 유효한 인용 ID는 충분한 근거·문장 의미·사실성 검증이 아닙니다.** 기존 네 자체 요약 기반 AI 설명은 별개로 유지합니다. [원문 확대·실제 검색 서비스 평가](docs/V3_RETRIEVAL_EVALUATION.md) · [PR #19 발췌 기반](docs/V3_OFFICIAL_EXCERPTS.md) · [선택적 설명·인용 ID 검사와 검증 한계](docs/V3_LOCAL_CITATIONS.md).
 - `/learning-path.html`: 연습 문제 20개와 난이도·선행 개념·일부 공식 출처 메타데이터, 수동 작성 개념 연결 10개의 BFS 탐색을 표시합니다. `GET /api/curriculum`, `GET /api/concept-paths/{id}`를 사용합니다. 연결은 학습 순서이지 개인화된 실력 평가가 아닙니다. 진단 문항은 일반 연습 API에서 제외합니다.
 - `GET /api/knowledge/search?query=...`: Java 21 List, Spring 의존성 주입/트랜잭션, PostgreSQL 17 인덱스의 공식 문서 링크와 직접 쓴 요약 총 4건을 키워드로 찾습니다. `POST /api/knowledge/explain`은 선택적 Ollama가 켜졌을 때만 검색된 요약으로 학습용 문장을 생성합니다. 근거가 없으면 답하지 않으며, 반환된 링크는 **서버가 선정한 출처**일 뿐 모델 답변에 대한 문장별 검증이 아닙니다. PostgreSQL과 H2의 동작을 동일시하지 마세요. [Java 21 List](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html) · [Spring DI](https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html) · [Spring 트랜잭션](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html) · [PostgreSQL 17 인덱스](https://www.postgresql.org/docs/17/indexes.html).
 - [Java·Spring·DB 재고 예약 통합 실습](labs/inventory-api/README.md): **별도 Maven 프로젝트의 참고 구현과 테스트**입니다. `mvn -B -f labs/inventory-api/pom.xml test`로 독립 실행하며 기존 학습 앱에서 Spring 제출 코드의 자동 채점을 하지는 않습니다.
