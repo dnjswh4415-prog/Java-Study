@@ -20,20 +20,20 @@ public class LabSecurity {
  static final String ISSUER="local-commerce-lab";
  @Bean SecretKey tokenKey(){byte[] key=new byte[32];new SecureRandom().nextBytes(key);return new SecretKeySpec(key,"HmacSHA256");}
  @Bean JwtEncoder encoder(SecretKey key){return new NimbusJwtEncoder(new ImmutableSecret<>(key));}
- @Bean JwtDecoder decoder(SecretKey key){
-  var d=NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();d.setJwtValidator(JwtValidators.createDefaultWithIssuer(ISSUER));return d;
+ @Bean JwtDecoder decoder(SecretKey key,AuthSessions sessions){
+  var d=NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();d.setJwtValidator(new org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(ISSUER),jwt->sessions.active(jwt)?org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.success():org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.failure(new org.springframework.security.oauth2.core.OAuth2Error("invalid_token"))));return d;
  }
  @Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder();}
  @Bean SecurityFilterChain filter(HttpSecurity http)throws Exception{
   var authorities=new JwtGrantedAuthoritiesConverter();authorities.setAuthoritiesClaimName("roles");authorities.setAuthorityPrefix("ROLE_");
   var converter=new JwtAuthenticationConverter();converter.setJwtGrantedAuthoritiesConverter(authorities);
   return http.csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-   .authorizeHttpRequests(a->a.requestMatchers(HttpMethod.POST,"/api/auth/register","/api/auth/login").permitAll()
+   .authorizeHttpRequests(a->a.requestMatchers(HttpMethod.POST,"/api/auth/register","/api/auth/login","/api/auth/refresh").permitAll()
     .requestMatchers("/api/admin/**").hasRole("ADMIN").anyRequest().authenticated())
    .oauth2ResourceServer(o->o.jwt(j->j.jwtAuthenticationConverter(converter))).build();
  }
- static String issue(JwtEncoder encoder,long id,String role){
-  Instant now=Instant.now();var claims=JwtClaimsSet.builder().issuer(ISSUER).subject(Long.toString(id)).issuedAt(now).expiresAt(now.plusSeconds(900)).claim("roles",List.of(role)).build();
+ static String issue(JwtEncoder encoder,long id,String role,String sid,int generation){
+  Instant now=Instant.now();var claims=JwtClaimsSet.builder().issuer(ISSUER).subject(Long.toString(id)).issuedAt(now).expiresAt(now.plusSeconds(900)).claim("roles",List.of(role)).claim("sid",sid).claim("generation",generation).build();
   return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),claims)).getTokenValue();
  }
 }

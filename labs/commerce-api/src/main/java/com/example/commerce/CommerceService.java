@@ -17,10 +17,10 @@ import java.util.*;
 public class CommerceService {
  private final JdbcTemplate db;
  private final PasswordEncoder passwords;
- private final JwtEncoder tokens;
+ private final AuthSessions sessions;
  private final PaymentEvents events;
  private final String dummyHash;
- public CommerceService(JdbcTemplate db,PasswordEncoder passwords,JwtEncoder tokens,PaymentEvents events){this.db=db;this.passwords=passwords;this.tokens=tokens;this.events=events;dummyHash=passwords.encode("not-an-account-password");}
+ public CommerceService(JdbcTemplate db,PasswordEncoder passwords,AuthSessions sessions,PaymentEvents events){this.db=db;this.passwords=passwords;this.sessions=sessions;this.events=events;dummyHash=passwords.encode("not-an-account-password");}
  private long insert(String sql,Object... args){
   var key=new GeneratedKeyHolder();
   db.update(c->{var s=c.prepareStatement(sql,Statement.RETURN_GENERATED_KEYS);for(int i=0;i<args.length;i++)s.setObject(i+1,args[i]);return s;},key);
@@ -39,7 +39,7 @@ public class CommerceService {
   if(r.password().getBytes(StandardCharsets.UTF_8).length>72)throw new ResponseStatusException(UNAUTHORIZED);
   boolean valid=passwords.matches(r.password(),rows.isEmpty()?dummyHash:rows.getFirst().hash());
   if(rows.isEmpty()||!valid)throw new ResponseStatusException(UNAUTHORIZED);
-  var c=rows.getFirst();return new Token(LabSecurity.issue(tokens,c.id(),c.role()),900);
+  var c=rows.getFirst();return sessions.start(c.id(),c.role());
  }
  private record Credential(long id,String hash,String role){}
  public Member member(long id){return first(db.query("SELECT id,username,display_name,role FROM lab_members WHERE id=?",(rs,n)->new Member(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4)),id));}
