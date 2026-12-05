@@ -20,10 +20,23 @@ public class AdaptivePathService {
    graph=Collections.unmodifiableMap(m);
   }
   validate(graph);
+  validateCoverage(mapper,graph);
   for(var n:graph.values())for(var id:n.evidenceIds()){
    var c=evidence.card(id).orElseThrow(()->new IllegalStateException("missing evidence "+id));
    if(!c.domain().equals(n.domain()))throw new IllegalStateException("mismatched evidence domain");
   }
+ }
+ static void validateCoverage(ObjectMapper mapper,Map<String,Node> graph)throws IOException{
+  var expected=new HashSet<String>();
+  try(var in=new ClassPathResource("workbench/catalog.json").getInputStream()){
+   for(var n:mapper.readTree(in).path("lessons"))expected.add(n.path("id").asText());
+  }
+  for(String course:List.of("spring","mysql")){
+   try(var in=new ClassPathResource(course+"-course/catalog.json").getInputStream()){
+    for(var n:mapper.readTree(in))expected.add((course.equals("spring")?"s-":"m-")+n.path("id").asText());
+   }
+  }
+  if(!expected.equals(graph.keySet()))throw new IllegalStateException("learning graph coverage differs from active courses");
  }
  static void validate(Map<String,Node> graph){
   for(var n:graph.values()){

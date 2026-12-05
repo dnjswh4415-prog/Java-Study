@@ -315,3 +315,19 @@ it("calculates a prerequisite path only on click and exposes linked evidence",as
  expect(screen.getByRole("link",{name:"개념 학습 →"})).toHaveAttribute("href","#/spring/ioc");
  expect(screen.getByText("관련 공식 근거 1개 (AI 호출 없음)")).toBeInTheDocument();
 });
+
+it("requires separate embedding consent and leaves semantic candidates outside AI generation",async()=>{
+ location.hash="#/grounded";
+ const card={id:"J21-VTHREAD",domain:"JAVA",version:"Java 21",title:"가상 스레드 근거",url:"https://docs.oracle.com/",evidence:"모의 벡터로 찾은 근거",practice:"직접 실습",checkedOn:"2026-12-05"};
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/grounded/hybrid/status")?{enabled:true}:url.endsWith("/grounded/status")?{enabled:true}:url.endsWith("/grounded/hybrid/search")?{status:"CANDIDATES",method:"HYBRID",matches:[{card,similarity:.81,keyword:false}],notice:"의미 후보"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(input,{target:{value:"다른 표현으로 질문"}});
+ const btn=screen.getByRole("button",{name:"혼합 의미 검색"});expect(btn).toBeDisabled();
+ fireEvent.click(screen.getByRole("checkbox",{name:/의미 검색을 위해 로컬/}));
+ await waitFor(()=>expect(btn).toBeEnabled());fireEvent.click(btn);
+ expect(await screen.findByText("가상 스레드 근거")).toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"근거 기반 설명 요청"})).not.toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/explain"))).toHaveLength(0);
+ fireEvent.change(input,{target:{value:"다른 질문"}});expect(screen.queryByText("가상 스레드 근거")).not.toBeInTheDocument();
+});

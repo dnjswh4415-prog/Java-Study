@@ -30,6 +30,8 @@ jobs:
           python-version: '3.11'
       - name: Audit V3 evaluation contracts (no model calls)
         run: python -m unittest discover -s scripts/verification/tests -p test_local_evaluation.py -v
+      - name: Check local evaluation script syntax
+        run: python -m py_compile scripts/verification/check_hybrid_local.py scripts/verification/check_grounded_local.py scripts/verification/check_local_environment.py
       - name: Check existing JavaScript
         run: |
           node --check focus-extension/domain.js

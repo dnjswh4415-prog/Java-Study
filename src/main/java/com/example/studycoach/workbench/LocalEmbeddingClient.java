@@ -28,8 +28,14 @@ public class LocalEmbeddingClient {
      .header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(Map.of("model",model(),"input",inputs,"truncate",false,"keep_alive",0)))).build();
    var response=http.send(req,HttpResponse.BodyHandlers.ofByteArray());
    if(response.statusCode()!=200||response.body().length>2_000_000)throw unavailable();
-   var a=mapper.readTree(response.body()).path("embeddings");
-   if(!a.isArray()||a.size()!=inputs.size())throw unavailable();
+   return parseVectors(mapper.readTree(response.body()),inputs.size());
+  }catch(java.io.IOException ex){throw unavailable();}
+  catch(InterruptedException ex){Thread.currentThread().interrupt();throw unavailable();}
+  finally{slot.release();}
+ }
+ static List<double[]> parseVectors(JsonNode response,int expected){
+   var a=response.path("embeddings");
+   if(!a.isArray()||a.size()!=expected)throw unavailable();
    var result=new ArrayList<double[]>();int width=-1;
    for(var row:a){
     if(!row.isArray()||row.size()<2||row.size()>4096||(width!=-1&&row.size()!=width))throw unavailable();
@@ -39,9 +45,6 @@ public class LocalEmbeddingClient {
     double norm=Math.sqrt(sum);for(int i=0;i<width;i++)v[i]/=norm;result.add(v);
    }
    return result;
-  }catch(java.io.IOException ex){throw unavailable();}
-  catch(InterruptedException ex){Thread.currentThread().interrupt();throw unavailable();}
-  finally{slot.release();}
  }
  private static ResponseStatusException unavailable(){return new ResponseStatusException(SERVICE_UNAVAILABLE,"로컬 Ollama 임베딩 및 bge-m3 모델을 확인하세요.");}
 }

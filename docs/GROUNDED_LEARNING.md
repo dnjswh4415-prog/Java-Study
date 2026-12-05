@@ -8,3 +8,5 @@ PC 환경 점검: 앱과 Docker 및 Ollama를 준비한 후 `python scripts/veri
 공식 문서 요약 9개 추가(총 25). /grounded/hybrid/search는 범위 제한 후 명시 동의 시 로컬 bge-m3:latest에 질문 및 해당 분야 자료를 한 번 배치 임베딩한다. 고정 loopback, 프록시/리디렉션 없음, 시간 제한, 응답 검사. 별도 활성화 RAG_EMBED_ENABLED=true, `ollama pull bge-m3`. 코사인 유사도 0.62는 초기 실험값이고 키워드 일치에 0.20 순위 가산. 실제 의미 정확성 평가는 별도. 모델/서버 사용 불가 시 키워드 결과로 명시적 폴백. 질의/벡터를 저장하지 않는다. 의미 후보는 생성형 AI 호출을 자동으로 허용하지 않는다. 사용자가 원자료를 확인하거나 기본 검색을 다시 실행한다. 기존 AI 해석은 접힌 미검증 영역에 표시하고 원자료 요약을 먼저 표시한다. 공식 출처 요약은 편집 내용이며 원문 전체나 모든 주장에 대한 사실 인증이 아니다. 실제 로컬 임베딩 품질 미검증, 모의 벡터 순위 테스트와 실제 모델 평가를 구분한다.
 
 현재 기본 검색 corpusVersion은 grounded-v2입니다. 기존 응답의 버전으로 설명을 요청하면 409이므로 다시 검색해야 합니다.
+
+로컬 실제 임베딩 평가: `python scripts/verification/check_hybrid_local.py --out target/local-hybrid-check --ack-local-transfer`. 12개 개발 질문의 키워드/혼합 top-3, 실제 HYBRID 실행 수, 폴백 및 부정 질문 후보 반환을 따로 기록한다. 생성형 모델은 호출하지 않는다. 검색 적합도는 human-review.csv로 확인한다. 개발 질문의 기대 ID 적중률은 독립 평가나 사실 정확성의 측정이 아니다. 기존 check_grounded_local.py는 생성 답변 평가에 별도로 사용한다.

@@ -23,5 +23,13 @@ class HybridEvidenceTest {
   var r=h.search("MYSQL","EXPLAIN possible_keys");
   assertEquals("LEXICAL_FALLBACK",r.method());assertEquals("M84-EXPLAIN",r.matches().getFirst().card().id());assertNull(r.matches().getFirst().similarity());
  }
+ @Test void validatesModelVectorsWithoutPretendingToRunModel()throws Exception{
+  var m=new ObjectMapper();
+  var v=LocalEmbeddingClient.parseVectors(m.readTree("{\"embeddings\":[[3,4],[1,0]]}"),2);
+  assertArrayEquals(new double[]{.6,.8},v.getFirst(),1e-9);
+  for(String raw:List.of("{\"embeddings\":[[0,0],[1,0]]}","{\"embeddings\":[[1,2],[1,2,3]]}","{\"embeddings\":[[1,2]]}","{\"embeddings\":[[\"1\",2],[1,0]]}")){
+   assertThrows(ResponseStatusException.class,()->LocalEmbeddingClient.parseVectors(m.readTree(raw),2));
+  }
+ }
  @Test void cosineChecksDimensions(){assertEquals(1,HybridEvidenceService.cosine(new double[]{2,0},new double[]{1,0}),1e-9);assertEquals(0,HybridEvidenceService.cosine(new double[]{1,0},new double[]{0,1}),1e-9);assertThrows(IllegalArgumentException.class,()->HybridEvidenceService.cosine(new double[]{1},new double[]{1,0}));}
 }
