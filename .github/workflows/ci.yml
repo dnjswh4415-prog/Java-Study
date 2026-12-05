@@ -59,7 +59,13 @@ jobs:
           mvn -B dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
           docker build -t java-study-judge:0.6.0 grader-image
           GRADER_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=DockerSandboxSmokeTest,WorkbenchDockerSmokeTest test
-      - name: Keep frontend build and test reports
+      - name: Real Chromium built-UI smoke (mocked API, no web server)
+        working-directory: frontend
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.53.0
+          npx playwright install --with-deps chromium
+          node browser-smoke.mjs
+      - name: Keep frontend build and verification reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -67,4 +73,5 @@ jobs:
           path: |
             target/surefire-reports/
             target/classes/static/learn/
+            target/browser-check/
           if-no-files-found: warn
