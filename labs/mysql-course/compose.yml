@@ -1,0 +1,17 @@
+services:
+  mysql:
+    image: mysql:8.4.6
+    environment:
+      MYSQL_ROOT_PASSWORD: course-root-local-only
+    command: ["--local-infile=OFF", "--max-execution-time=3000", "--innodb-lock-wait-timeout=5", "--max-connections=32", "--max-allowed-packet=1048576", "--innodb-buffer-pool-size=128M"]
+    ports:
+      - "127.0.0.1:33316:3306"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/01-course.sql:ro
+    mem_limit: 1g
+    cpus: 2
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u course_a -pcourse-reader-local-only -D course_a -e 'SELECT COUNT(*) FROM products' >/dev/null 2>&1"]
+      interval: 3s
+      timeout: 5s
+      retries: 60

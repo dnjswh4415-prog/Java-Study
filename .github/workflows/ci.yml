@@ -56,6 +56,13 @@ jobs:
         run: mvn -B -f labs/inventory-api/pom.xml test
       - name: Test Spring Boot course project (MVC, JPA, rollback and Security)
         run: mvn -B -f labs/spring-boot-course/pom.xml test
+      - name: Test actual MySQL 8.4 course and SQL grading
+        run: |
+          docker compose -f labs/mysql-course/compose.yml up -d --wait --wait-timeout 180
+          MYSQL_SMOKE=true MYSQL_COURSE_ENABLED=true mvn -B -Dskip.frontend=true -Dtest=MysqlRealTest test
+      - name: Stop disposable MySQL lab
+        if: always()
+        run: docker compose -f labs/mysql-course/compose.yml down -v
       - name: Build judge and verify workbench reference solutions in real containers
         run: |
           mvn -B dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
