@@ -14,7 +14,7 @@ import java.util.*;
 public class AuthSessions {
  private final JdbcTemplate db;private final JwtEncoder encoder;private final TransactionTemplate tx;
  private final SecureRandom random=new SecureRandom();
- public AuthSessions(JdbcTemplate db,JwtEncoder encoder,TransactionTemplate tx){this.db=db;this.encoder=encoder;this.tx=tx;}
+ public AuthSessions(JdbcTemplate db,JwtEncoder encoder,TransactionTemplate tx){this.db=db;this.encoder=encoder;this.tx=new TransactionTemplate(Objects.requireNonNull(tx.getTransactionManager()));this.tx.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_READ_COMMITTED);}
  private String opaque(){byte[] bytes=new byte[32];random.nextBytes(bytes);return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);}
  static String hash(String token){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));}catch(NoSuchAlgorithmException e){throw new IllegalStateException(e);}}
  public CommerceController.Token start(long member,String role){
