@@ -23,7 +23,7 @@ class MysqlCourseTest {
  static final String SQL="SELECT id,name FROM products WHERE stock>0 ORDER BY id";
  String request(boolean submit){return "{\"sql\":\""+SQL+"\",\"revision\":\"mysql84-v1\",\"submit\":"+submit+"}";}
  @Test void catalogDoesNotExposeAdditionalDataAndReadIsNotEvaluation()throws Exception{
-  mvc.perform(get(BASE)).andExpect(status().isOk()).andExpect(jsonPath("$.units.length()").value(10)).andExpect(jsonPath("$.units[0].unit.whyLearn").isString()).andExpect(jsonPath("$.units[0].a").doesNotExist());
+  mvc.perform(get(BASE)).andExpect(status().isOk()).andExpect(jsonPath("$.units.length()").value(11)).andExpect(jsonPath("$.units[0].unit.whyLearn").isString()).andExpect(jsonPath("$.units[0].a").doesNotExist());
   mvc.perform(put(BASE+"/select/read")).andExpect(status().isNoContent());
   assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM mysql_course_reading",Integer.class));
   assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM mysql_course_attempts",Integer.class));

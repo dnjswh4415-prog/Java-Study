@@ -18,10 +18,11 @@ import static org.springframework.http.HttpStatus.*;
 public class MysqlCourseController {
     private final JdbcTemplate jdbc;
     private final MysqlCourseEngine engine;
+    private final MysqlMutationEngine mutation;
     private final List<Unit> units;
     private final Map<String,Suite> suites;
-    public MysqlCourseController(JdbcTemplate jdbc,MysqlCourseEngine engine,ObjectMapper mapper)throws IOException{
-        this.jdbc=jdbc;this.engine=engine;
+    public MysqlCourseController(JdbcTemplate jdbc,MysqlCourseEngine engine,MysqlMutationEngine mutation,ObjectMapper mapper)throws IOException{
+        this.jdbc=jdbc;this.engine=engine;this.mutation=mutation;
         try(var in=new ClassPathResource("mysql-course/catalog.json").getInputStream()){
             units=List.copyOf(mapper.readValue(in,new TypeReference<List<Unit>>(){}));
         }
@@ -61,7 +62,15 @@ public class MysqlCourseController {
         jdbc.update("INSERT INTO mysql_course_attempts(unit_id,revision,passed,total) VALUES(?,?,?,2)",id,u.revision(),passed);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Result(passed,2,true,actual,suite.a(),passed==2?"두 데이터셋 통과":"다른 데이터 조건도 확인하세요. 비공개 데이터 결과는 표시하지 않습니다."));
     }
-    private Unit find(String id){return units.stream().filter(u->u.id().equals(id)).findFirst().orElseThrow(()->new ResponseStatusException(NOT_FOUND));}
+    @PostMapping("/{id}/mutation") public ResponseEntity<MutationResult> mutate(@PathVariable String id,@Valid @RequestBody Request req){
+        Unit u=find(id);if(!MysqlMutationEngine.supports(id))throw new ResponseStatusException(NOT_FOUND);
+        if(!u.revision().equals(req.revision()))throw new ResponseStatusException(CONFLICT);
+        var a=mutation.run(id,req.sql(),false);int passed=a.passed()?1:0;
+        if(req.submit()) {var b=mutation.run(id,req.sql(),true);passed+=b.passed()?1:0;jdbc.update("INSERT INTO mysql_course_attempts(unit_id,revision,passed,total) VALUES(?,?,?,2)",id,u.revision(),passed);}
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new MutationResult(passed,req.submit()?2:1,req.submit(),a.observations()));
+    }
+    public record MutationResult(int passed,int total,boolean saved,List<String> observations){}
+    Unit find(String id){return units.stream().filter(u->u.id().equals(id)).findFirst().orElseThrow(()->new ResponseStatusException(NOT_FOUND));}
     public record Unit(String id,String title,String whyLearn,String whyUse,String mechanism,String code,String application,String aiEra,String pitfall,String exercise,String starter,String sourceUrl,String verify,String revision){}
     public record Suite(List<List<String>> a,List<List<String>> b){}
     public record View(Unit unit,boolean read,Score latest,boolean gradable){}

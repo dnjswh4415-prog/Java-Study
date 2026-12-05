@@ -5,3 +5,6 @@ MySQL 8.4.6 전용 로컬 Docker Compose. 포트 33316은 loopback에만 바인�
 DDL/DML, 인덱스, MVCC, 잠금은 별도 course_lab에서 신뢰된 테스트 코드로 검증한다. 브라우저는 변경 SQL을 실행하지 않는다. 결과 비교는 제한된 데이터에 대한 관찰이지 완전한 정답 증명이 아니다. MySQL 8.0 계열의 모든 동작과 동일하다는 보장도 없다. Spring JPA 실습 자체는 여전히 H2, MySQL 전환/성능 부하는 후속 범위.
 
 실제 테스트: `MYSQL_SMOKE=true MYSQL_COURSE_ENABLED=true mvn -Dskip.frontend=true -Dtest=MysqlRealTest test` (Bash), PowerShell은 $env: 설정을 사용. 실제 MySQL 8.4 서버 버전, 6개 정답/12 데이터 케이스, 읽기 계정 쓰기 및 다른 스키마 접근 거부, FK/CHECK, PreparedStatement, 인덱스 메타데이터/EXPLAIN, rollback/MVCC, lock timeout/deadlock을 검증한다. 단원 예제는 채점 문제 정답과 다른 예시로 구성한다. SQL 문법 및 실행 제한 오류는 점수로 저장하지 않는다. CI와 사용자의 PC, 실무 성능은 별개다.
+
+## 7차 보완: 변경 SQL 및 JPA
+DDL/DML/트랜잭션 3문제는 고정된 실습 문법만 허용하고 course_mutation의 stock/reservations를 실행 전후 초기화한다. DDL은 실제 PK/FK/CHECK 위반으로, DML은 두 초기 재고와 최종 행으로, 트랜잭션은 독립 연결의 가시성과 rollback/commit으로 검증한다. 임의 DDL 콘솔이나 운영 DB 권한은 제공하지 않는다. 이전 compose 실습 볼륨은 down -v 후 재생성해야 신규 계정이 만들어진다. Spring 독립 프로젝트의 mysql 프로필은 course_jpa 전용 DB만 사용하며 Hibernate create-drop으로 폐기된다. H2 기본 실행은 유지한다.
