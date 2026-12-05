@@ -9,7 +9,7 @@ export function MysqlCoach({unitId,revision,sql}:{unitId:string;revision:string;
  {!ready&&<p>로컬 Ollama 설정을 확인하세요. 기본 학습은 계속 가능합니다.</p>}
  <label>분석 방식 <select value={mode} disabled={busy} onChange={e=>setMode(e.target.value)}><option value="hint">최소 힌트</option><option value="review">리뷰와 대안</option></select></label>
  <label htmlFor="mysql-coach-question">SQL 질문 또는 오류 메시지</label><textarea id="mysql-coach-question" value={question} maxLength={400} disabled={busy} onChange={e=>setQuestion(e.target.value)}/>
- <label><input type="checkbox" checked={explain} disabled={busy||!/^\\s*(SELECT|WITH)\\b/i.test(sql)} onChange={e=>setExplain(e.target.checked)}/> 실제 MySQL EXPLAIN 포함 (공개 데이터 SELECT/WITH만)</label>
+ <label><input type="checkbox" checked={explain} disabled={busy||!/^\s*(SELECT|WITH)\b/i.test(sql)} onChange={e=>setExplain(e.target.checked)}/> 실제 MySQL EXPLAIN 포함 (공개 데이터 SELECT/WITH만)</label>
  <label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/> 현재 SQL과 단원 자료를 내 PC의 로컬 전용 Ollama로 전송하는 데 동의합니다.</label>
  <p className="muted small">민감 정보를 입력하지 마세요. AI 분석은 DB에 저장되지 않습니다. SQL 변경 시 기존 답변과 동의가 초기화됩니다.</p>
  <button disabled={!ready||!consent||busy||!sql.trim()||new TextEncoder().encode(sql).length>5000} onClick={ask}>{busy?"분석 중…":"MySQL 코드 분석 요청"}</button>

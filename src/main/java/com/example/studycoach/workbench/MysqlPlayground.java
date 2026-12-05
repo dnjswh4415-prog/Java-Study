@@ -47,9 +47,10 @@ public class MysqlPlayground {
    return new Result(result.exit()==0,false,result.truncated(),result.output());
   }catch(InterruptedException e){Thread.currentThread().interrupt();throw unavailable();}
   finally{
+   boolean interrupted=Thread.interrupted();
    try{exec(List.of("docker","rm","-f",name),"",8);}
    catch(RuntimeException ignored){}
-   slot.release();
+   finally{if(interrupted)Thread.currentThread().interrupt();slot.release();}
   }
  }
  private static ResponseStatusException unavailable(){return new ResponseStatusException(SERVICE_UNAVAILABLE,"Docker와 로컬 mysql:8.4.6 이미지를 확인하세요.");}
