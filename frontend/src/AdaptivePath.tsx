@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {api} from "./api";
+type Candidate={a:string;b:string;distinctDays:number;reason:string};
 type Target={id:string;domain:string;title:string;status:string;priority:number};
 type Card={id:string;title:string;version:string;evidence:string;practice:string;url:string};
 type Step={id:string;domain:string;title:string;distance:number;status:string;why:string;application:string;aiEra:string;href:string;next:{label:string;href:string;reason:string};requiredBy:{id:string;title:string;reason:string;reviewWeight:number}[];prerequisites:{id:string;reason:string}[];modes:{mode:string;label:string;events:number;latestOutcome:string|null;due:boolean}[];sources:Card[];sourceUrl:string};
@@ -10,11 +11,13 @@ const domains:Record<string,string>={JAVA:"Java 21",SPRING:"Spring Boot",MYSQL:"
 export function AdaptivePath({initialTarget=""}:{initialTarget?:string}){
  const [catalog,setCatalog]=useState<Catalog|null>(null),[target,setTarget]=useState(initialTarget),[domain,setDomain]=useState("ALL"),[depth,setDepth]=useState(4),[skip,setSkip]=useState(true),[plan,setPlan]=useState<Plan|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState("");
  useEffect(()=>{let live=true;api<Catalog>("/adaptive-path").then(v=>{if(live){setCatalog(v);setTarget(t=>v.targets.some(x=>x.id===t)?t:(v.recommended[0]?.id||v.targets[0]?.id||""));}}).catch(()=>{if(live)setError("학습 기록 조회 실패. 미학습으로 판단하지 않습니다.");});return()=>{live=false;};},[]);
+ const [candidates,setCandidates]=useState<Candidate[]|null>(null),[candidateError,setCandidateError]=useState(false);
+ async function discover(){setCandidateError(false);try{setCandidates(await api<Candidate[]>("/discovered-relations"));}catch{setCandidateError(true);}}
  function clear(){setPlan(null);setError("");}
  async function calculate(){if(!target||busy)return;setBusy(true);clear();try{setPlan(await api<Plan>("/adaptive-path/"+encodeURIComponent(target)+"?depth="+depth+"&skipConfirmed="+skip));}catch(e){setError(e instanceof Error?e.message:"경로 계산 실패");}finally{setBusy(false);}}
  return <div className="spring-course"><h1>나의 선수 개념 학습 경로 · BFS + RAG</h1><p>공부할 목표를 고르면 선수 개념을 너비 우선 탐색하고, 실제 학습 기록에서 확인이 필요한 내용을 골라 선행 학습 순서로 정렬합니다. 읽기나 한 번의 정답을 숙련도라고 판단하지 않습니다.</p>
  {error&&<p role="alert">{error}</p>}{!catalog&&!error&&<p role="status">학습 기록 조회 중…</p>}
- {catalog&&<section className="card"><p>{catalog.targets.length}개 단원 · {catalog.edgeCount}개 선수 관계</p><h2>추천 목표</h2>{catalog.recommended.map(t=><button key={t.id} disabled={busy} onClick={()=>{setDomain("ALL");setTarget(t.id);clear();}}>{t.title} · {labels[t.status]}</button>)}
+ {catalog&&<section className="card"><p>{catalog.targets.length}개 단원 · {catalog.edgeCount}개 선수 관계</p><h2>추천 목표</h2><button onClick={discover}>학습 기록에서 새 복습 연결 탐색</button>{candidateError&&<p role="alert">연결 후보 조회 실패</p>}{candidates&&<section><p>공동 실패 후보 {candidates.length}개 · 선수 방향 미확인 (기본 그래프 변경 없음)</p>{candidates.map(c=><p key={c.a+":"+c.b}><a href={"#/adaptive-path/"+c.a}>{catalog.targets.find(t=>t.id===c.a)?.title||c.a}</a> ↔ <a href={"#/adaptive-path/"+c.b}>{catalog.targets.find(t=>t.id===c.b)?.title||c.b}</a> · {c.distinctDays}일</p>)}</section>}{catalog.recommended.map(t=><button key={t.id} disabled={busy} onClick={()=>{setDomain("ALL");setTarget(t.id);clear();}}>{t.title} · {labels[t.status]}</button>)}
  <label>분야 <select value={domain} disabled={busy} onChange={e=>{setDomain(e.target.value);const v=catalog.targets.find(t=>e.target.value==="ALL"||t.domain===e.target.value);setTarget(v?.id||"");clear();}}><option value="ALL">전체</option>{Object.entries(domains).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
  <label>학습 목표 <select value={target} disabled={busy} onChange={e=>{setTarget(e.target.value);clear();}}>{catalog.targets.filter(t=>domain==="ALL"||t.domain===domain).map(t=><option key={t.id} value={t.id}>{t.title} · {labels[t.status]}</option>)}</select></label>
  <label>선수 개념 탐색 깊이 <select value={depth} disabled={busy} onChange={e=>{setDepth(Number(e.target.value));clear();}}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n}단계</option>)}</select></label>

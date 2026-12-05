@@ -27,6 +27,7 @@ import { PerformanceLab } from "./PerformanceLab";
 import { GroundedLearning } from "./GroundedLearning";
 import { AdaptivePath } from "./AdaptivePath";
 import { RetentionLab } from "./RetentionLab";
+import { BlankExam } from "./BlankExam";
 import "./style.css";
 function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
@@ -85,6 +86,7 @@ export function App() {
     ["review", "복습 노트"],
     ["reviews-all", "통합 복습"],
     ["retention", "누적 인출 시험"],
+    ["blank-exam", "백지 코딩 시험"],
     ["history", "제출 기록"],
     ["setup", "채점 설정"],
   ];
@@ -286,6 +288,8 @@ export function App() {
                 )
               ) : view === "history" ? (
                 <HistoryView history={history} tasks={catalog.tasks} />
+              ) : view === "blank-exam" ? (
+                <BlankExam />
               ) : view === "retention" ? (
                 <RetentionLab key={id||"all"} initialNode={id} />
               ) : view === "reviews-all" ? (
