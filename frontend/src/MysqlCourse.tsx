@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {api} from "./api";
+import {MysqlCoach} from "./MysqlCoach";
 type Unit={id:string;title:string;whyLearn:string;whyUse:string;mechanism:string;code:string;application:string;aiEra:string;pitfall:string;exercise:string;starter:string;sourceUrl:string;verify:string;revision:string};
 type View={unit:Unit;read:boolean;latest:{passed:number;total:number;attempts:number}|null;gradable:boolean};
 type Catalog={enabled:boolean;units:View[]};
@@ -9,6 +10,7 @@ export function MysqlCourse({unitId}:{unitId?:string}){
  useEffect(()=>{let active=true;api<Catalog>("/mysql-course").then(v=>{if(active){setData(v);setSql(v.units.find(x=>x.unit.id===unitId)?.unit.starter||"");}}).catch(()=>{if(active)setError("MySQL 학습 자료 조회 실패");});return()=>{active=false;};},[unitId]);
  const view=data?.units.find(v=>v.unit.id===unitId),u=view?.unit;
  const mutable=!!u&&["design","dml","transaction"].includes(u.id);
+ const [coachOpen,setCoachOpen]=useState(false);
  const [mutation,setMutation]=useState<{passed:number;total:number;saved:boolean;observations:string[]}|null>(null);
  async function change(submit:boolean){if(!u||busy)return;setBusy(true);setError("");setMutation(null);try{const r=await api<{passed:number;total:number;saved:boolean;observations:string[]}>("/mysql-course/"+u.id+"/mutation","POST",{sql,revision:u.revision,submit});setMutation(r);if(r.saved)setData(old=>old?{...old,units:old.units.map(v=>v.unit.id===u.id?{...v,latest:{passed:r.passed,total:r.total,attempts:(v.latest?.attempts||0)+1}}:v)}:null);}catch(e){setError(e instanceof Error?e.message:"실행 실패");}finally{setBusy(false);}}
  async function run(submit:boolean){
@@ -31,6 +33,6 @@ export function MysqlCourse({unitId}:{unitId?:string}){
  {result&&<section aria-live="polite"><h3>{result.passed}/{result.total} · {result.feedback}</h3><p>{result.saved?"제출 기록 저장":"공개 실행 · 저장하지 않음"}</p><h4>실제 결과</h4><pre>{JSON.stringify(result.actual,null,2)}</pre><h4>공개 기대 결과</h4><pre>{JSON.stringify(result.expected,null,2)}</pre></section>}
  <p className="muted small">문법·권한·환경 오류는 미통과 점수로 저장하지 않습니다. SELECT/WITH 한 문장만 허용되며 추가 데이터셋의 결과는 표시하지 않습니다.</p>
  {view.latest&&<p>최근 제출 {view.latest.passed}/{view.latest.total} · {view.latest.attempts}회. 숙련도 판정이 아닙니다.</p>}</>:<><p>인덱스 및 교착 상태의 다중 연결은 별도 실험에서 실행합니다. IntelliJ에서 테스트를 열고 결과를 먼저 예측하세요.</p><pre>{"$env:MYSQL_SMOKE=\"true\"\nmvn -Dskip.frontend=true -Dtest=MysqlRealTest#"+({constraints:"constraintsAndPreparedStatements",index:"indexMetadataAndExplain",mvcc:"rollbackAndSnapshots",locking:"lockTimeoutAndDeadlock"}[u.verify as "constraints"|"index"|"mvcc"|"locking"]||"*")+" test"}</pre></>}
- </section><p><a href={u.sourceUrl} target="_blank" rel="noreferrer">MySQL 공식 문서 ↗</a></p><button disabled={busy||view.read} onClick={read}>{view.read?"읽기 표시 완료":"읽었다고 표시"}</button></article></>}
+ </section>{(mutable||view.gradable)&&<section className="card"><button aria-expanded={coachOpen} onClick={()=>setCoachOpen(x=>!x)}>{coachOpen?"MySQL AI 코치 닫기":"MySQL AI 코치 열기"}</button>{coachOpen&&<MysqlCoach key={sql} unitId={u.id} revision={u.revision} sql={sql}/>}</section>}<p><a href={u.sourceUrl} target="_blank" rel="noreferrer">MySQL 공식 문서 ↗</a></p><button disabled={busy||view.read} onClick={read}>{view.read?"읽기 표시 완료":"읽었다고 표시"}</button></article></>}
  </div>;
 }

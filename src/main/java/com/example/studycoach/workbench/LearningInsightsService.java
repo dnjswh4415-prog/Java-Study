@@ -14,11 +14,13 @@ public class LearningInsightsService {
     private final JdbcTemplate jdbc;
     private final WorkbenchCatalog catalog;
     private final ObjectMapper mapper;
+    private final UnifiedReviewService unified;
 
-    public LearningInsightsService(JdbcTemplate jdbc, WorkbenchCatalog catalog, ObjectMapper mapper) {
+    public LearningInsightsService(JdbcTemplate jdbc, WorkbenchCatalog catalog, ObjectMapper mapper, UnifiedReviewService unified) {
         this.jdbc = jdbc;
         this.catalog = catalog;
         this.mapper = mapper;
+        this.unified = unified;
     }
 
     // A matching learning target, not a claim that the two assessment methods are equivalent.
@@ -26,10 +28,10 @@ public class LearningInsightsService {
             "string-value", "JAVA_EQUALS",
             "sql-having", "DB_HAVING"
     );
-    private static final List<String> MODES = List.of("CODING", "RECALL", "DIAGNOSTIC", "PRACTICE");
+    private static final List<String> MODES = List.of("CODING", "RECALL", "DIAGNOSTIC", "PRACTICE","SPRING_PREDICTION","MYSQL_EXECUTION");
     private static final Map<String,String> LABELS = Map.of(
             "CODING", "코딩 제출", "RECALL", "인출 자기평가",
-            "DIAGNOSTIC", "기초 진단", "PRACTICE", "객관식 연습");
+            "DIAGNOSTIC", "기초 진단", "PRACTICE", "객관식 연습", "SPRING_PREDICTION","Spring 예측 문제","MYSQL_EXECUTION","실제 MySQL 제출");
 
     @Transactional(readOnly = true)
     public Dashboard dashboard() {
@@ -160,6 +162,12 @@ public class LearningInsightsService {
         jdbc.query("SELECT task_id FROM workbench_reviews WHERE due_date<=?", rs -> {
             var b=tasks.get(rs.getLong(1)); if(b!=null) b.signal("CODING").due=true;
         },LocalDate.from(now));
+        for(var record:unified.courseRecords()){
+            var m=record.meta();var b=new Bucket("COURSE_"+m.course()+"_"+m.id(),m.course().equals("spring")?"SPRING":"DB",m.title());
+            b.courseHref="#/"+m.course()+"/"+m.id();b.read=record.read();b.why=m.why();b.application=m.application();b.aiEra=m.aiEra();
+            if(record.events()>0){var signal=b.signal(m.course().equals("spring")?"SPRING_PREDICTION":"MYSQL_EXECUTION");signal.add(record.events(),record.correct()?"PASS":"NOT_PASS",record.at());signal.due=!record.dueDate().isAfter(LocalDate.from(now));}
+            buckets.put(b.key,b);
+        }
         var concepts=buckets.values().stream().map(this::summarize)
                 .sorted(Comparator.comparingInt(Concept::priority).thenComparing(Concept::domain).thenComparing(Concept::key))
                 .toList();
@@ -213,17 +221,19 @@ public class LearningInsightsService {
         return new Concept(b.key,b.domain,b.title,b.read,b.olderSubmissions,modes,status,priority,next,
                 nonblank(b.why,"개념을 자신의 말로 설명하고 적용 조건을 확인하세요."),
                 nonblank(b.application,"실제 입력과 실패 조건을 바꾸어 동작을 검증하세요."),
-                b.domain.equals("DB")?"AI가 만든 SQL의 집계·NULL·제약 조건을 작은 데이터로 검증하세요. 현재 SQL 실습 엔진은 H2이며 MySQL 동작은 별도 확인이 필요합니다.":
+                b.aiEra!=null?b.aiEra:b.domain.equals("DB")?"AI가 만든 SQL의 집계·NULL·제약 조건을 작은 데이터로 검증하세요. 현재 SQL 실습 엔진은 H2이며 MySQL 동작은 별도 확인이 필요합니다.":
                 b.domain.equals("SPRING")?"AI가 만든 애너테이션과 계층 설계의 실제 동작을 통합 테스트와 프레임워크 문서로 확인하세요.":
                 "AI가 생성한 코드의 전제와 경계값을 직접 설명하고, 작은 반례를 만들어 실행 결과를 비교하세요.");
     }
     private Next first(Bucket b,String reason){
+        if(b.courseHref!=null)return new Next("전문 학습실에서 확인",b.courseHref,reason);
         if(b.lessonId!=null&&!b.read)return new Next("개념서 읽고 결과 예측하기","#/books/"+b.lessonId,reason);
         if(b.recallId!=null)return action(b,"RECALL",reason);
         if(b.taskId!=null)return action(b,"CODING",reason);
         return action(b,"PRACTICE",reason);
     }
     private Next action(Bucket b,String mode,String reason){
+        if(b.courseHref!=null)return new Next("전문 학습실에서 다시 검증",b.courseHref,reason);
         if(mode.equals("CODING")&&b.taskId!=null)return new Next("직접 구현하고 새 입력 검증","#/practice/"+b.taskId,reason);
         if(mode.equals("RECALL")&&b.recallId!=null)return new Next("선택지 없이 설명하기","/recall.html?questionId="+b.recallId,reason);
         if(b.practiceId!=null)return new Next("관련 객관식 문제 다시 풀기","/index.html?practice="+b.practiceId,reason);
@@ -231,7 +241,7 @@ public class LearningInsightsService {
         return new Next("기초 진단 열기","/diagnostic.html",reason+" 진단은 특정 개념을 직접 선택하는 방식이 아닙니다.");
     }
     private static class Bucket{
-        final String key; String domain,title,why,application,lessonId,revision;
+        final String key; String domain,title,why,application,lessonId,revision,courseHref,aiEra;
         Long practiceId,recallId,taskId; boolean read,diagnostic; long olderSubmissions;
         final Map<String,Signal> signals=new HashMap<>();
         Bucket(String key,String domain,String title){this.key=key;this.domain=domain;this.title=title;}

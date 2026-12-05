@@ -8,7 +8,7 @@ type Counts = { practiceAttempts: number; diagnosticItems: number; recallAssessm
 export type Insights = { asOf: string; counts: Counts; concepts: Concept[]; recommendations: Pick<Concept,"key"|"title"|"domain"|"status"|"next">[] };
 const statuses: Record<string,string> = { REVISIT:"다시 확인할 근거 있음", DUE:"복습할 시간", ONE_MODE:"다른 방식으로 확인 권장", UNOBSERVED:"아직 평가 기록 없음", MULTIPLE_MODES:"여러 방식에서 확인됨" };
 const outcomes: Record<string,string> = {CORRECT:"정답",INCORRECT:"오답",PASS:"테스트 통과",NOT_PASS:"미통과",AGAIN:"다시 학습",HARD:"어려움",GOOD:"스스로 잘 설명했다고 평가"};
-const domains: Record<string,string> = {JAVA:"Java",SPRING:"Spring Boot",DB:"DB · H2",OTHER:"기타"};
+const domains: Record<string,string> = {JAVA:"Java",SPRING:"Spring Boot",DB:"DB · H2/MySQL",OTHER:"기타"};
 const courseIds=["references","numbers","flow","invariants","dispatch","equality","collections","generics","iteration","checked","resources","exception-boundaries"];
 function courseReadingCount(): number | null {
   try {return courseIds.filter(id=>localStorage.getItem("study-coach.java-course.v1.done."+id)==="1").length;}
@@ -48,8 +48,9 @@ export function LearningInsights() {
         {([["객관식 풀이",data.counts.practiceAttempts],["완료 진단 문항",data.counts.diagnosticItems],["인출 자기평가",data.counts.recallAssessments],["워크벤치 전체 제출",data.counts.codingSubmissions],["개념서 읽기 표시",data.counts.readingMarks],["기존 격리 채점 제출",data.counts.legacyCodingSubmissions],["저장된 개념 AI 질문·해설",data.counts.conceptAiQuestions+data.counts.courseAiQuestions+data.counts.attemptAiExplanations],["이 브라우저 심화 읽기 표시",courseReadingCount()]] as [string,number|null][]).map(([label,n])=><div className="card" key={label}><span>{label}</span><strong>{n===null?"조회 불가":n}</strong></div>)}
       </div>
       <p className="notice">읽기 표시·AI 질문은 활동 기록일 뿐 이해도를 뜻하지 않습니다. 4차 코드 코치 분석, 힌트 사용 횟수, 브라우저 초안, 미완료 진단과 미평가 인출은 이해도 분석에 포함하지 않습니다. 기존 격리 채점 제출은 명확한 단원 대응이 없어 활동 수만 보여줍니다.</p>
-      <section className="card insight-home"><h3>Spring Boot 전문 과정</h3><p>신규 Spring 예측 문제와 읽기 기록은 학습실에서 별도로 확인합니다. 아직 기존 개념별 분석 점수에 합산하지 않습니다.</p><a className="button" href="#/spring">Spring Boot 학습실 열기 →</a></section>
-      <section className="card insight-home"><h3>MySQL 전문 과정</h3><p>실제 MySQL 채점 및 읽기 기록은 학습실에서 별도 확인합니다. 기존 H2 기반 분석과 합산하지 않습니다.</p><a className="button" href="#/mysql">MySQL 학습실 열기 →</a></section>
+      <section className="card insight-home"><h3>Spring Boot 전문 과정</h3><p>Spring 예측 문제와 읽기 기록을 개념별 근거에 별도 방식으로 표시합니다.</p><a className="button" href="#/spring">Spring Boot 학습실 열기 →</a></section>
+      <section className="card insight-home"><h3>MySQL 전문 과정</h3><p>실제 MySQL 채점 및 읽기 기록은 별도 근거로 표시하며 H2 결과와 합산하지 않습니다.</p><a className="button" href="#/mysql">MySQL 학습실 열기 →</a></section>
+      <p><a className="button" href="#/reviews-all">통합 복습 기록 →</a></p>
       <h2>개념별 학습 근거</h2>
       <div className="insight-filters">
         <label>학습 분야 <select value={domain} onChange={e=>setDomain(e.target.value)}><option value="ALL">전체</option>{Object.entries(domains).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>

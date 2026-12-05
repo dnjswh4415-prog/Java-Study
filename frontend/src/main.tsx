@@ -21,6 +21,7 @@ import { CodeCoach } from "./CodeCoach";
 import { LearningInsights } from "./LearningInsights";
 import { SpringCourse } from "./SpringCourse";
 import { MysqlCourse } from "./MysqlCourse";
+import { UnifiedReviews } from "./UnifiedReviews";
 import "./style.css";
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
 export function App() {
@@ -72,6 +73,7 @@ export function App() {
     ["mysql", "MySQL 학습실"],
     ["practice", "코딩 연습"],
     ["review", "복습 노트"],
+    ["reviews-all", "통합 복습"],
     ["history", "제출 기록"],
     ["setup", "채점 설정"],
   ];
@@ -265,6 +267,8 @@ export function App() {
                 )
               ) : view === "history" ? (
                 <HistoryView history={history} tasks={catalog.tasks} />
+              ) : view === "reviews-all" ? (
+                <UnifiedReviews />
               ) : view === "review" ? (
                 <>
                   <Title

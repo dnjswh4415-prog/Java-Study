@@ -8,3 +8,5 @@ DDL/DML, 인덱스, MVCC, 잠금은 별도 course_lab에서 신뢰된 테스트 
 
 ## 7차 보완: 변경 SQL 및 JPA
 DDL/DML/트랜잭션 3문제는 고정된 실습 문법만 허용하고 course_mutation의 stock/reservations를 실행 전후 초기화한다. DDL은 실제 PK/FK/CHECK 위반으로, DML은 두 초기 재고와 최종 행으로, 트랜잭션은 독립 연결의 가시성과 rollback/commit으로 검증한다. 임의 DDL 콘솔이나 운영 DB 권한은 제공하지 않는다. 이전 compose 실습 볼륨은 down -v 후 재생성해야 신규 계정이 만들어진다. Spring 독립 프로젝트의 mysql 프로필은 course_jpa 전용 DB만 사용하며 Hibernate create-drop으로 폐기된다. H2 기본 실행은 유지한다.
+
+7차 보완: MySQL 코치는 명시 동의 후 현재 SQL/공개 단원 자료를 한 번 로컬 Ollama로 전달한다. 실제 채점 결과를 읽거나 실행하지 않는 정적 검토이며, 결과·실행 계획·성능을 지어내지 않도록 요청한다. 통합 복습은 기존 일정과 Spring/MySQL 현재 revision 제출의 규칙 기반 복습일을 읽기 전용으로 제공한다. 신규 예측/채점은 별도 평가 근거로 학습 분석에도 나타난다. AI 설명은 저장되지 않는다.
