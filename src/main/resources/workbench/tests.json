@@ -374,5 +374,185 @@
       "input": "FAIL\n",
       "expected": "WRAPPED true"
     }
+  ],
+  "3201": [
+    {
+      "fixture": "",
+      "input": "1 2\n",
+      "expected": "[1, 2]\nIMMUTABLE"
+    },
+    {
+      "fixture": "",
+      "input": "\n",
+      "expected": "[]\nIMMUTABLE"
+    },
+    {
+      "fixture": "",
+      "input": "-1 0 8\n",
+      "expected": "[-1, 0, 8]\nIMMUTABLE"
+    }
+  ],
+  "3202": [
+    {
+      "fixture": "",
+      "input": "A B A\n",
+      "expected": "2\n2"
+    },
+    {
+      "fixture": "",
+      "input": "\n",
+      "expected": "0\n0"
+    },
+    {
+      "fixture": "",
+      "input": "X Y Z X X\n",
+      "expected": "3\n3"
+    }
+  ],
+  "3203": [
+    {
+      "fixture": "",
+      "input": "1000 TEN\n",
+      "expected": "900"
+    },
+    {
+      "fixture": "",
+      "input": "50 FREE\n",
+      "expected": "0"
+    },
+    {
+      "fixture": "",
+      "input": "10 BAD\n",
+      "expected": "INVALID"
+    }
+  ],
+  "3204": [
+    {
+      "fixture": "",
+      "input": "POS\n-1 0 2 3\n",
+      "expected": "2"
+    },
+    {
+      "fixture": "",
+      "input": "EVEN\n-2 0 1 4\n",
+      "expected": "3"
+    },
+    {
+      "fixture": "",
+      "input": "POS\n\n",
+      "expected": "0"
+    }
+  ],
+  "3205": [
+    {
+      "fixture": "",
+      "input": "2\n-1 2 3 4\n",
+      "expected": "5"
+    },
+    {
+      "fixture": "",
+      "input": "0\n1 2\n",
+      "expected": "0"
+    },
+    {
+      "fixture": "",
+      "input": "3\n2147483647 2147483647\n",
+      "expected": "4294967294"
+    }
+  ],
+  "3206": [
+    {
+      "fixture": "",
+      "input": "4 10000\n",
+      "expected": "40000"
+    },
+    {
+      "fixture": "",
+      "input": "1 0\n",
+      "expected": "0"
+    },
+    {
+      "fixture": "",
+      "input": "8 5000\n",
+      "expected": "40000"
+    }
+  ],
+  "3207": [
+    {
+      "fixture": "",
+      "input": "2 3 -4\n",
+      "expected": "[4, 9, 16]"
+    },
+    {
+      "fixture": "",
+      "input": "\n",
+      "expected": "[]"
+    },
+    {
+      "fixture": "",
+      "input": "0 5 1 2\n",
+      "expected": "[0, 25, 1, 4]"
+    }
+  ],
+  "3208": [
+    {
+      "fixture": "",
+      "input": "OK 2 3\n",
+      "expected": "false\n5"
+    },
+    {
+      "fixture": "",
+      "input": "FAIL 1 2\n",
+      "expected": "false\nFAILED"
+    },
+    {
+      "fixture": "",
+      "input": "OK -3 1\n",
+      "expected": "false\n-2"
+    }
+  ],
+  "3209": [
+    {
+      "fixture": "",
+      "input": "2\n",
+      "expected": "[0:true, 1:true]"
+    },
+    {
+      "fixture": "",
+      "input": "0\n",
+      "expected": "[]"
+    },
+    {
+      "fixture": "",
+      "input": "3\n",
+      "expected": "[0:true, 1:true, 2:true]"
+    }
+  ],
+  "3210": [
+    {
+      "fixture": "",
+      "input": "GOOD\n",
+      "expected": "true"
+    },
+    {
+      "fixture": "",
+      "input": "NEG\n",
+      "expected": "false"
+    },
+    {
+      "fixture": "",
+      "input": "ODD\n",
+      "expected": "false"
+    },
+    {
+      "fixture": "",
+      "input": "ZERO\n",
+      "expected": "false"
+    },
+    {
+      "fixture": "",
+      "input": "LARGE\n",
+      "expected": "false"
+    }
   ]
 }

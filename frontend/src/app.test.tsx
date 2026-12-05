@@ -251,3 +251,12 @@ it("uses MySQL execution only on deliberate click and clears previous result aft
  fireEvent.change(sql,{target:{value:"SELECT 2"}});
  expect(screen.queryByText("1/1 · 공개 데이터 통과")).not.toBeInTheDocument();
 });
+
+it("loads unified review records and filters by assessment type",async()=>{
+ location.hash="#/reviews-all";
+ const list=[{type:"MYSQL",id:"select",title:"MySQL 복습 예시",href:"#/mysql/select",dueAt:"2026-12-05T00:00:00",due:true,attempts:2,note:"최근 통과"},{type:"SPRING",id:"ioc",title:"Spring 복습 예시",href:"#/spring/ioc",dueAt:"2026-12-07T00:00:00",due:false,attempts:1,note:"최근 정답"}];
+ vi.stubGlobal("fetch",vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/unified-reviews")?list:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]))));
+ render(<App/>);expect(await screen.findByText("MySQL 복습 예시")).toBeInTheDocument();
+ fireEvent.click(screen.getByRole("checkbox",{name:"기한 도래만"}));expect(screen.queryByText("Spring 복습 예시")).not.toBeInTheDocument();
+ expect(screen.getByRole("link",{name:/MySQL 복습 예시/})).toHaveAttribute("href","#/mysql/select");
+});

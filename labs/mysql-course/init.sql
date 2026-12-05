@@ -21,3 +21,12 @@ CREATE TABLE reservations(id BIGINT PRIMARY KEY,product_id BIGINT NOT NULL,quant
 INSERT INTO stock VALUES(1,'A',5),(2,'A',5),(3,'B',2);
 CREATE USER 'course_operator'@'%' IDENTIFIED BY 'course-operator-local-only';
 GRANT SELECT,INSERT,UPDATE,DELETE ON course_lab.* TO 'course_operator'@'%';
+
+CREATE DATABASE course_mutation;
+USE course_mutation;
+CREATE TABLE stock(id INT PRIMARY KEY,quantity INT NOT NULL CHECK(quantity>=0)) ENGINE=InnoDB;
+CREATE USER 'course_mutator'@'%' IDENTIFIED BY 'course-mutator-local-only';
+GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,DROP,REFERENCES ON course_mutation.* TO 'course_mutator'@'%';
+CREATE DATABASE course_jpa;
+CREATE USER 'course_jpa'@'%' IDENTIFIED BY 'course-jpa-local-only';
+GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,DROP,ALTER,INDEX,REFERENCES ON course_jpa.* TO 'course_jpa'@'%';

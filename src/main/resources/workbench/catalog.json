@@ -725,6 +725,416 @@
       "sourceLabel": "Throwable Java 21 API와 원인 연결",
       "taskId": 3112,
       "revision": "2026-12-deep-1"
+    },
+    {
+      "id": "advanced-jvm",
+      "topic": "JAVA",
+      "title": "JVM·Heap·Stack·GC",
+      "summary": "장시간 실행되는 백엔드에서 객체 참조가 남아 있으면 메모리 사용량이 증가할 수 있어요.",
+      "goals": [
+        "장시간 실행되는 백엔드에서 객체 참조가 남아 있으면 메모리 사용량이 증가할 수 있어요.",
+        "객체 수명과 소유권을 명시하고 필요 없는 참조를 유지하지 않아요. 작은 목록의 방어 복사는 일관성을 높이지만 큰 객체의 복사 비용은 따져야 해요."
+      ],
+      "sections": [
+        {
+          "title": "왜 배우나요?",
+          "body": "장시간 실행되는 백엔드에서 객체 참조가 남아 있으면 메모리 사용량이 증가할 수 있어요."
+        },
+        {
+          "title": "왜 사용하고 언제 대안을 선택하나요?",
+          "body": "객체 수명과 소유권을 명시하고 필요 없는 참조를 유지하지 않아요. 작은 목록의 방어 복사는 일관성을 높이지만 큰 객체의 복사 비용은 따져야 해요."
+        },
+        {
+          "title": "내부 동작 원리",
+          "body": "JVM의 프레임에는 지역 변수와 연산 스택이 있으며 객체는 추상적으로 힙에 할당돼요. 최적화에 따라 실제 저장 위치는 달라질 수 있어요. GC는 도달 가능한 객체를 기준으로 회수 가능성을 판단하며 즉시 실행을 보장하지 않아요. 파일이나 연결은 명시적으로 닫아요."
+        },
+        {
+          "title": "실무 적용",
+          "body": "주문 생성 시 장바구니 상태를 스냅샷으로 보존하고, 장수명 캐시가 참조를 무한히 유지하지 않도록 설계해요."
+        },
+        {
+          "title": "AI 시대의 응용 및 검증",
+          "body": "AI가 만든 static 컬렉션과 캐시의 제거 정책, 참조 수명을 검토하고 JFR/GC 로그로 가설을 확인하세요. 작은 단위 테스트로 GC 시간이나 실제 객체 배치를 증명할 수는 없어요."
+        }
+      ],
+      "example": "var xs = new ArrayList<>(List.of(1, 2));\nvar copy = List.copyOf(xs);\nxs.add(3);\nSystem.out.println(copy);",
+      "output": "[1, 2]",
+      "pitfall": "지역 변수가 사라진다고 객체가 즉시 회수되는 것은 아니에요. System.gc()를 결정적 테스트로 사용하지 않아요.",
+      "checkQuestion": "원본 리스트가 바뀌어도 복사본이 유지되는 이유는?",
+      "checkAnswer": "별도 구조를 가진 불변 스냅샷이므로 원본의 구조 변경이 전파되지 않아요. 요소가 가변 객체라면 깊은 복사가 별도로 필요할 수 있어요.",
+      "sourceUrl": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html",
+      "sourceLabel": "Java 21 공식 문서",
+      "taskId": 3201,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": "advanced-hashmap",
+      "topic": "JAVA",
+      "title": "HashMap·충돌·복잡도",
+      "summary": "상품 ID 조회와 집계에서 해시 기반 자료구조의 동작과 비용을 판단해야 해요.",
+      "goals": [
+        "상품 ID 조회와 집계에서 해시 기반 자료구조의 동작과 비용을 판단해야 해요.",
+        "키의 equals/hashCode 계약을 지키고 변경되지 않는 키를 사용해요. 정렬이나 범위 조회가 필요하면 다른 자료구조도 고려해요."
+      ],
+      "sections": [
+        {
+          "title": "왜 배우나요?",
+          "body": "상품 ID 조회와 집계에서 해시 기반 자료구조의 동작과 비용을 판단해야 해요."
+        },
+        {
+          "title": "왜 사용하고 언제 대안을 선택하나요?",
+          "body": "키의 equals/hashCode 계약을 지키고 변경되지 않는 키를 사용해요. 정렬이나 범위 조회가 필요하면 다른 자료구조도 고려해요."
+        },
+        {
+          "title": "내부 동작 원리",
+          "body": "HashMap은 해시를 이용해 버킷을 찾고 equals로 키 일치를 판단해요. 좋은 분산에서는 평균적인 조회 비용이 낮지만 모든 입력에서 O(1)은 아니에요. 구현 최적화와 API 계약을 구분해야 해요."
+        },
+        {
+          "title": "실무 적용",
+          "body": "상품별 캐시나 주문 그룹 키 설계에서 충돌에도 서로 다른 키가 분리되는지 확인해요."
+        },
+        {
+          "title": "AI 시대의 응용 및 검증",
+          "body": "AI 생성 키 클래스에 equals와 hashCode가 같이 구현됐는지 검사하고 서로 다른 키가 같은 해시를 가지는 반례로 확인하세요."
+        }
+      ],
+      "example": "record Key(String code) {\n    @Override public int hashCode() { return 1; }\n}\nvar map = new HashMap<Key,Integer>();\nmap.put(new Key(\"A\"), 1);\nmap.put(new Key(\"B\"), 2);\nSystem.out.println(map.get(new Key(\"A\")));",
+      "output": "1",
+      "pitfall": "해시가 같다고 객체가 같지는 않아요. Map 순회 순서를 정렬된 결과로 가정하지 않아요.",
+      "checkQuestion": "같은 해시를 가진 A와 B가 왜 분리되나요?",
+      "checkAnswer": "해시 충돌이 발생해도 equals로 실제 키 동등성을 판단하기 때문이에요.",
+      "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html",
+      "sourceLabel": "Java 21 공식 문서",
+      "taskId": 3202,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": "advanced-strategy",
+      "topic": "JAVA",
+      "title": "SOLID·조합·Strategy 패턴",
+      "summary": "할인이나 배송 정책의 변경이 기존 주문 코드 전체에 영향을 주지 않도록 해야 해요.",
+      "goals": [
+        "할인이나 배송 정책의 변경이 기존 주문 코드 전체에 영향을 주지 않도록 해야 해요.",
+        "정책을 인터페이스로 분리하고 생성자나 메서드로 전달하면 구현을 교체할 수 있어요. 변하지 않는 단순 규칙에 불필요한 추상화를 추가하지 않아요."
+      ],
+      "sections": [
+        {
+          "title": "왜 배우나요?",
+          "body": "할인이나 배송 정책의 변경이 기존 주문 코드 전체에 영향을 주지 않도록 해야 해요."
+        },
+        {
+          "title": "왜 사용하고 언제 대안을 선택하나요?",
+          "body": "정책을 인터페이스로 분리하고 생성자나 메서드로 전달하면 구현을 교체할 수 있어요. 변하지 않는 단순 규칙에 불필요한 추상화를 추가하지 않아요."
+        },
+        {
+          "title": "내부 동작 원리",
+          "body": "Strategy는 변경되는 알고리즘을 독립된 객체로 표현해요. 의존성 역전은 높은 수준의 정책이 구체 구현에 직접 의존하지 않도록 설계하는 원칙이에요. 상속보다 조합이 항상 정답은 아니며 요구 변경 방향을 고려해요."
+        },
+        {
+          "title": "실무 적용",
+          "body": "회원 등급별 할인이나 배송 비용 정책을 주문 서비스와 분리해요."
+        },
+        {
+          "title": "AI 시대의 응용 및 검증",
+          "body": "AI 생성 if-else를 무조건 패턴으로 바꾸지 말고 새 정책 추가 테스트와 기존 동작 회귀 테스트로 변경 비용을 비교하세요."
+        }
+      ],
+      "example": "LongUnaryOperator policy = price -> price / 10;\nSystem.out.println(1000 - policy.applyAsLong(1000));",
+      "output": "900",
+      "pitfall": "클래스가 많다고 SOLID를 지킨 것은 아니에요. 정책 계약도 검증해야 해요.",
+      "checkQuestion": "새 정책을 추가할 때 기존 주문 로직을 바꾸지 않으려면?",
+      "checkAnswer": "변경되는 계산을 독립 정책으로 전달하고 주문 로직은 정책 계약만 의존하게 해요.",
+      "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/LongUnaryOperator.html",
+      "sourceLabel": "Java 21 공식 문서",
+      "taskId": 3203,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": "advanced-functional",
+      "topic": "JAVA",
+      "title": "Lambda·Functional Interface",
+      "summary": "변하는 동작을 데이터처럼 전달하여 중복 순회 코드를 줄일 수 있어요.",
+      "goals": [
+        "변하는 동작을 데이터처럼 전달하여 중복 순회 코드를 줄일 수 있어요.",
+        "Predicate는 조건, Function은 변환, Consumer는 소비를 나타내요. 복잡한 동작은 이름 있는 메서드로 분리하는 것이 더 읽기 쉬울 수 있어요."
+      ],
+      "sections": [
+        {
+          "title": "왜 배우나요?",
+          "body": "변하는 동작을 데이터처럼 전달하여 중복 순회 코드를 줄일 수 있어요."
+        },
+        {
+          "title": "왜 사용하고 언제 대안을 선택하나요?",
+          "body": "Predicate는 조건, Function은 변환, Consumer는 소비를 나타내요. 복잡한 동작은 이름 있는 메서드로 분리하는 것이 더 읽기 쉬울 수 있어요."
+        },
+        {
+          "title": "내부 동작 원리",
+          "body": "함수형 인터페이스의 추상 메서드 계약에 맞는 람다를 작성해요. 캡처하는 지역 변수는 final 또는 effectively final이어야 해요. 부수 효과와 상태 변경에 주의해요."
+        },
+        {
+          "title": "실무 적용",
+          "body": "상품 검색 필터나 유효성 검사 규칙을 조합해요."
+        },
+        {
+          "title": "AI 시대의 응용 및 검증",
+          "body": "AI 생성 람다의 숨은 상태 변경과 null 처리, 조건 조합을 테스트하세요."
+        }
+      ],
+      "example": "Predicate<Integer> positive = x -> x > 0;\nSystem.out.println(positive.and(x -> x % 2 == 0).test(4));",
+      "output": "true",
+      "pitfall": "람다가 모든 동작을 순수 함수로 바꾸지는 않아요.",
+      "checkQuestion": "Predicate를 매개변수로 전달하면 어떤 변경을 분리하나요?",
+      "checkAnswer": "순회와 조건 판단을 분리해 같은 순회 코드를 여러 규칙에 재사용할 수 있어요.",
+      "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Predicate.html",
+      "sourceLabel": "Java 21 공식 문서",
+      "taskId": 3204,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": "advanced-stream",
+      "topic": "JAVA",
+      "title": "Stream·지연 실행·reduce",
+      "summary": "데이터 처리 파이프라인의 순서와 비용이 결과 및 성능에 영향을 주기 때문이에요.",
+      "goals": [
+        "데이터 처리 파이프라인의 순서와 비용이 결과 및 성능에 영향을 주기 때문이에요.",
+        "순차적인 필터·변환·집계가 명확한 경우 Stream이 유용해요. 복잡한 상태 변경이나 디버깅은 반복문이 더 적절할 수 있어요."
+      ],
+      "sections": [
+        {
+          "title": "왜 배우나요?",
+          "body": "데이터 처리 파이프라인의 순서와 비용이 결과 및 성능에 영향을 주기 때문이에요."
+        },
+        {
+          "title": "왜 사용하고 언제 대안을 선택하나요?",
+          "body": "순차적인 필터·변환·집계가 명확한 경우 Stream이 유용해요. 복잡한 상태 변경이나 디버깅은 반복문이 더 적절할 수 있어요."
+        },
+        {
+          "title": "내부 동작 원리",
+          "body": "중간 연산은 일반적으로 지연 실행되고 최종 연산에서 처리가 시작돼요. limit 같은 단락 연산은 필요한 만큼 소비할 수 있어요. reduce는 결합 규칙을 만족해야 하며 부수 효과를 피해야 해요."
+        },
+        {
+          "title": "실무 적용",
+          "body": "판매 가능한 상품만 선택하여 제한된 건수의 합계를 계산해요."
+        },
+        {
+          "title": "AI 시대의 응용 및 검증",
+          "body": "AI가 filter와 limit 순서를 바꾸면 결과 의미가 달라지는지 반례로 검증하세요. parallelStream을 자동으로 선택하지 마세요."
+        }
+      ],
+      "example": "System.out.println(List.of(-1,2,3,4).stream().filter(x->x>0).limit(2).mapToLong(Integer::longValue).sum());",
+      "output": "5",
+      "pitfall": "Stream은 한 번 소비하면 재사용할 수 없고, 모든 연산이 메모리를 적게 쓰는 것은 아니에요.",
+      "checkQuestion": "limit을 filter 앞에 두면 어떤 결과가 되나요?",
+      "checkAnswer": "첫 N개 원소만 검사하므로 필요한 양수 N개를 찾지 못할 수 있어요.",
+      "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html",
+      "sourceLabel": "Java 21 공식 문서",
+      "taskId": 3205,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": "advanced-concurrency",
+      "topic": "JAVA",
+      "title": "동시성·synchronized·volatile·원자성",
+      "summary": "동일 재고나 카운터를 여러 스레드가 수정하면 변경이 유실될 수 있어요.",
+      "goals": [
+        "동일 재고나 카운터를 여러 스레드가 수정하면 변경이 유실될 수 있어요.",
+        "단일 카운터에는 AtomicInteger를 사용할 수 있고 여러 상태를 함께 변경할 때는 적절한 락과 불변식을 고려해요."
+      ],
+      "sections": [
+        {
+          "title": "왜 배우나요?",
+          "body": "동일 재고나 카운터를 여러 스레드가 수정하면 변경이 유실될 수 있어요."
+        },
+        {
+          "title": "왜 사용하고 언제 대안을 선택하나요?",
+          "body": "단일 카운터에는 AtomicInteger를 사용할 수 있고 여러 상태를 함께 변경할 때는 적절한 락과 불변식을 고려해요."
+        },
+        {
+          "title": "내부 동작 원리",
+          "body": "volatile은 가시성과 순서에 관한 보장을 제공하지만 count++의 읽기·수정·쓰기를 원자적으로 만들지 않아요. synchronized는 상호 배제와 happens-before 관계를 제공해요. DB 다중 인스턴스의 경쟁은 JVM 락만으로 해결되지 않아요."
+        },
+        {
+          "title": "실무 적용",
+          "body": "인스턴스 내부 요청 수 집계와 DB 재고 동시성 문제를 구분해요."
+        },
+        {
+          "title": "AI 시대의 응용 및 검증",
+          "body": "AI가 volatile로 경쟁을 해결했다고 주장하면 복합 연산인지 확인하고 여러 작업 및 반복 실행을 테스트하세요. 테스트 통과가 경쟁 부재 증명은 아니에요."
+        }
+      ],
+      "example": "AtomicInteger counter = new AtomicInteger();\nSystem.out.println(counter.incrementAndGet());",
+      "output": "1",
+      "pitfall": "스레드 안전한 컬렉션을 사용해도 여러 연산을 묶은 업무 규칙이 자동으로 안전해지지는 않아요.",
+      "checkQuestion": "volatile int count에 count++를 사용하면 왜 위험할까요?",
+      "checkAnswer": "읽기와 증가, 쓰기가 하나의 원자적 연산이 아니므로 서로의 갱신을 덮어쓸 수 있어요.",
+      "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html",
+      "sourceLabel": "Java 21 공식 문서",
+      "taskId": 3206,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": "advanced-executor",
+      "topic": "JAVA",
+      "title": "ExecutorService·스레드풀·Future",
+      "summary": "요청마다 무제한 스레드를 만들면 자원과 대기 시간이 통제되지 않을 수 있어요.",
+      "goals": [
+        "요청마다 무제한 스레드를 만들면 자원과 대기 시간이 통제되지 않을 수 있어요.",
+        "작업 특성에 맞는 executor와 동시성 한도를 정해요. 고정 풀의 대기열이 무제한일 수 있으므로 운영 환경에는 큐·타임아웃·거부 정책도 필요해요."
+      ],
+      "sections": [
+        {
+          "title": "왜 배우나요?",
+          "body": "요청마다 무제한 스레드를 만들면 자원과 대기 시간이 통제되지 않을 수 있어요."
+        },
+        {
+          "title": "왜 사용하고 언제 대안을 선택하나요?",
+          "body": "작업 특성에 맞는 executor와 동시성 한도를 정해요. 고정 풀의 대기열이 무제한일 수 있으므로 운영 환경에는 큐·타임아웃·거부 정책도 필요해요."
+        },
+        {
+          "title": "내부 동작 원리",
+          "body": "submit은 Future를 반환하고 get은 완료를 기다려요. 결과를 입력 순서로 모으는 것과 완료 순서로 모으는 것은 달라요. Java 21의 ExecutorService는 AutoCloseable이에요."
+        },
+        {
+          "title": "실무 적용",
+          "body": "여러 계산 작업을 제한된 워커로 수행하고 결과를 요청 순서로 반환해요."
+        },
+        {
+          "title": "AI 시대의 응용 및 검증",
+          "body": "AI 생성 비동기 코드에서 풀 수명, 무제한 큐, 실패 전파와 대기 시간을 검토하세요."
+        }
+      ],
+      "example": "try(var pool=Executors.newFixedThreadPool(2)) {\n    System.out.println(pool.submit(()->7).get());\n}",
+      "output": "7",
+      "pitfall": "고정 크기 풀이라고 큐까지 제한되는 것은 아니에요. CPU 작업과 블로킹 작업을 구분해요.",
+      "checkQuestion": "Future.get을 언제 호출하는지가 왜 중요한가요?",
+      "checkAnswer": "작업 제출 직후마다 기다리면 병렬 실행 기회를 줄일 수 있어요.",
+      "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html",
+      "sourceLabel": "Java 21 공식 문서",
+      "taskId": 3207,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": "advanced-future",
+      "topic": "JAVA",
+      "title": "CompletableFuture·비동기 조합",
+      "summary": "여러 API 결과를 조합하는 작업에서 불필요한 블로킹과 오류 은폐를 줄이기 위해 배워요.",
+      "goals": [
+        "여러 API 결과를 조합하는 작업에서 불필요한 블로킹과 오류 은폐를 줄이기 위해 배워요.",
+        "독립 결과를 thenCombine으로 합치고 연속 비동기 단계는 thenCompose를 고려해요. 동기 코드가 더 단순한 경우도 있어요."
+      ],
+      "sections": [
+        {
+          "title": "왜 배우나요?",
+          "body": "여러 API 결과를 조합하는 작업에서 불필요한 블로킹과 오류 은폐를 줄이기 위해 배워요."
+        },
+        {
+          "title": "왜 사용하고 언제 대안을 선택하나요?",
+          "body": "독립 결과를 thenCombine으로 합치고 연속 비동기 단계는 thenCompose를 고려해요. 동기 코드가 더 단순한 경우도 있어요."
+        },
+        {
+          "title": "내부 동작 원리",
+          "body": "CompletableFuture는 완료될 값 또는 실패를 표현해요. thenCombine은 두 정상 완료 값을 결합하며 실패는 후속 단계로 전파돼요. 기본 async executor 선택과 타임아웃은 업무 요구에 따라 명시적으로 검토해요."
+        },
+        {
+          "title": "실무 적용",
+          "body": "상품 정보와 배송 가능 여부의 독립 결과를 합쳐 응답을 구성해요."
+        },
+        {
+          "title": "AI 시대의 응용 및 검증",
+          "body": "AI 생성 join/get이 어디서 블로킹되는지 보고 정상·지연·예외 경로를 각각 검증하세요."
+        }
+      ],
+      "example": "var a=CompletableFuture.completedFuture(2);\nvar b=CompletableFuture.completedFuture(3);\nSystem.out.println(a.thenCombine(b,Integer::sum).join());",
+      "output": "5",
+      "pitfall": "비동기라는 이름만으로 병렬 실행 또는 처리량 증가를 보장하지 않아요.",
+      "checkQuestion": "하나의 입력 Future가 실패하면 합산은 어떻게 되나요?",
+      "checkAnswer": "정상 결과를 결합하는 함수는 실행되지 않고 결합 Future도 예외 완료될 수 있어요.",
+      "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html",
+      "sourceLabel": "Java 21 공식 문서",
+      "taskId": 3208,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": "advanced-virtual",
+      "topic": "JAVA",
+      "title": "Java 21 Virtual Thread",
+      "summary": "블로킹 I/O가 많은 서버에서 플랫폼 스레드 비용과 동시성 모델을 이해하기 위해 배워요.",
+      "goals": [
+        "블로킹 I/O가 많은 서버에서 플랫폼 스레드 비용과 동시성 모델을 이해하기 위해 배워요.",
+        "많은 독립 블로킹 작업에는 가상 스레드를 고려할 수 있지만 CPU 계산 자체를 빠르게 만들지는 않아요. DB 연결 같은 제한 자원은 별도로 제한해요."
+      ],
+      "sections": [
+        {
+          "title": "왜 배우나요?",
+          "body": "블로킹 I/O가 많은 서버에서 플랫폼 스레드 비용과 동시성 모델을 이해하기 위해 배워요."
+        },
+        {
+          "title": "왜 사용하고 언제 대안을 선택하나요?",
+          "body": "많은 독립 블로킹 작업에는 가상 스레드를 고려할 수 있지만 CPU 계산 자체를 빠르게 만들지는 않아요. DB 연결 같은 제한 자원은 별도로 제한해요."
+        },
+        {
+          "title": "내부 동작 원리",
+          "body": "가상 스레드는 JVM이 관리하는 경량 스레드예요. Java 21의 newVirtualThreadPerTaskExecutor는 작업마다 가상 스레드를 생성해요. Java 버전별 pinning 관련 동작과 실제 성능은 별도로 확인해요."
+        },
+        {
+          "title": "실무 적용",
+          "body": "여러 외부 I/O 요청을 다룰 때 연결 풀 크기, 타임아웃, 동시 작업 상한을 함께 설계해요."
+        },
+        {
+          "title": "AI 시대의 응용 및 검증",
+          "body": "AI가 가상 스레드 도입을 제안해도 DB 연결 수, CPU 부하, 지연 분포를 실제 측정으로 확인하세요."
+        }
+      ],
+      "example": "try(var e=Executors.newVirtualThreadPerTaskExecutor()) {\n    System.out.println(e.submit(()->Thread.currentThread().isVirtual()).get());\n}",
+      "output": "true",
+      "pitfall": "가상 스레드에 모든 작업을 무제한 제출해도 안전하다는 뜻이 아니에요.",
+      "checkQuestion": "가상 스레드를 쓰면 JDBC 연결 풀 제한이 없어지나요?",
+      "checkAnswer": "아니요. DB 연결은 별도 제한 자원이고 동시 접근을 관리해야 해요.",
+      "sourceUrl": "https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html",
+      "sourceLabel": "Java 21 공식 문서",
+      "taskId": 3209,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": "advanced-testing",
+      "topic": "JAVA",
+      "title": "테스트 설계·반례·리팩토링",
+      "summary": "AI가 작성한 코드나 테스트를 그대로 믿지 않고 요구사항을 검증해야 해요.",
+      "goals": [
+        "AI가 작성한 코드나 테스트를 그대로 믿지 않고 요구사항을 검증해야 해요.",
+        "경계값, 동등 분할, 실패 경로를 테스트하고 구현 변경에 독립적인 계약을 확인해요. 구현 세부사항만 고정하는 테스트는 리팩토링을 방해할 수 있어요."
+      ],
+      "sections": [
+        {
+          "title": "왜 배우나요?",
+          "body": "AI가 작성한 코드나 테스트를 그대로 믿지 않고 요구사항을 검증해야 해요."
+        },
+        {
+          "title": "왜 사용하고 언제 대안을 선택하나요?",
+          "body": "경계값, 동등 분할, 실패 경로를 테스트하고 구현 변경에 독립적인 계약을 확인해요. 구현 세부사항만 고정하는 테스트는 리팩토링을 방해할 수 있어요."
+        },
+        {
+          "title": "내부 동작 원리",
+          "body": "좋은 테스트는 올바른 구현을 받아들이고 대표적인 잘못된 구현을 거부해야 해요. 이 실습은 작은 변이 구현을 제공해 테스트의 검출 능력을 확인해요. 제한된 변이는 전체 정확성의 증명이 아니에요."
+        },
+        {
+          "title": "실무 적용",
+          "body": "재고 예약의 0, 음수, 정상값, 최대값 및 실패 후 DB 상태를 검증하는 테스트를 설계해요."
+        },
+        {
+          "title": "AI 시대의 응용 및 검증",
+          "body": "AI가 생성한 테스트를 일부러 결함 있는 코드에 실행하고 실패하는지 확인하세요. JUnit에서 같은 사고방식을 적용할 수 있어요."
+        }
+      ],
+      "example": "assertTrue(rule.test(0));\nassertFalse(rule.test(-2));\nassertFalse(rule.test(3));",
+      "output": "요구사항을 각각 검증",
+      "pitfall": "테스트가 많거나 커버리지가 높다고 모든 오류를 찾는 것은 아니에요.",
+      "checkQuestion": "항상 true를 반환하는 구현을 찾으려면?",
+      "checkAnswer": "정상 케이스뿐 아니라 false여야 하는 반례를 포함해야 해요.",
+      "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntPredicate.html",
+      "sourceLabel": "Java 21 공식 문서",
+      "taskId": 3210,
+      "revision": "2026-12-advanced-1"
     }
   ],
   "tasks": [
@@ -1131,6 +1541,216 @@
       ],
       "totalTests": 2,
       "revision": "2026-12-deep-1"
+    },
+    {
+      "id": 3201,
+      "lessonId": "advanced-jvm",
+      "language": "JAVA",
+      "title": "원본과 분리된 불변 목록 스냅샷",
+      "description": "입력 정수들을 불변 목록으로 복사하세요. main이 원본에 99를 추가하고 복사본 변경을 시도해 독립성과 불변성을 검사합니다. 빈 줄도 허용합니다.",
+      "starter": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.function.*;\npublic class Main {\n\nstatic List<Integer> snapshot(List<Integer> values) { throw new UnsupportedOperationException(\"TODO\"); }\npublic static void main(String[] args) throws Exception {\nBufferedReader br=new BufferedReader(new InputStreamReader(System.in));\nString line=br.readLine().strip();List<Integer> a=new ArrayList<>();if(!line.isEmpty())for(String s:line.split(\"\\\\s+\"))a.add(Integer.parseInt(s));var copy=snapshot(a);a.add(99);System.out.println(copy);try{copy.add(100);System.out.println(\"MUTABLE\");}catch(UnsupportedOperationException e){System.out.println(\"IMMUTABLE\");}\n}\n}\n",
+      "samples": [
+        {
+          "fixture": "",
+          "input": "1 2\n",
+          "expected": "[1, 2]\nIMMUTABLE"
+        }
+      ],
+      "hints": [
+        "List.copyOf와 원본 참조 반환의 차이를 생각해요.",
+        "불변 목록도 가변 요소 자체를 복제하지는 않아요."
+      ],
+      "totalTests": 3,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": 3202,
+      "lessonId": "advanced-hashmap",
+      "language": "JAVA",
+      "title": "충돌이 있는 키로 상품별 수량 집계",
+      "description": "Key는 의도적으로 모든 해시를 1로 반환합니다. 상품 코드 배열의 등장 횟수를 HashMap<Key,Integer>로 집계하세요. main은 고유 키 수와 첫 코드의 수량을 출력합니다. 빈 입력은 0과 0.",
+      "starter": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.function.*;\npublic class Main {\nrecord Key(String code){public int hashCode(){return 1;}}\nstatic Map<Key,Integer> count(List<String> codes) { throw new UnsupportedOperationException(\"TODO\"); }\npublic static void main(String[] args) throws Exception {\nBufferedReader br=new BufferedReader(new InputStreamReader(System.in));\nString line=br.readLine().strip();List<String> codes=line.isEmpty()?List.of():Arrays.asList(line.split(\"\\\\s+\"));var m=count(codes);System.out.println(m.size());System.out.println(codes.isEmpty()?0:m.get(new Key(codes.getFirst())));\n}\n}\n",
+      "samples": [
+        {
+          "fixture": "",
+          "input": "A B A\n",
+          "expected": "2\n2"
+        }
+      ],
+      "hints": [
+        "같은 해시와 같은 키를 구분하세요.",
+        "Map.merge로 동일 키의 값을 누적할 수 있어요."
+      ],
+      "totalTests": 3,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": 3203,
+      "lessonId": "advanced-strategy",
+      "language": "JAVA",
+      "title": "정책을 주입받는 결제 금액 계산",
+      "description": "subtotal과 할인 함수 policy를 받아 subtotal에서 할인액을 빼세요. 음수 subtotal, 음수 할인, subtotal 초과 할인은 IllegalArgumentException. 입력은 subtotal과 정책 종류 FREE/TEN/NONE/BAD.",
+      "starter": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.function.*;\npublic class Main {\n\nstatic long payable(long subtotal,LongUnaryOperator policy) { throw new UnsupportedOperationException(\"TODO\"); }\npublic static void main(String[] args) throws Exception {\nBufferedReader br=new BufferedReader(new InputStreamReader(System.in));\nScanner s=new Scanner(System.in);long price=s.nextLong();String kind=s.next();LongUnaryOperator p=switch(kind){case \"FREE\"->x->x;case \"TEN\"->x->x/10;case \"BAD\"->x->x+1;default->x->0;};try{System.out.println(payable(price,p));}catch(IllegalArgumentException e){System.out.println(\"INVALID\");}\n}\n}\n",
+      "samples": [
+        {
+          "fixture": "",
+          "input": "1000 TEN\n",
+          "expected": "900"
+        }
+      ],
+      "hints": [
+        "정책 종류를 메서드 안에서 다시 검사하지 마세요.",
+        "정책이 반환한 할인액의 범위를 검증하세요."
+      ],
+      "totalTests": 3,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": 3204,
+      "lessonId": "advanced-functional",
+      "language": "JAVA",
+      "title": "주입된 조건에 맞는 원소 개수",
+      "description": "정수 목록과 Predicate를 받아 조건에 맞는 원소 수를 반환하세요. 첫 줄 규칙 POS/EVEN, 둘째 줄 정수 목록(빈 줄 허용).",
+      "starter": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.function.*;\npublic class Main {\n\nstatic long count(List<Integer> xs,Predicate<Integer> rule) { throw new UnsupportedOperationException(\"TODO\"); }\npublic static void main(String[] args) throws Exception {\nBufferedReader br=new BufferedReader(new InputStreamReader(System.in));\nString kind=br.readLine();String line=br.readLine().strip();List<Integer> xs=new ArrayList<>();if(!line.isEmpty())for(String x:line.split(\"\\\\s+\"))xs.add(Integer.parseInt(x));Predicate<Integer> p=kind.equals(\"POS\")?x->x>0:x->x%2==0;System.out.println(count(xs,p));\n}\n}\n",
+      "samples": [
+        {
+          "fixture": "",
+          "input": "POS\n-1 0 2 3\n",
+          "expected": "2"
+        }
+      ],
+      "hints": [
+        "조건을 직접 하드코딩하지 말고 rule.test를 호출하세요.",
+        "Stream.filter도 Predicate를 받아요."
+      ],
+      "totalTests": 3,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": 3205,
+      "lessonId": "advanced-stream",
+      "language": "JAVA",
+      "title": "처음 N개의 양수 합산",
+      "description": "첫 줄 N(0 이상), 다음 줄 정수 목록. 양수만 남긴 뒤 처음 N개를 long으로 합산하세요. 원본 순서 유지, 합계 오버플로 방지.",
+      "starter": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.function.*;\npublic class Main {\n\nstatic long sumFirstPositive(List<Integer> xs,int n) { throw new UnsupportedOperationException(\"TODO\"); }\npublic static void main(String[] args) throws Exception {\nBufferedReader br=new BufferedReader(new InputStreamReader(System.in));\nint n=Integer.parseInt(br.readLine());String line=br.readLine().strip();List<Integer> xs=new ArrayList<>();if(!line.isEmpty())for(String x:line.split(\"\\\\s+\"))xs.add(Integer.parseInt(x));System.out.println(sumFirstPositive(xs,n));\n}\n}\n",
+      "samples": [
+        {
+          "fixture": "",
+          "input": "2\n-1 2 3 4\n",
+          "expected": "5"
+        }
+      ],
+      "hints": [
+        "filter와 limit의 순서를 검토하세요.",
+        "int 합산 대신 long 합산을 고려하세요."
+      ],
+      "totalTests": 3,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": 3206,
+      "lessonId": "advanced-concurrency",
+      "language": "JAVA",
+      "title": "동시 증가 카운터",
+      "description": "workers(1~8), repeats(0~10000). 각 worker가 동일 AtomicInteger를 repeats번 증가시키는 스레드를 만들고 모두 join한 뒤 합계를 반환하세요.",
+      "starter": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.function.*;\npublic class Main {\n\nstatic int count(int workers,int repeats) throws InterruptedException { throw new UnsupportedOperationException(\"TODO\"); }\npublic static void main(String[] args) throws Exception {\nBufferedReader br=new BufferedReader(new InputStreamReader(System.in));\nScanner s=new Scanner(System.in);System.out.println(count(s.nextInt(),s.nextInt()));\n}\n}\n",
+      "samples": [
+        {
+          "fixture": "",
+          "input": "4 10000\n",
+          "expected": "40000"
+        }
+      ],
+      "hints": [
+        "모든 작업에서 공유하는 원자적 카운터를 하나만 만들어요.",
+        "반환 전 모든 스레드의 종료를 기다리세요."
+      ],
+      "totalTests": 3,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": 3207,
+      "lessonId": "advanced-executor",
+      "language": "JAVA",
+      "title": "고정 스레드풀에서 결과 수집",
+      "description": "주어진 Callable 목록을 최대 2개 워커의 고정 풀에 모두 제출하고 입력 순서의 결과를 반환하세요. 예외는 전파하고 풀을 종료하세요. 입력 정수의 제곱을 출력하는 테스트입니다.",
+      "starter": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.function.*;\npublic class Main {\n\nstatic List<Integer> execute(List<Callable<Integer>> tasks) throws Exception { throw new UnsupportedOperationException(\"TODO\"); }\npublic static void main(String[] args) throws Exception {\nBufferedReader br=new BufferedReader(new InputStreamReader(System.in));\nString line=br.readLine().strip();List<Callable<Integer>> tasks=new ArrayList<>();if(!line.isEmpty())for(String x:line.split(\"\\\\s+\")){int v=Integer.parseInt(x);tasks.add(()->v*v);}System.out.println(execute(tasks));\n}\n}\n",
+      "samples": [
+        {
+          "fixture": "",
+          "input": "2 3 -4\n",
+          "expected": "[4, 9, 16]"
+        }
+      ],
+      "hints": [
+        "먼저 모든 작업을 제출한 후 Future를 읽으세요.",
+        "try-with-resources로 executor 수명을 관리하세요."
+      ],
+      "totalTests": 3,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": 3208,
+      "lessonId": "advanced-future",
+      "language": "JAVA",
+      "title": "아직 완료되지 않은 두 Future 결합",
+      "description": "두 CompletableFuture<Integer>를 받으면 블로킹 없이 합산 Future를 반환하세요. main이 반환 후 입력을 완료합니다. 입력 OK a b 또는 FAIL a b. 실패는 예외 완료로 전파.",
+      "starter": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.function.*;\npublic class Main {\n\nstatic CompletableFuture<Integer> combine(CompletableFuture<Integer> a,CompletableFuture<Integer> b) { throw new UnsupportedOperationException(\"TODO\"); }\npublic static void main(String[] args) throws Exception {\nBufferedReader br=new BufferedReader(new InputStreamReader(System.in));\nScanner s=new Scanner(System.in);String mode=s.next();int x=s.nextInt(),y=s.nextInt();var a=new CompletableFuture<Integer>();var b=new CompletableFuture<Integer>();var out=combine(a,b);System.out.println(out.isDone());a.complete(x);if(mode.equals(\"FAIL\"))b.completeExceptionally(new IllegalStateException());else b.complete(y);try{System.out.println(out.join());}catch(CompletionException e){System.out.println(\"FAILED\");}\n}\n}\n",
+      "samples": [
+        {
+          "fixture": "",
+          "input": "OK 2 3\n",
+          "expected": "false\n5"
+        }
+      ],
+      "hints": [
+        "메서드 내부에서 join으로 입력 완료를 기다리지 마세요.",
+        "thenCombine은 두 정상 완료를 결합해요."
+      ],
+      "totalTests": 3,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": 3209,
+      "lessonId": "advanced-virtual",
+      "language": "JAVA",
+      "title": "실제 가상 스레드에서 작업 실행",
+      "description": "주어진 Callable<String> 목록을 Java 21 가상 스레드 executor에서 실행하고 입력 순서로 결과를 반환하세요. 각 Callable은 실제 스레드 종류를 출력합니다.",
+      "starter": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.function.*;\npublic class Main {\n\nstatic List<String> runVirtual(List<Callable<String>> tasks) throws Exception { throw new UnsupportedOperationException(\"TODO\"); }\npublic static void main(String[] args) throws Exception {\nBufferedReader br=new BufferedReader(new InputStreamReader(System.in));\nint n=Integer.parseInt(br.readLine());List<Callable<String>> tasks=new ArrayList<>();for(int i=0;i<n;i++){int id=i;tasks.add(()->id+\":\"+Thread.currentThread().isVirtual());}System.out.println(runVirtual(tasks));\n}\n}\n",
+      "samples": [
+        {
+          "fixture": "",
+          "input": "2\n",
+          "expected": "[0:true, 1:true]"
+        }
+      ],
+      "hints": [
+        "Executors.newVirtualThreadPerTaskExecutor()를 확인하세요.",
+        "작업의 실제 결과를 Future에서 읽으세요."
+      ],
+      "totalTests": 3,
+      "revision": "2026-12-advanced-1"
+    },
+    {
+      "id": 3210,
+      "lessonId": "advanced-testing",
+      "language": "JAVA",
+      "title": "결함 구현을 잡아내는 테스트 작성",
+      "description": "rule은 0 이상의 짝수만 true여야 합니다. accepts는 여러 입력을 직접 검사해 계약을 만족하면 true, 아니면 false를 반환하세요. main은 정상 구현 및 대표 결함 구현을 각각 주입합니다. 구현을 수정하지 말고 테스트를 작성하세요.",
+      "starter": "import java.io.*;\nimport java.util.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\nimport java.util.function.*;\npublic class Main {\n\nstatic boolean accepts(IntPredicate rule) { throw new UnsupportedOperationException(\"TODO\"); }\npublic static void main(String[] args) throws Exception {\nBufferedReader br=new BufferedReader(new InputStreamReader(System.in));\nString kind=br.readLine();IntPredicate p=switch(kind){case \"GOOD\"->x->x>=0&&x%2==0;case \"NEG\"->x->x%2==0;case \"ODD\"->x->x>=0;case \"ZERO\"->x->x>0&&x%2==0;default->x->x>=0&&x<100&&x%2==0;};System.out.println(accepts(p));\n}\n}\n",
+      "samples": [
+        {
+          "fixture": "",
+          "input": "GOOD\n",
+          "expected": "true"
+        }
+      ],
+      "hints": [
+        "정상값과 거부값을 둘 다 검사하세요.",
+        "0과 큰 짝수, 음수 짝수, 양수 홀수를 반례로 생각하세요."
+      ],
+      "totalTests": 5,
+      "revision": "2026-12-advanced-1"
     }
   ]
 }

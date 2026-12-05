@@ -59,7 +59,8 @@ jobs:
       - name: Test actual MySQL 8.4 course and SQL grading
         run: |
           docker compose -f labs/mysql-course/compose.yml up -d --wait --wait-timeout 180
-          MYSQL_SMOKE=true MYSQL_COURSE_ENABLED=true mvn -B -Dskip.frontend=true -Dtest=MysqlRealTest test
+          MYSQL_SMOKE=true MYSQL_COURSE_ENABLED=true mvn -B -Dskip.frontend=true -Dtest=MysqlRealTest,MysqlMutationRealTest test
+          MYSQL_SMOKE=true mvn -B -f labs/spring-boot-course/pom.xml -Dtest=MysqlJpaLabTest test
       - name: Stop disposable MySQL lab
         if: always()
         run: docker compose -f labs/mysql-course/compose.yml down -v
