@@ -94,6 +94,8 @@ export function App() {
             <br />
             읽고, 작성하고, 다시 보기
           </p>
+          <a href="/java-course.html">Java 심화 학습실 ↗</a>
+          <br />
           <a href="/study-hub.html">기존 객관식·인출 기록 ↗</a>
           <br />
           <a href="/index.html">기존 전체 화면 ↗</a>
