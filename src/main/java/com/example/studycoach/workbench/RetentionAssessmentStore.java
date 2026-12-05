@@ -11,8 +11,9 @@ public class RetentionAssessmentStore {
  public RetentionAssessmentStore(JdbcTemplate db,RetentionService retention,ObjectMapper mapper){this.db=db;this.retention=retention;this.mapper=mapper;}
  @Transactional public RetentionService.Session apply(String session,int position,String model,RetentionSemanticController.Assessment result)throws java.io.IOException{
   if(!java.util.Set.of("AGAIN","HARD").contains(result.verdict()))throw new ResponseStatusException(BAD_REQUEST,"AI 성공 또는 판정 보류는 자동 반영하지 않습니다.");
+  String json=mapper.writeValueAsString(result);
   var s=retention.rateFromModel(session,position,result.verdict());
-  db.update("INSERT INTO retention_ai_assessments(session_id,position,model,verdict,assessment_json) VALUES(?,?,?,?,?)",session,position,model,result.verdict(),mapper.writeValueAsString(result));
+  db.update("INSERT INTO retention_ai_assessments(session_id,position,model,verdict,assessment_json) VALUES(?,?,?,?,?)",session,position,model,result.verdict(),json);
   return s;
  }
 }
