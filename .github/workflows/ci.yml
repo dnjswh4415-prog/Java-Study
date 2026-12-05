@@ -3,13 +3,12 @@ on:
   push:
     branches: [main]
   pull_request:
-
 permissions:
   contents: read
-
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -17,12 +16,21 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: React interaction tests and production dependency audit
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm audit --omit=dev --audit-level=high
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Audit V3 corpus and opt-in evaluation contracts (no model calls)
+      - name: Audit V3 evaluation contracts (no model calls)
         run: python -m unittest discover -s scripts/verification/tests -p test_local_evaluation.py -v
-      - name: Check extension JavaScript and security behavior
+      - name: Check existing JavaScript
         run: |
           node --check focus-extension/domain.js
           node --check focus-extension/background.js
@@ -35,33 +43,28 @@ jobs:
           node --test src/test/js/study-hub.test.cjs
           node --check src/main/resources/static/official-evidence.js
           node --test src/test/js/official-evidence.test.cjs
-      - name: Run tests and surface failures
-        shell: bash
-        run: |
-          set +e
-          mvn -B test > "$RUNNER_TEMP/maven-test.log" 2>&1
-          result=$?
-          cat "$RUNNER_TEMP/maven-test.log"
-          if [ "$result" -ne 0 ]; then
-            grep '^\[ERROR\]' "$RUNNER_TEMP/maven-test.log" | head -25 | while IFS= read -r line; do
-              line=${line//%/%25}
-              line=${line//$'\r'/%0D}
-              line=${line//$'\n'/%0A}
-              echo "::error title=Maven test failure::$line"
-            done
-          fi
-          exit "$result"
-      - name: Keep actual-service development retrieval observations
+      - name: Java API, migration, and existing regression suite; build React into Spring resources
+        run: mvn -B test
+      - name: Keep retrieval observations
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: v3-actual-retrieval-development-report
           path: target/v3-actual-retrieval-evaluation.json
           if-no-files-found: warn
-      - name: Test standalone Java/Spring/DB integration lab
+      - name: Test standalone integration lab
         run: mvn -B -f labs/inventory-api/pom.xml test
-      - name: Build isolated judge and test Java/SQL inside containers
+      - name: Build judge and verify workbench reference solutions in real containers
         run: |
           mvn -B dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
           docker build -t java-study-judge:0.6.0 grader-image
-          GRADER_SMOKE=true mvn -B -Dtest=DockerSandboxSmokeTest test
+          GRADER_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=DockerSandboxSmokeTest,WorkbenchDockerSmokeTest test
+      - name: Keep frontend build and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workbench-verification
+          path: |
+            target/surefire-reports/
+            target/classes/static/learn/
+          if-no-files-found: warn

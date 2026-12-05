@@ -1,7 +1,8 @@
 target/
-grader-image/lib/
-study-coach-db*.db
-study-coach-db*.trace.db
+*.mv.db
+*.trace.db
 .idea/
 *.iml
-.DS_Store
+.env
+frontend/node_modules/
+frontend/.vite/
