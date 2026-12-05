@@ -28,8 +28,8 @@ class WorkbenchControllerTest {
  String json(Object body)throws Exception{return mapper.writeValueAsString(body);}
  String code()throws Exception{return json(Map.of("code","public class Main {}"));}
  @Test void catalogIsReadableWithoutDockerAndDoesNotLeakPrivateTests()throws Exception{
-  mvc.perform(get("/api/workbench/catalog")).andExpect(status().isOk()).andExpect(jsonPath("$.lessons.length()").value(6)).andExpect(jsonPath("$.tasks.length()").value(6)).andExpect(jsonPath("$.tests").doesNotExist()).andExpect(jsonPath("$.tasks[0].suite").doesNotExist());
-  assertEquals(21,catalog.publicCatalog().tasks().stream().mapToInt(t->catalog.suite(t.id()).size()).sum());
+  mvc.perform(get("/api/workbench/catalog")).andExpect(status().isOk()).andExpect(jsonPath("$.lessons.length()").value(18)).andExpect(jsonPath("$.tasks.length()").value(18)).andExpect(jsonPath("$.tests").doesNotExist()).andExpect(jsonPath("$.tasks[0].suite").doesNotExist());
+  assertEquals(68,catalog.publicCatalog().tasks().stream().mapToInt(t->catalog.suite(t.id()).size()).sum());
   for(var l:catalog.publicCatalog().lessons()){assertTrue(l.sections().size()>=3);assertTrue(l.sourceUrl().startsWith("https://"));assertEquals(l.id(),catalog.task(l.taskId()).lessonId());}verifyNoInteractions(sandbox);
  }
  @Test void disabledGradingDoesNotWriteAndUnknownTaskIs404()throws Exception{

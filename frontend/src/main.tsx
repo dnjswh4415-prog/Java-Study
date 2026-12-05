@@ -180,7 +180,7 @@ export function App() {
                   <h2>개념과 실습을 함께</h2>
                   <LessonGrid lessons={catalog.lessons} progress={progress} />
                   <p className="notice">
-                    현재 Java 4장·SQL 2장의 첫 묶음입니다. 전체 커리큘럼이나
+                    현재 Java 16장·SQL 2장입니다. 전체 커리큘럼이나
                     Spring 실습이 완성된 상태는 아닙니다. AI 없이 읽고
                     작성·저장할 수 있습니다.
                   </p>
@@ -433,6 +433,7 @@ function Reader({
         </ul>
       </section>
       <ConceptBody lesson={l} />
+      {l.id.startsWith("deep-") && <p><a href={"/java-course.html#" + l.id.slice(5)}>심화 학습실에서 디버깅·응용 문제와 AI 질문 열기 ↗</a></p>}
       <section className="card">
         <h2>스스로 설명해 보기</h2>
         <p>{l.checkQuestion}</p>

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named="GRADER_SMOKE",matches="true")
 class WorkbenchDockerSmokeTest {
     @Test
-    void referenceProgramsPassAll21RealContainerCases() throws Exception {
+    void referenceProgramsPassAll68RealContainerCases() throws Exception {
         var mapper = new ObjectMapper();
         var catalog = new WorkbenchCatalog(mapper);
         Map<String,String> solutions;
