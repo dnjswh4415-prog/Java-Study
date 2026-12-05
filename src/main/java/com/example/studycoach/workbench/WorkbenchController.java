@@ -26,9 +26,10 @@ public class WorkbenchController {
     private final ObjectMapper mapper;
     private final TransactionTemplate transaction;
     private final Semaphore grading = new Semaphore(1);
+    private final WorkbenchCoachEvidence coachEvidence;
     public WorkbenchController(WorkbenchCatalog catalog, DockerSandbox sandbox, JdbcTemplate jdbc,
-                               ObjectMapper mapper, TransactionTemplate transaction) {
-        this.catalog=catalog; this.sandbox=sandbox; this.jdbc=jdbc; this.mapper=mapper; this.transaction=transaction;
+                               ObjectMapper mapper, TransactionTemplate transaction, WorkbenchCoachEvidence coachEvidence) {
+        this.catalog=catalog; this.sandbox=sandbox; this.jdbc=jdbc; this.mapper=mapper; this.transaction=transaction; this.coachEvidence=coachEvidence;
     }
     @GetMapping("/catalog") public WorkbenchCatalog.Catalog catalog() { return catalog.publicCatalog(); }
     @GetMapping("/status") public Status status() {
@@ -89,7 +90,8 @@ public class WorkbenchController {
                 }
                 passed++;
             }
-            if(!submit) return new Result(null,id,passed,tests.size(),passed==tests.size(),feedback,false);
+            if(!submit) return new Result(null,id,passed,tests.size(),passed==tests.size(),feedback,false,
+                    coachEvidence.issue(id,source,false,passed,tests.size(),feedback));
             String snapshot;
             try { snapshot=mapper.writeValueAsString(task); }
             catch(JsonProcessingException ex) { throw new IllegalStateException(ex); }
@@ -108,7 +110,8 @@ public class WorkbenchController {
                 jdbc.update("MERGE INTO workbench_reviews(task_id,due_date) KEY(task_id) VALUES (?,?)",id,java.sql.Date.valueOf(next));
                 return keys.getKey().longValue();
             });
-            return new Result(submissionId,id,passed,tests.size(),passed==tests.size(),feedback,true);
+            return new Result(submissionId,id,passed,tests.size(),passed==tests.size(),feedback,true,
+                    coachEvidence.issue(id,source,true,passed,tests.size(),feedback));
         } finally { grading.release(); }
     }
     @GetMapping("/history") public List<History> history() {
@@ -129,7 +132,7 @@ public class WorkbenchController {
     public record Save(@NotNull @Size(max=5000) String code,@NotNull @Min(0) Long revision) {}
     public record Draft(String code,long revision) {}
     public record Status(boolean enabled,String requirement) {}
-    public record Result(Long id,long taskId,int passedTests,int totalTests,boolean correct,String feedback,boolean saved) {}
+    public record Result(Long id,long taskId,int passedTests,int totalTests,boolean correct,String feedback,boolean saved,String coachEvidence) {}
     public record History(long id,long taskId,int passedTests,int totalTests,String createdAt) {}
     public record Detail(long id,long taskId,String taskSnapshot,String code,int passedTests,int totalTests,String feedback,String createdAt) {}
     public record Review(long taskId,String dueDate,boolean due) {}

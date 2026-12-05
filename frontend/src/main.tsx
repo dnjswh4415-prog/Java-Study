@@ -17,6 +17,7 @@ import {
   Result,
   Draft,
 } from "./api";
+import { CodeCoach } from "./CodeCoach";
 import "./style.css";
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
 export function App() {
@@ -486,7 +487,8 @@ function Editor({
     [enabled, setEnabled] = useState(false),
     [result, setResult] = useState<Result | null>(null),
     [panel, setPanel] = useState("problem"),
-    [hintCount, setHintCount] = useState(0);
+    [hintCount, setHintCount] = useState(0),
+    [coachOpen, setCoachOpen] = useState(false);
   useEffect(() => {
     let live = true;
     api<Draft>("/drafts/" + t.id)
@@ -531,6 +533,7 @@ function Editor({
     setBusy(true);
     setError("");
     setResult(null);
+    setCoachOpen(false);
     try {
       const r = await api<Result>(
         "/tasks/" + t.id + (submit ? "/submit" : "/run"),
@@ -648,6 +651,7 @@ function Editor({
                 const next = { ...draft, code };
                 setDraft(next);
                 setResult(null);
+                setCoachOpen(false);
                 setNotice(
                   saveRecovery(t.id, next)
                     ? "작성 중 · 브라우저 복구본 보관됨 · DB 저장 전"
@@ -719,6 +723,15 @@ function Editor({
               >
                 {result.correct ? "관련 개념 확인" : "힌트와 개념으로 돌아가기"}
               </button>
+            </section>
+          )}
+          {draft && (
+            <section className="coach-entry" aria-label="AI 코드 학습">
+              <button aria-expanded={coachOpen} onClick={() => setCoachOpen(v => !v)} disabled={busy}>
+                {coachOpen ? "AI 코드 코치 닫기" : "AI 코드 코치 열기"}
+              </button>
+              <p className="muted small">왜 배우고 사용하는지, 실무와 AI 시대에 어떻게 응용하는지 함께 이해합니다.</p>
+              {coachOpen && <CodeCoach taskId={t.id} code={draft.code} result={result} />}
             </section>
           )}
         </section>
