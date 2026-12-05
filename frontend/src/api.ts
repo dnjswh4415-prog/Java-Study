@@ -50,6 +50,7 @@ export type Result = {
   correct: boolean;
   feedback: string;
   saved: boolean;
+  coachEvidence?: string;
 };
 export type Draft = { code: string; revision: number };
 const messages: Record<number, string> = {
@@ -70,6 +71,16 @@ export async function api<T>(
       body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (!response.ok && path.startsWith("/coach/")) {
+    const coachMessages: Record<number, string> = {
+      400: "코드 길이, 질문과 로컬 전송 동의를 확인하세요.",
+      409: "채점 결과가 만료되었거나 코드가 달라졌습니다. 다시 실행하거나 결과 없이 분석하세요.",
+      429: "로컬 AI가 다른 요청을 처리 중입니다.",
+      502: "AI 설명 형식을 확인하지 못했습니다. 다시 시도하세요.",
+      503: "Ollama 실행 및 LOCAL_AI_ENABLED 설정을 확인하세요.",
+    };
+    throw new Error(coachMessages[response.status] || `AI 요청 실패 (${response.status})`);
+  }
   if (!response.ok)
     throw new Error(
       messages[response.status] ||

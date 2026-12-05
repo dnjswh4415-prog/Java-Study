@@ -152,3 +152,38 @@ it("searches lesson body and handles zero matches", async () => {
     screen.getByRole("heading", { name: "문자열 비교" }),
   ).toBeInTheDocument();
 });
+
+it("requires a deliberate local AI request, preserves code, and clears stale explanation on edit", async () => {
+  location.hash = "#/practice/1101";
+  const calls = vi.fn(async (url: string, init?: RequestInit) => {
+    const answer = { observation: "정적 관찰", reason: "비교 원리", whyLearn: "개념 학습 목적", whyUse: "선택 이유",
+      backend: "상품 코드 비교", aiEra: "AI 코드의 반례를 검사", nextStep: "다시 실행",
+      transferQuestion: "null이면?", limits: "실행하지 않음" };
+    const data = url.endsWith("/coach/status") ? { enabled: true }
+      : url.endsWith("/coach/review") ? { model: "qwen3:4b", serverObservation: null,
+        sourceLabel: "Java 21", sourceUrl: "https://docs.oracle.com", answer }
+      : url.endsWith("/catalog") ? { lessons: [lesson], tasks: [task] }
+      : url.includes("/drafts/") ? { code: "public class Main {}", revision: 0 }
+      : url.endsWith("/status") ? { enabled: false } : [];
+    return new Response(JSON.stringify(data), { status: 200 });
+  });
+  vi.stubGlobal("fetch", calls);
+  render(<App />);
+  const editor = await screen.findByRole("textbox", { name: "코드 입력" });
+  fireEvent.change(editor, { target: { value: "my own code" } });
+  fireEvent.click(screen.getByRole("button", { name: "AI 코드 코치 열기" }));
+  const ask = screen.getByRole("button", { name: "내 코드 분석 요청" });
+  expect(ask).toBeDisabled();
+  expect(calls.mock.calls.filter(([url]) => url.endsWith("/coach/review"))).toHaveLength(0);
+  fireEvent.click(screen.getByRole("checkbox", { name: /내 PC의 Ollama/ }));
+  await waitFor(() => expect(ask).toBeEnabled());
+  fireEvent.click(ask);
+  expect(await screen.findByText("AI 코드의 반례를 검사")).toBeInTheDocument();
+  const posts = calls.mock.calls.filter(([url]) => url.endsWith("/coach/review"));
+  expect(posts).toHaveLength(1);
+  expect(JSON.parse(String(posts[0][1]?.body))).toMatchObject({ code: "my own code", taskId: 1101, consentToLocalAI: true, mode: "hint" });
+  expect(editor).toHaveValue("my own code");
+  fireEvent.change(editor, { target: { value: "revised code" } });
+  expect(screen.queryByText("AI 코드의 반례를 검사")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "AI 코드 코치 열기" })).toBeInTheDocument();
+});
