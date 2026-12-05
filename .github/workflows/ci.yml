@@ -59,11 +59,19 @@ jobs:
       - name: Test actual MySQL 8.4 course and SQL grading
         run: |
           docker compose -f labs/mysql-course/compose.yml up -d --wait --wait-timeout 180
-          MYSQL_SMOKE=true MYSQL_COURSE_ENABLED=true mvn -B -Dskip.frontend=true -Dtest=MysqlRealTest,MysqlMutationRealTest test
+          MYSQL_SMOKE=true MYSQL_COURSE_ENABLED=true mvn -B -Dskip.frontend=true -Dtest=MysqlRealTest,MysqlMutationRealTest,MysqlPlanRealTest,MysqlLoadRealTest test
           MYSQL_SMOKE=true mvn -B -f labs/spring-boot-course/pom.xml -Dtest=MysqlJpaLabTest test
+      - name: Test fresh network-isolated SQL playground
+        run: MYSQL_PLAYGROUND_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=MysqlPlaygroundRealTest test
       - name: Stop disposable MySQL lab
         if: always()
         run: docker compose -f labs/mysql-course/compose.yml down -v
+      - name: Measure real JVM GC and 5000-task concurrency workloads
+        run: |
+          mkdir -p target/performance
+          java -Xms64m -Xmx64m -XX:+UseG1GC -Xlog:gc:file=target/performance/g1.log labs/performance/PerformanceLab.java 5000 > target/performance/g1.json
+          java -Xms64m -Xmx64m -XX:+UseSerialGC -Xlog:gc:file=target/performance/serial.log labs/performance/PerformanceLab.java 5000 > target/performance/serial.json
+          python -c 'import json; from pathlib import Path; reports=[json.loads(Path("target/performance/"+f+".json").read_text()) for f in ("g1","serial")]; assert all(r["gc"]["collections"]>0 and all(x["completed"]==5000 and x["maxActive"]<=32 for x in r["load"]) for r in reports); print(json.dumps(reports))'
       - name: Build judge and verify workbench reference solutions in real containers
         run: |
           mvn -B dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
@@ -84,5 +92,6 @@ jobs:
             target/surefire-reports/
             target/classes/static/learn/
             target/browser-check/
+            target/performance/
             labs/spring-boot-course/target/surefire-reports/
           if-no-files-found: warn

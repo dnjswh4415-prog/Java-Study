@@ -260,3 +260,44 @@ it("loads unified review records and filters by assessment type",async()=>{
  fireEvent.click(screen.getByRole("checkbox",{name:"기한 도래만"}));expect(screen.queryByText("Spring 복습 예시")).not.toBeInTheDocument();
  expect(screen.getByRole("link",{name:/MySQL 복습 예시/})).toHaveAttribute("href","#/mysql/select");
 });
+
+it("searches versioned evidence without automatically invoking AI",async()=>{
+ location.hash="#/grounded";
+ const card={id:"M84-EXPLAIN",domain:"MYSQL",version:"MySQL 8.4",title:"실제 근거",url:"https://dev.mysql.com/doc/refman/8.4/en/explain-output.html",evidence:"예상 행 수",practice:"검증 실습",checkedOn:"2026-12-05"};
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/grounded/status")?{enabled:true}:url.includes("/grounded/search?")?{corpusVersion:"grounded-v1",status:"MATCH",sources:[card],notice:"검색 결과"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"MYSQL"}});
+ fireEvent.change(input,{target:{value:"EXPLAIN"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ expect(await screen.findByText("실제 근거")).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"근거 기반 설명 요청"})).toBeDisabled();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/explain"))).toHaveLength(0);
+ fireEvent.change(input,{target:{value:"MVCC"}});
+ expect(screen.queryByText("실제 근거")).not.toBeInTheDocument();
+});
+
+it("allows explicit EXPLAIN for SELECT and sends actual plan opt-in only on submit",async()=>{
+ const {MysqlCoach}=await import("./MysqlCoach");
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/status")?{enabled:true}:{model:"test",sourceUrl:"https://dev.mysql.com/",answer:{observation:"계획 확인"},plan:{dataset:"course_a",version:"8.4.6",rows:[{key:"PRIMARY"}]}})));
+ vi.stubGlobal("fetch",fetcher);
+ render(<MysqlCoach unitId="select" revision="mysql84-v1" sql=" SELECT id FROM products"/>);
+ await waitFor(()=>expect(screen.queryByText("로컬 Ollama 설정을 확인하세요. 기본 학습은 계속 가능합니다.")).not.toBeInTheDocument());
+ const plan=screen.getByRole("checkbox",{name:/실제 MySQL EXPLAIN 포함/});
+ expect(plan).toBeEnabled();fireEvent.click(plan);
+ fireEvent.click(screen.getByRole("checkbox",{name:/로컬 전용 Ollama/}));
+ fireEvent.click(screen.getByRole("button",{name:"MySQL 코드 분석 요청"}));
+ expect(await screen.findByText(/서버에서 받은 실제 EXPLAIN/)).toBeInTheDocument();
+ const request=fetcher.mock.calls.find(([url])=>url.endsWith("/review"));
+ expect(JSON.parse(String(request?.[1]?.body)).includeExplain).toBe(true);
+});
+it("requires disposable SQL consent and clears observations on edit",async()=>{
+ location.hash="#/mysql-lab";
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/mysql-playground/status")?{enabled:true}:url.endsWith("/mysql-playground/run")?{success:true,timedOut:false,truncated:false,output:"quantity\\n5"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"자유 SQL 스크립트"});const run=screen.getByRole("button",{name:"새 환경에서 SQL 실행"});
+ expect(run).toBeDisabled();fireEvent.click(screen.getByRole("checkbox",{name:/폐기되는 새 MySQL/}));
+ await waitFor(()=>expect(run).toBeEnabled());fireEvent.click(run);expect(await screen.findByText("실행 성공")).toBeInTheDocument();
+ fireEvent.change(input,{target:{value:"SELECT 1;"}});
+ expect(screen.queryByText("실행 성공")).not.toBeInTheDocument();
+});

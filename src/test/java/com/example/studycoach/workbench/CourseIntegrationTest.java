@@ -23,6 +23,7 @@ class CourseIntegrationTest {
  @Autowired UnifiedReviewService reviews;
  @Autowired LearningInsightsService insights;
  @MockitoBean OllamaClient ollama;
+ @MockitoBean MysqlCourseEngine mysql;
  @Test void actualCourseRecordsKeepMethodsAndVersionsSeparate()throws Exception{
   var now=LocalDateTime.now();
   jdbc.update("INSERT INTO spring_course_attempts(unit_id,revision,choice,is_correct,created_at) VALUES('ioc','spring-boot-3.5-v1',0,FALSE,?)",Timestamp.valueOf(now.minusDays(3)));
@@ -45,5 +46,11 @@ class CourseIntegrationTest {
   when(ollama.explainCourse(anyString(),anyString())).thenReturn("{\"observation\":\"정적\",\"reason\":\"조건\",\"whyLearn\":\"학습\",\"whyUse\":\"선택\",\"backend\":\"상품\",\"aiEra\":\"검증\",\"nextStep\":\"실행\",\"transferQuestion\":\"반례\",\"limits\":\"미실행\"}");
   mvc.perform(post("/api/workbench/mysql-course/coach/review").contentType(MediaType.APPLICATION_JSON).content(req.replace("false","true"))).andExpect(status().isOk()).andExpect(jsonPath("$.answer.limits").value("미실행"));
   verify(ollama).explainCourse(contains("MySQL 8.4"),contains("SQL 및 질문의 정적 검토만"));
+  verify(mysql,never()).explain(anyString());
+  var plan=new MysqlCourseEngine.Plan("course_a","8.4.6",java.util.List.of(java.util.Map.of("key","PRIMARY","rows","1")));
+  when(mysql.explain("SELECT id FROM products")).thenReturn(plan);
+  mvc.perform(post("/api/workbench/mysql-course/coach/review").contentType(MediaType.APPLICATION_JSON).content(req.replace("false","true").replace("}",",\"includeExplain\":true}"))).andExpect(status().isOk()).andExpect(jsonPath("$.plan.rows[0].key").value("PRIMARY"));
+  verify(mysql).explain("SELECT id FROM products");
+  verify(ollama).explainCourse(contains("실제 서버"),contains("PRIMARY"));
  }
 }

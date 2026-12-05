@@ -18,6 +18,8 @@ coach:
   local-ai:
     enabled: ${LOCAL_AI_ENABLED:false}
     model: ${OLLAMA_MODEL:qwen3:4b}
+  mysql-playground:
+    enabled: ${MYSQL_PLAYGROUND_ENABLED:false}
   mysql-course:
     enabled: ${MYSQL_COURSE_ENABLED:false}
   grader:

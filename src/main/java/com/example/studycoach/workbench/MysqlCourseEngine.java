@@ -62,6 +62,35 @@ public class MysqlCourseEngine {
             throw new ResponseStatusException(UNPROCESSABLE_ENTITY,"MySQL 실행 오류 (코드 "+e.getErrorCode()+"). 문법, 테이블, 권한 및 시간 제한을 확인하세요.");
         }finally{slots.release();}
     }
+    public Plan explain(String raw){
+        String sql=validate(raw);
+        if(!enabled)throw new ResponseStatusException(SERVICE_UNAVAILABLE,"MySQL 실습 비활성");
+        if(!slots.tryAcquire())throw new ResponseStatusException(TOO_MANY_REQUESTS);
+        try(Connection c=connect("course_a")){
+            c.setReadOnly(true);
+            try(Statement st=c.createStatement()){
+                st.setQueryTimeout(4);
+                try(ResultSet rs=st.executeQuery("EXPLAIN FORMAT=TRADITIONAL "+sql)){
+                    var rows=new ArrayList<Map<String,String>>();
+                    while(rs.next()){
+                        if(rows.size()>=20)throw new ResponseStatusException(BAD_REQUEST,"실행 계획 행 제한");
+                        var row=new LinkedHashMap<String,String>();
+                        for(String field:List.of("id","select_type","table","type","possible_keys","key","key_len","ref","rows","filtered","Extra")){
+                            String value=rs.getString(field);
+                            if(value!=null&&value.length()>500)throw new ResponseStatusException(BAD_REQUEST,"실행 계획 값 제한");
+                            row.put(field,value);
+                        }
+                        rows.add(row);
+                    }
+                    return new Plan("course_a",c.getMetaData().getDatabaseProductVersion(),rows);
+                }
+            }
+        }catch(SQLException e){
+            if(e.getSQLState()!=null&&e.getSQLState().startsWith("08"))throw unavailable();
+            throw new ResponseStatusException(UNPROCESSABLE_ENTITY,"EXPLAIN 오류 (코드 "+e.getErrorCode()+")");
+        }finally{slots.release();}
+    }
+    public record Plan(String dataset,String version,List<Map<String,String>> rows){}
     private Connection connect(String schema){
         try{return open(schema,schema,"course-reader-local-only");}
         catch(SQLException e){throw unavailable();}
