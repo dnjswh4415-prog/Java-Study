@@ -9,7 +9,7 @@ class AdaptivePathTest {
  private AdaptivePathService service(List<LearningInsightsService.Concept> entries)throws Exception{
   var insights=mock(LearningInsightsService.class);
   when(insights.dashboard()).thenReturn(new LearningInsightsService.Dashboard("2026-12-05T12:00:00",null,entries,List.of()));
-  return new AdaptivePathService(mapper,insights,new GroundedLearningSearch(mapper));
+  return new AdaptivePathService(mapper,insights,new GroundedLearningSearch(mapper),mock(RetentionService.class));
  }
  private LearningInsightsService.Concept concept(String key,String status,int priority){
   return new LearningInsightsService.Concept(key,"JAVA",key,false,0,List.of(),status,priority,new LearningInsightsService.Next("검증","/test","실제 기록"),"why","app","ai");

@@ -27,21 +27,27 @@ public class RetentionService {
   var out=new HashMap<String,Schedule>();
   jdbc.query("SELECT * FROM retention_schedule",rs->{var c=cards.get(rs.getString("card_id"));if(c!=null&&c.revision().equals(rs.getString("revision")))out.put(c.id(),new Schedule(rs.getInt("stage"),rs.getDate("due_date").toLocalDate(),rs.getDate("last_review").toLocalDate(),rs.getInt("attempts"),rs.getInt("lapses")));});return out;
  }
+ public Map<String,Rating> latestRatings(){
+  var out=new HashMap<String,Rating>();
+  jdbc.query("SELECT card_id,revision,rating,assessed_at FROM (SELECT card_id,revision,rating,assessed_at,ROW_NUMBER() OVER(PARTITION BY card_id,revision ORDER BY assessed_at DESC,session_id DESC,position DESC) rn FROM retention_items WHERE rating IS NOT NULL) WHERE rn=1",rs->{var c=cards.get(rs.getString("card_id"));if(c!=null&&c.revision().equals(rs.getString("revision")))out.put(c.id(),new Rating(rs.getString("rating"),rs.getTimestamp("assessed_at").toLocalDateTime()));});return out;
+ }
+ public record Rating(String rating,LocalDateTime at){}
  public Catalog catalog(){
   var all=schedules();var now=LocalDate.now();return new Catalog(cards.size(),(int)all.values().stream().filter(x->!x.due().isAfter(now)).count(),cards.size()-all.size(),all.values().stream().mapToInt(Schedule::attempts).sum(),cards.values().stream().map(c->new CardStatus(c.id(),c.nodeId(),c.domain(),c.title(),c.kind(),all.get(c.id()))).toList());
  }
  @Transactional
  public Session start(String domain,int count,String mode,String nodeId){
-  if(!Set.of("ALL","JAVA","SPRING","MYSQL","H2").contains(domain)||!Set.of("MIXED","DUE","NEW").contains(mode)||count<1||count>30)throw bad();
-  var schedules=schedules();var now=LocalDate.now();var due=new ArrayList<Card>();var fresh=new ArrayList<Card>();
+  if(!Set.of("ALL","JAVA","SPRING","MYSQL","H2").contains(domain)||!Set.of("MIXED","DUE","NEW","RETRY").contains(mode)||count<1||count>30)throw bad();
+  var schedules=schedules();var now=LocalDate.now();var due=new ArrayList<Card>();var fresh=new ArrayList<Card>();var latest=latestRatings();
   for(var c:cards.values()){
    if(!domain.equals("ALL")&&!c.domain().equals(domain)||nodeId!=null&&!nodeId.isBlank()&&!c.nodeId().equals(nodeId))continue;
-   var s=schedules.get(c.id());if(s==null)fresh.add(c);else if(!s.due().isAfter(now))due.add(c);
+   var s=schedules.get(c.id());if(mode.equals("RETRY")){var r=latest.get(c.id());if(r!=null&&!r.rating().equals("GOOD"))due.add(c);continue;}
+   if(s==null)fresh.add(c);else if(!s.due().isAfter(now))due.add(c);
   }
   Collections.shuffle(due);Collections.shuffle(fresh);
   due.sort(Comparator.comparing(c->schedules.get(c.id()).due()));
   var selected=new ArrayList<Card>();if(!mode.equals("NEW"))selected.addAll(due);
-  if(!mode.equals("DUE"))selected.addAll(fresh);
+  if(!Set.of("DUE","RETRY").contains(mode))selected.addAll(fresh);
   if(selected.isEmpty())throw new ResponseStatusException(CONFLICT,"해당 조건의 기한 도래/신규 문제가 없습니다.");
   var items=selected.stream().limit(count).toList();String id=UUID.randomUUID().toString();
   jdbc.update("INSERT INTO retention_sessions(id,created_at,status) VALUES(?,CURRENT_TIMESTAMP,'OPEN')",id);
@@ -76,6 +82,7 @@ public class RetentionService {
  @Transactional
  public Session rate(String id,int pos,String rating){
   if(!Set.of("AGAIN","HARD","GOOD").contains(rating))throw bad();
+  jdbc.queryForObject("SELECT id FROM retention_write_lock WHERE id=1 FOR UPDATE",Integer.class);
   var item=current(id,pos);if(item.answer()==null)throw conflict();
   var card=cards.get(item.cardId());var now=LocalDate.now();
   // A per-card row is created once, then locked before reading/updating schedule.

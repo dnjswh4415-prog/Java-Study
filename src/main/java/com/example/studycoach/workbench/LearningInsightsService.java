@@ -15,12 +15,14 @@ public class LearningInsightsService {
     private final WorkbenchCatalog catalog;
     private final ObjectMapper mapper;
     private final UnifiedReviewService unified;
+    private final RetentionService retention;
 
-    public LearningInsightsService(JdbcTemplate jdbc, WorkbenchCatalog catalog, ObjectMapper mapper, UnifiedReviewService unified) {
+    public LearningInsightsService(JdbcTemplate jdbc, WorkbenchCatalog catalog, ObjectMapper mapper, UnifiedReviewService unified, RetentionService retention) {
         this.jdbc = jdbc;
         this.catalog = catalog;
         this.mapper = mapper;
         this.unified = unified;
+        this.retention = retention;
     }
 
     // A matching learning target, not a claim that the two assessment methods are equivalent.
@@ -28,10 +30,10 @@ public class LearningInsightsService {
             "string-value", "JAVA_EQUALS",
             "sql-having", "DB_HAVING"
     );
-    private static final List<String> MODES = List.of("CODING", "RECALL", "DIAGNOSTIC", "PRACTICE","SPRING_PREDICTION","MYSQL_EXECUTION");
+    private static final List<String> MODES = List.of("CODING", "RECALL", "DIAGNOSTIC", "PRACTICE","SPRING_PREDICTION","MYSQL_EXECUTION","RETENTION");
     private static final Map<String,String> LABELS = Map.of(
             "CODING", "코딩 제출", "RECALL", "인출 자기평가",
-            "DIAGNOSTIC", "기초 진단", "PRACTICE", "객관식 연습", "SPRING_PREDICTION","Spring 예측 문제","MYSQL_EXECUTION","실제 MySQL 제출");
+            "DIAGNOSTIC", "기초 진단", "PRACTICE", "객관식 연습", "SPRING_PREDICTION","Spring 예측 문제","MYSQL_EXECUTION","실제 MySQL 제출","RETENTION","장기 인출 자기평가");
 
     @Transactional(readOnly = true)
     public Dashboard dashboard() {
@@ -168,6 +170,12 @@ public class LearningInsightsService {
             if(record.events()>0){var signal=b.signal(m.course().equals("spring")?"SPRING_PREDICTION":"MYSQL_EXECUTION");signal.add(record.events(),record.correct()?"PASS":"NOT_PASS",record.at());signal.due=!record.dueDate().isAfter(LocalDate.from(now));}
             buckets.put(b.key,b);
         }
+        var retentionSchedules=retention.schedules();var retentionRatings=retention.latestRatings();
+        for(var card:retention.cards()){
+            var schedule=retentionSchedules.get(card.id());var rating=retentionRatings.get(card.id());if(schedule==null||rating==null)continue;
+            String node=card.nodeId();String key=node.startsWith("s-")?"COURSE_spring_"+node.substring(2):node.startsWith("m-")?"COURSE_mysql_"+node.substring(2):LESSON_LINKS.getOrDefault(node,"WB_"+node);
+            var b=buckets.get(key);if(b==null)continue;var signal=b.signal("RETENTION");signal.add(schedule.attempts(),rating.rating(),rating.at());signal.due|=!schedule.due().isAfter(now.toLocalDate());
+        }
         var concepts=buckets.values().stream().map(this::summarize)
                 .sorted(Comparator.comparingInt(Concept::priority).thenComparing(Concept::domain).thenComparing(Concept::key))
                 .toList();
@@ -233,6 +241,7 @@ public class LearningInsightsService {
         return action(b,"PRACTICE",reason);
     }
     private Next action(Bucket b,String mode,String reason){
+        if(mode.equals("RETENTION")){String node=b.courseHref!=null?b.courseHref.replace("#/spring/","s-").replace("#/mysql/","m-"):b.lessonId;if(node!=null)return new Next("장기 인출 다시 확인","#/retention/"+node,reason);}
         if(b.courseHref!=null)return new Next("전문 학습실에서 다시 검증",b.courseHref,reason);
         if(mode.equals("CODING")&&b.taskId!=null)return new Next("직접 구현하고 새 입력 검증","#/practice/"+b.taskId,reason);
         if(mode.equals("RECALL")&&b.recallId!=null)return new Next("선택지 없이 설명하기","/recall.html?questionId="+b.recallId,reason);

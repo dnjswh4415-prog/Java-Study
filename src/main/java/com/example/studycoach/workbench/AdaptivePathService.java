@@ -12,8 +12,9 @@ public class AdaptivePathService {
  private final Map<String,Node> graph;
  private final LearningInsightsService insights;
  private final GroundedLearningSearch evidence;
- public AdaptivePathService(ObjectMapper mapper,LearningInsightsService insights,GroundedLearningSearch evidence)throws IOException{
-  this.insights=insights;this.evidence=evidence;
+ private final RetentionService retention;
+ public AdaptivePathService(ObjectMapper mapper,LearningInsightsService insights,GroundedLearningSearch evidence,RetentionService retention)throws IOException{
+  this.insights=insights;this.evidence=evidence;this.retention=retention;
   try(var in=new ClassPathResource("learning-graph/nodes.json").getInputStream()){
    var list=mapper.readValue(in,new TypeReference<List<Node>>(){});
    var m=new LinkedHashMap<String,Node>();for(var n:list)if(m.put(n.id(),n)!=null)throw new IllegalStateException("duplicate graph node");
@@ -64,6 +65,8 @@ public class AdaptivePathService {
   if(!graph.containsKey(target))throw new ResponseStatusException(NOT_FOUND,"학습 단원 없음");
   if(depth<1||depth>6)throw new ResponseStatusException(BAD_REQUEST,"탐색 깊이 1~6");
   var dashboard=insights.dashboard();var records=records(dashboard);
+  var schedules=retention.schedules();var lapses=new HashMap<String,Integer>();
+  for(var c:retention.cards()){var s=schedules.get(c.id());if(s!=null)lapses.merge(c.nodeId(),s.lapses(),Integer::sum);}
   var distances=new LinkedHashMap<String,Integer>();var queue=new ArrayDeque<String>();distances.put(target,0);queue.add(target);
   var boundary=new LinkedHashSet<String>();
   while(!queue.isEmpty()){
@@ -80,12 +83,13 @@ public class AdaptivePathService {
   while(!remaining.isEmpty()){
    String id=remaining.stream().filter(x->graph.get(x).prerequisites().stream().noneMatch(p->remaining.contains(p.id())))
      .min(Comparator.<String>comparingInt(x->{var c=records.get(graph.get(x).insightKey());return c==null?3:c.priority();})
+       .thenComparing(Comparator.comparingInt((String x)->lapses.getOrDefault(x,0)).reversed())
        .thenComparing(Comparator.comparingInt((String x)->distances.get(x)).reversed()).thenComparing(x->x)).orElseThrow();
    remaining.remove(id);
    var n=graph.get(id);var c=records.get(n.insightKey());String status=c==null?"UNOBSERVED":c.status();
    boolean skip=!id.equals(target)&&skipConfirmed&&status.equals("MULTIPLE_MODES");
    var links=n.prerequisites().stream().filter(p->distances.containsKey(p.id())).toList();
-   var requiredBy=distances.keySet().stream().filter(other->graph.get(other).prerequisites().stream().anyMatch(p->p.id().equals(id))).map(other->new RequiredBy(other,graph.get(other).title(),graph.get(other).prerequisites().stream().filter(p->p.id().equals(id)).findFirst().orElseThrow().reason())).toList();
+   var requiredBy=distances.keySet().stream().filter(other->graph.get(other).prerequisites().stream().anyMatch(p->p.id().equals(id))).map(other->new RequiredBy(other,graph.get(other).title(),graph.get(other).prerequisites().stream().filter(p->p.id().equals(id)).findFirst().orElseThrow().reason(),1+Math.min(5,lapses.getOrDefault(id,0)))).toList();
    var next=c==null?new LearningInsightsService.Next("개념부터 학습",n.href(),"현재 평가 기록 없음"):c.next();
    var cards=n.evidenceIds().stream().map(x->evidence.card(x).orElseThrow()).toList();
    var step=new Step(n.id(),n.domain(),n.title(),distances.get(id),status,n.why(),n.application(),n.aiEra(),n.href(),next,links,requiredBy,c==null?List.of():c.modes(),cards,n.sourceUrl());
@@ -97,7 +101,7 @@ public class AdaptivePathService {
  public record Node(String id,String domain,String title,String insightKey,String href,String why,String application,String aiEra,String sourceUrl,List<Edge> prerequisites,List<String> evidenceIds){}
  public record Target(String id,String domain,String title,String status,int priority){}
  public record Catalog(String asOf,List<Target> targets,List<Target> recommended,int edgeCount){}
- public record RequiredBy(String id,String title,String reason){}
+ public record RequiredBy(String id,String title,String reason,int reviewWeight){}
  public record Boundary(String id,String title){}
  public record Step(String id,String domain,String title,int distance,String status,String why,String application,String aiEra,String href,LearningInsightsService.Next next,List<Edge> prerequisites,List<RequiredBy> requiredBy,List<LearningInsightsService.Mode> modes,List<GroundedLearningSearch.Card> sources,String sourceUrl){}
  public record Plan(String asOf,String target,int depth,int discovered,List<Step> steps,List<Step> skipped,List<Boundary> beyondDepth){}

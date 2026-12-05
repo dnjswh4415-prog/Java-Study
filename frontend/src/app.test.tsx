@@ -331,3 +331,14 @@ it("requires separate embedding consent and leaves semantic candidates outside A
  expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/explain"))).toHaveLength(0);
  fireEvent.change(input,{target:{value:"다른 질문"}});expect(screen.queryByText("가상 스레드 근거")).not.toBeInTheDocument();
 });
+
+it("keeps retention reference hidden until the written answer is submitted",async()=>{
+ location.hash="#/retention";
+ const item={position:0,cardId:"x",nodeId:"s-ioc",domain:"SPRING",title:"IoC",kind:"RECALL",prompt:"설명해 보세요",answer:null,reference:null,rubric:null,rating:null};
+ const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/retention/history")?[]:url.endsWith("/retention")?{total:98,due:0,fresh:98,attempts:0,cards:[]}:url.endsWith("/retention/sessions")?{id:"test",status:"OPEN",items:[item]}:url.endsWith("/answer")?{id:"test",status:"OPEN",items:[{...item,answer:"내 답",reference:"참고 설명",rubric:"핵심 확인"}]}:url.endsWith("/rate")?{id:"test",status:"DONE",items:[{...item,answer:"내 답",reference:"참고 설명",rubric:"핵심 확인",rating:"GOOD"}]}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.click(await screen.findByRole("button",{name:"인출 시험 시작"}));
+ const answer=await screen.findByRole("textbox",{name:"자료 없이 답안 작성"});expect(screen.queryByText("참고 설명")).not.toBeInTheDocument();
+ fireEvent.change(answer,{target:{value:"내 답"}});fireEvent.click(screen.getByRole("button",{name:"답안 제출 후 해설 보기"}));
+ expect(await screen.findByText("참고 설명")).toBeInTheDocument();fireEvent.click(screen.getByRole("button",{name:"자료 없이 설명 가능"}));expect(await screen.findByRole("heading",{name:"시험 완료"})).toBeInTheDocument();
+});

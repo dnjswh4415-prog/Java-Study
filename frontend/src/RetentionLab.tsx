@@ -15,7 +15,7 @@ export function RetentionLab({initialNode=""}:{initialNode?:string}){
  {error&&<p role="alert">{error}</p>}
  {!session&&catalog&&<section className="card"><h2>오늘의 학습</h2><p>전체 {catalog.total}문항 · 기한 도래 {catalog.due} · 신규 {catalog.fresh} · 평가 {catalog.attempts}회</p>{initialNode&&<p>선택한 선수 단원만 출제합니다.</p>}
  <label>분야 <select value={domain} disabled={busy} onChange={e=>setDomain(e.target.value)}>{["ALL","JAVA","SPRING","MYSQL","H2"].map(x=><option key={x}>{x}</option>)}</select></label>
- <label>시험 유형 <select value={mode} disabled={busy} onChange={e=>setMode(e.target.value)}><option value="MIXED">기한 도래 + 신규</option><option value="DUE">기한 도래만</option><option value="NEW">신규만</option></select></label>
+ <label>시험 유형 <select value={mode} disabled={busy} onChange={e=>setMode(e.target.value)}><option value="MIXED">기한 도래 + 신규</option><option value="DUE">기한 도래만</option><option value="NEW">신규만</option><option value="RETRY">최근 어려움·실패 즉시 재시험</option></select></label>
  <label>최대 문항 수 <select value={count} disabled={busy} onChange={e=>setCount(Number(e.target.value))}>{[2,5,10,20,30].map(n=><option key={n}>{n}</option>)}</select></label>
  <button disabled={busy} onClick={()=>perform(()=>api<Session>("/retention/sessions","POST",{domain,mode,count,nodeId:initialNode||null}))}>인출 시험 시작</button><h3>이전 시험</h3>{history.map(h=><button key={h.id} disabled={busy} onClick={()=>perform(()=>api<Session>("/retention/sessions/"+h.id))}>{h.createdAt.slice(0,16)} · {h.status==="DONE"?"완료":"이어하기"}</button>)}</section>}
  {session&&<section className="card"><p>{session.items.filter(i=>i.rating!==null).length}/{session.items.length} 평가 완료</p>

@@ -10,3 +10,6 @@ CREATE TABLE IF NOT EXISTS retention_schedule (
  card_id VARCHAR(100) PRIMARY KEY, revision VARCHAR(80) NOT NULL, stage INT NOT NULL,
  due_date DATE NOT NULL, last_review DATE NOT NULL, attempts INT NOT NULL, lapses INT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS retention_write_lock(id INT PRIMARY KEY);
+MERGE INTO retention_write_lock(id) KEY(id) VALUES(1);
