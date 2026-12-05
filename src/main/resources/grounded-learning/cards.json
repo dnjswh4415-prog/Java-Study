@@ -312,5 +312,166 @@
     ],
     "practice": "잠금 대기 실패 후 트랜잭션을 명시적으로 종료하고 별도 연결에서 데이터를 확인한다.",
     "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "J21-LIST",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "불변 목록과 참조 복사",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html",
+    "evidence": "List.copyOf는 수정 불가능한 목록을 반환한다. 요소가 가변 객체라면 요소의 내부 상태까지 불변이 되는 것은 아니다.",
+    "aliases": [
+      "list.copyof",
+      "불변 목록",
+      "불변 리스트",
+      "방어 복사",
+      "스냅샷",
+      "가변 원소",
+      "unmodifiable"
+    ],
+    "practice": "원본 목록과 가변 요소를 각각 변경하여 구조와 요소 상태를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "J21-EQUALS",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "Object의 equals/hashCode 계약",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html",
+    "evidence": "equals가 참인 두 객체는 동일한 hashCode를 반환해야 한다. 반대로 해시값이 동일하다고 두 객체의 동등성이 보장되지는 않는다.",
+    "aliases": [
+      "equals",
+      "hashcode",
+      "동등성",
+      "객체 비교",
+      "같은 값",
+      "해시 계약"
+    ],
+    "practice": "두 값 객체와 충돌하는 키를 Map에 넣고 조회한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "J21-EXEC",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "ExecutorService 수명과 Future",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html",
+    "evidence": "ExecutorService는 작업 제출과 종료를 관리한다. submit은 Future를 반환한다. 사용하지 않는 executor는 종료하여 자원을 회수할 수 있게 해야 한다.",
+    "aliases": [
+      "executorservice",
+      "executor",
+      "스레드풀",
+      "스레드 풀",
+      "future.get",
+      "작업 제출",
+      "shutdown"
+    ],
+    "practice": "여러 작업을 제출한 후 결과를 수집하고 executor의 종료를 확인한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "S62-MVC",
+    "domain": "SPRING",
+    "version": "Spring Framework 6.2",
+    "title": "DispatcherServlet 요청 흐름",
+    "url": "https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-servlet.html",
+    "evidence": "Spring MVC는 중앙 DispatcherServlet과 요청 매핑, 예외 처리 등 위임 컴포넌트를 이용하는 프런트 컨트롤러 구조이다.",
+    "aliases": [
+      "dispatcherservlet",
+      "mvc",
+      "프런트 컨트롤러",
+      "요청 흐름",
+      "요청 매핑",
+      "컨트롤러"
+    ],
+    "practice": "MockMvc로 매핑된 요청과 존재하지 않는 경로의 응답을 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "S62-VALID",
+    "domain": "SPRING",
+    "version": "Spring Framework 6.2",
+    "title": "MVC 입력 검증",
+    "url": "https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-validation.html",
+    "evidence": "Spring MVC는 요청 처리 메서드에서 Bean Validation을 지원한다. 검증 대상과 메서드 선언에 따라 처리되는 검증 예외가 다를 수 있다.",
+    "aliases": [
+      "validation",
+      "@valid",
+      "입력 검증",
+      "bean validation",
+      "검증 예외",
+      "유효성 검사"
+    ],
+    "practice": "빈 입력과 올바른 입력의 HTTP 응답을 테스트한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "M84-JOIN",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4 Reference Manual",
+    "title": "외부 조인과 NULL",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/join.html",
+    "evidence": "LEFT JOIN은 오른쪽에 일치하는 행이 없으면 오른쪽 열이 NULL인 행을 제공한다. ON 조건과 WHERE 조건은 외부 조인 결과에 다른 영향을 줄 수 있다.",
+    "aliases": [
+      "left join",
+      "외부 조인",
+      "왼쪽 조인",
+      "on 조건",
+      "조인 조건",
+      "join"
+    ],
+    "practice": "일치하지 않는 상품을 넣고 오른쪽 조건의 ON과 WHERE 위치를 바꾼다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "M84-GROUP",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4 Reference Manual",
+    "title": "GROUP BY와 ONLY_FULL_GROUP_BY",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/group-by-handling.html",
+    "evidence": "기본 ONLY_FULL_GROUP_BY 모드에서는 비집계 열이 그룹 기준에도 없고 함수적으로 종속되지도 않는 등의 경우 쿼리가 거부된다.",
+    "aliases": [
+      "group by",
+      "having",
+      "only_full_group_by",
+      "그룹화",
+      "그룹 집계"
+    ],
+    "practice": "그룹 기준이 아닌 열을 선택한 쿼리와 집계 쿼리를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "M84-CTE",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4 Reference Manual",
+    "title": "CTE의 범위",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/with.html",
+    "evidence": "CTE는 한 SQL 문장 안에서 사용할 수 있는 이름 붙은 임시 결과 집합이다. WITH로 정의하고 뒤의 쿼리에서 참조할 수 있다.",
+    "aliases": [
+      "cte",
+      "with",
+      "공통 테이블 표현식",
+      "임시 결과 집합"
+    ],
+    "practice": "집계 결과에 이름을 붙여 두 단계로 나누어 조회한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "M84-WINDOW",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4 Reference Manual",
+    "title": "윈도우 연산 순서",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/window-functions-usage.html",
+    "evidence": "윈도우 연산은 OVER로 표현하며 WHERE, GROUP BY, HAVING 처리 이후에 실행된다. 최종 ORDER BY와 윈도우 내부 정렬은 별개이다.",
+    "aliases": [
+      "window",
+      "row_number",
+      "partition by",
+      "윈도우 함수",
+      "순위 함수",
+      "누적 합계"
+    ],
+    "practice": "동률 데이터와 최종 정렬을 바꿔 순번 결과를 검증한다.",
+    "checkedOn": "2026-12-05"
   }
 ]

@@ -29,6 +29,8 @@ public class GroundedLearningSearch {
    .filter(h->h.score()>0).sorted(Comparator.comparingInt(Hit::score).reversed().thenComparing(h->h.card().id())).limit(3).map(Hit::card).toList();
   return new Search("grounded-v1",hits.isEmpty()?"NO_MATCH":"MATCH",hits,hits.isEmpty()?"현재 등록된 공식 문서 요약에서 근거를 찾지 못했습니다. AI를 호출하지 않습니다.":"공식 문서에 연결된 편집 요약이며 전체 문서나 의미적 충분성의 증명은 아닙니다.");
  }
+ public List<Card> domainCards(String domain){return cards.stream().filter(c->c.domain().equals(domain)).toList();}
+ public Optional<Card> card(String id){return cards.stream().filter(c->c.id().equals(id)).findFirst();}
  private static String normalize(String s){return Normalizer.normalize(s,Normalizer.Form.NFKC).toLowerCase(Locale.ROOT).replaceAll("\\s+"," ").strip();}
  private static boolean match(String q,String a){
   if(a.chars().anyMatch(c->c>=0xac00&&c<=0xd7a3))return q.contains(a);
