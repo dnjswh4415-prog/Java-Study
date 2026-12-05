@@ -44,6 +44,20 @@ class OllamaClientTest {
     }
 
     @Test
+    void courseChatRequestsJsonAndRejectsTruncatedResponses() {
+        RestClient.Builder builder = RestClient.builder().baseUrl("http://127.0.0.1:11434");
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(once(), requestTo("http://127.0.0.1:11434/api/chat"))
+                .andExpect(jsonPath("$.format").value("json"))
+                .andExpect(jsonPath("$.options.num_predict").value(1500))
+                .andRespond(withSuccess("{\"done\":true,\"done_reason\":\"length\",\"message\":{\"content\":\"partial\"}}", MediaType.APPLICATION_JSON));
+        OllamaClient client = new OllamaClient(true, "qwen3:4b", builder.build());
+        assertEquals(HttpStatus.BAD_GATEWAY, assertThrows(ResponseStatusException.class,
+                () -> client.explainCourse("s", "u")).getStatusCode());
+        server.verify();
+    }
+
+    @Test
     void modelNotInstalledAndIncompleteOutputFailClosed() {
         RestClient.Builder builder = RestClient.builder().baseUrl("http://127.0.0.1:11434");
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
