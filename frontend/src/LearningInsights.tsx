@@ -34,7 +34,7 @@ export function LearningInsights() {
     {error&&<p className="notice error" role="alert">{error}</p>}
     {data&&<>
       <p className="muted small">조회 시각 · 서버 PC {data.asOf.replace("T"," ").slice(0,16)}</p>
-      <h2>다음에 공부할 내용</h2>
+      <h2>다음에 공부할 내용</h2><p><a className="button" href="#/adaptive-path">BFS로 나에게 필요한 선수 개념 찾기 →</a></p>
       <p>다시 확인할 근거 → 복습 기한 → 다른 방식의 검증 → 미학습 순으로 최대 세 가지를 제안합니다. 같은 문제를 여러 번 풀었다고 실력으로 환산하지 않습니다.</p>
       <div className="insight-recommendations">
         {data.recommendations.length===0&&<p>현재 추가로 우선 추천할 항목이 없습니다. 새 응용 문제를 만들어 검증해 보세요.</p>}

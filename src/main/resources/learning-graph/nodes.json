@@ -1,0 +1,1047 @@
+[
+  {
+    "id": "string-value",
+    "domain": "JAVA",
+    "title": "문자열: 같은 객체와 같은 값",
+    "insightKey": "JAVA_EQUALS",
+    "href": "#/books/string-value",
+    "why": "==와 equals()를 구분하고 문자열 입력을 비교합니다.",
+    "application": "두 줄의 입력을 각각 읽은 뒤 첫 문자열의 equals()에 두 번째 문자열을 전달합니다. 이번 문제는 입력 줄이 항상 존재하므로 readLine()의 null은 다루지 않습니다. 대소문자와 공백은 값의 일부입니다.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#equals(java.lang.Object)",
+    "prerequisites": [
+      {
+        "id": "deep-references",
+        "reason": "값, 참조, 복사의 동작을 이해하면 문자열: 같은 객체와 같은 값의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-EQUALS"
+    ]
+  },
+  {
+    "id": "null-safe",
+    "domain": "JAVA",
+    "title": "null을 고려한 동등성 비교",
+    "insightKey": "WB_null-safe",
+    "href": "#/books/null-safe",
+    "why": "null의 의미와 Objects.equals()의 동작을 배웁니다.",
+    "application": "a.equals(b)는 a가 null일 때 안전하지 않습니다. 또한 <null>은 이번 문제만의 입력 약속입니다.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)",
+    "prerequisites": [
+      {
+        "id": "string-value",
+        "reason": "문자열: 같은 객체와 같은 값의 동작을 이해하면 null을 고려한 동등성 비교의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-EQUALS"
+    ]
+  },
+  {
+    "id": "list-filter",
+    "domain": "JAVA",
+    "title": "List: 순서와 중복을 보존하며 걸러내기",
+    "insightKey": "WB_list-filter",
+    "href": "#/books/list-filter",
+    "why": "입력 리스트를 순회하고 조건에 맞는 값을 새 리스트로 모읍니다.",
+    "application": "Set을 사용하거나 정렬하면 문제에서 요구한 중복·순서가 달라질 수 있습니다.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html",
+    "prerequisites": [
+      {
+        "id": "deep-collections",
+        "reason": "List·Set·Map: 필요한 계약부터 고르기의 동작을 이해하면 List: 순서와 중복을 보존하며 걸러내기의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-flow",
+        "reason": "조건, 반복, 경계 테스트의 동작을 이해하면 List: 순서와 중복을 보존하며 걸러내기의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "parse-exception",
+    "domain": "JAVA",
+    "title": "예외: 숫자 변환 실패를 다루기",
+    "insightKey": "WB_parse-exception",
+    "href": "#/books/parse-exception",
+    "why": "정상 결과와 예상 가능한 입력 오류를 분리합니다.",
+    "application": "int 범위를 벗어난 수와 앞뒤 공백도 실패합니다. Long.parseLong()으로 바꾸면 요구사항과 달라집니다.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#parseInt(java.lang.String)",
+    "prerequisites": [
+      {
+        "id": "deep-checked",
+        "reason": "checked와 unchecked 예외의 동작을 이해하면 예외: 숫자 변환 실패를 다루기의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "sql-group",
+    "domain": "H2",
+    "title": "SQL: 행을 그룹으로 묶어 집계하기",
+    "insightKey": "WB_sql-group",
+    "href": "#/books/sql-group",
+    "why": "GROUP BY와 COUNT(*)로 부서별 인원을 셉니다.",
+    "application": "이 앱의 SQL 실행 엔진은 H2입니다. 참고 문서가 PostgreSQL이라고 해서 모든 동작이 같다고 가정하지 마세요.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceUrl": "https://www.postgresql.org/docs/17/functions-aggregate.html",
+    "prerequisites": [],
+    "evidenceIds": []
+  },
+  {
+    "id": "sql-having",
+    "domain": "H2",
+    "title": "SQL: WHERE와 HAVING의 역할 나누기",
+    "insightKey": "DB_HAVING",
+    "href": "#/books/sql-having",
+    "why": "개별 행 조건과 집계된 그룹 조건을 구분합니다.",
+    "application": "COUNT(*) 조건을 WHERE에 쓰지 마세요. 예시 결과를 하드코딩하지 말고 다른 데이터에서도 동작하는 쿼리를 작성하세요.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceUrl": "https://www.postgresql.org/docs/17/queries-table-expressions.html#QUERIES-GROUP",
+    "prerequisites": [
+      {
+        "id": "sql-group",
+        "reason": "SQL: 행을 그룹으로 묶어 집계하기의 동작을 이해하면 SQL: WHERE와 HAVING의 역할 나누기의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "deep-references",
+    "domain": "JAVA",
+    "title": "값, 참조, 복사",
+    "insightKey": "WB_deep-references",
+    "href": "#/books/deep-references",
+    "why": "객체를 넘겼는데 왜 어떤 변경은 호출자에게 보이고, 어떤 변경은 보이지 않을까요?",
+    "application": "주문 승인 시 현재 장바구니와 차후 수정되는 원본을 분리하고 싶다면 리스트뿐 아니라 변경 가능한 항목까지 값으로 복사해요.\n캐시가 보관한 설정을 여러 요청에서 읽기만 한다면 불변 설정을 공유하는 편이 단순해요. 변경이 필요할 때는 복사 비용과 공유 상태의 위험을 비교해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.3",
+    "prerequisites": [],
+    "evidenceIds": [
+      "J21-LIST"
+    ]
+  },
+  {
+    "id": "deep-numbers",
+    "domain": "JAVA",
+    "title": "정수, 소수, 계산의 경계",
+    "insightKey": "WB_deep-numbers",
+    "href": "#/books/deep-numbers",
+    "why": "결과를 long에 담아도 왜 잘못된 금액이 나올까요? 연산의 타입과 저장의 타입을 구분해요.",
+    "application": "원 단위 장바구니 합계는 정수 long으로 계산하고, 입력과 중간 합계가 범위 내인지 검증해요.\n환율이나 비율 할인을 적용하면 어느 단계에서 몇 자리로 반올림할지가 정책이에요. 계산과 표시의 반올림을 섞으면 합계가 어긋날 수 있어요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.6",
+    "prerequisites": [],
+    "evidenceIds": []
+  },
+  {
+    "id": "deep-flow",
+    "domain": "JAVA",
+    "title": "조건, 반복, 경계 테스트",
+    "insightKey": "WB_deep-flow",
+    "href": "#/books/deep-flow",
+    "why": "반복문은 예제 하나를 맞혔다고 끝나지 않아요. 0개와 1개도 같은 규칙으로 설명할 수 있어야 해요.",
+    "application": "빈 검색 결과를 정상 응답으로 보내고, 입력 누락은 오류로 구분하면 호출자가 후속 행동을 결정할 수 있어요.\n배치에서 ‘처리가 끝난 위치’와 ‘다음에 읽을 위치’를 섞지 않도록 끝 제외 경계를 쓰면 페이지 사이 중복과 누락을 줄일 수 있어요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.14",
+    "prerequisites": [],
+    "evidenceIds": []
+  },
+  {
+    "id": "deep-invariants",
+    "domain": "JAVA",
+    "title": "캡슐화와 객체의 불변식",
+    "insightKey": "WB_deep-invariants",
+    "href": "#/books/deep-invariants",
+    "why": "필드를 private으로 만들었는데도 재고가 음수가 된다면, 무엇을 숨기지 못한 걸까요?",
+    "application": "배송이 시작된 주문은 취소할 수 없다는 규칙을 Order.cancel에 두면 웹 요청과 일괄 처리 모두 같은 규칙을 써요.\n작고 값에 가까운 객체는 불변으로 만들어 비교와 공유를 단순하게 하고, 수명 동안 상태가 바뀌는 객체는 의미 있는 변경 동작으로 상태를 통제해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3",
+    "prerequisites": [
+      {
+        "id": "deep-references",
+        "reason": "값, 참조, 복사의 동작을 이해하면 캡슐화와 객체의 불변식의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-flow",
+        "reason": "조건, 반복, 경계 테스트의 동작을 이해하면 캡슐화와 객체의 불변식의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "deep-dispatch",
+    "domain": "JAVA",
+    "title": "다형성: 오버로딩과 오버라이딩",
+    "insightKey": "WB_deep-dispatch",
+    "href": "#/books/deep-dispatch",
+    "why": "매개변수의 선언 타입과 객체의 실제 타입이 다를 때, 어떤 메서드가 호출되는지 추적해요.",
+    "application": "할인 종류마다 주문 클래스를 상속하지 말고 DiscountPolicy를 주문 계산기에 전달하면 묶음 할인과 회원 할인을 독립적으로 테스트할 수 있어요.\n모든 구현이 하나의 계약을 지킬 수 있다면 인터페이스를 경계로 삼고, 필요 이상으로 동작을 확장점으로 만들지는 않아요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12",
+    "prerequisites": [
+      {
+        "id": "deep-invariants",
+        "reason": "캡슐화와 객체의 불변식의 동작을 이해하면 다형성: 오버로딩과 오버라이딩의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "deep-equality",
+    "domain": "JAVA",
+    "title": "동등성, 해시, 안전한 키",
+    "insightKey": "WB_deep-equality",
+    "href": "#/books/deep-equality",
+    "why": "상품을 Map에 넣은 뒤 키의 값을 바꾸면, 같은 객체를 넘겨도 왜 조회가 깨질 수 있을까요?",
+    "application": "장바구니는 이름·표시 가격이 아니라 회사가 정한 불변 상품 ID를 키로 삼고, 바뀔 수 있는 가격과 수량은 값에 둬요.\n가격 자체를 값 객체로 비교한다면 자릿수가 의미인지 미리 결정해요. 예를 들어 BigDecimal.equals는 2.0과 2.00을 다르게 보지만 compareTo는 0을 반환해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)",
+    "prerequisites": [
+      {
+        "id": "string-value",
+        "reason": "문자열: 같은 객체와 같은 값의 동작을 이해하면 동등성, 해시, 안전한 키의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-invariants",
+        "reason": "캡슐화와 객체의 불변식의 동작을 이해하면 동등성, 해시, 안전한 키의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-EQUALS"
+    ]
+  },
+  {
+    "id": "deep-collections",
+    "domain": "JAVA",
+    "title": "List·Set·Map: 필요한 계약부터 고르기",
+    "insightKey": "WB_deep-collections",
+    "href": "#/books/deep-collections",
+    "why": "어떤 자료구조가 빠른지 묻기 전에, 중복과 순서가 업무에서 무엇을 의미하는지 먼저 정해요.",
+    "application": "검색 결과의 순위는 List에, 이미 배치로 처리한 ID는 HashSet에, 상품 ID별 합계는 Map에 넣으면 업무 의도가 드러나요.\n보고서에서 입력 순서를 재현할지 상품 번호순으로 정렬할지에 따라 LinkedHashMap과 TreeMap 중 다른 선택이 맞아요. 정렬을 출력할 때 한 번만 할 수도 있어요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html",
+    "prerequisites": [
+      {
+        "id": "deep-equality",
+        "reason": "동등성, 해시, 안전한 키의 동작을 이해하면 List·Set·Map: 필요한 계약부터 고르기의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-flow",
+        "reason": "조건, 반복, 경계 테스트의 동작을 이해하면 List·Set·Map: 필요한 계약부터 고르기의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-LIST",
+      "J21-HASH"
+    ]
+  },
+  {
+    "id": "deep-generics",
+    "domain": "JAVA",
+    "title": "제네릭과 와일드카드",
+    "insightKey": "WB_deep-generics",
+    "href": "#/books/deep-generics",
+    "why": "Integer는 Number인데 List<Integer>를 List<Number>로 바로 쓸 수 없는 이유를 따라가요.",
+    "application": "숫자 리포트는 Integer와 Double 목록 모두를 읽을 수 있게 List<? extends Number>를 받을 수 있어요.\n공개 API가 입력과 출력에서 원소 타입을 연결해야 한다면 이름 있는 타입 매개변수를, 입력을 읽기만 한다면 적절한 와일드카드를 고려해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.5",
+    "prerequisites": [
+      {
+        "id": "deep-collections",
+        "reason": "List·Set·Map: 필요한 계약부터 고르기의 동작을 이해하면 제네릭과 와일드카드의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "deep-iteration",
+    "domain": "JAVA",
+    "title": "순회 중 변경과 Stream 선택",
+    "insightKey": "WB_deep-iteration",
+    "href": "#/books/deep-iteration",
+    "why": "같은 리스트를 지우거나 골라내는 코드라도, 누가 순회하고 누가 변경하는지에 따라 결과가 달라져요.",
+    "application": "원본 이벤트는 보존하고 요약만 보여주는 보고서라면 filter/map/collect 조합이 의도를 잘 나타내요.\n복합 분기, 이른 중단, 항목별 오류 복구가 핵심이라면 명시적 루프가 읽기 쉽고 상태를 추적하기도 쉬워요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html",
+    "prerequisites": [
+      {
+        "id": "deep-collections",
+        "reason": "List·Set·Map: 필요한 계약부터 고르기의 동작을 이해하면 순회 중 변경과 Stream 선택의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-flow",
+        "reason": "조건, 반복, 경계 테스트의 동작을 이해하면 순회 중 변경과 Stream 선택의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-STREAM"
+    ]
+  },
+  {
+    "id": "deep-checked",
+    "domain": "JAVA",
+    "title": "checked와 unchecked 예외",
+    "insightKey": "WB_deep-checked",
+    "href": "#/books/deep-checked",
+    "why": "오류의 심각도와 컴파일러의 확인 의무는 다른 축이에요. 누가 복구할 수 있는지부터 찾아요.",
+    "application": "사용자가 수정할 수 있는 입력 오류는 입력란으로 돌려보내고, 연결 장애는 사용자의 잘못처럼 표시하지 않아요.\n라이브러리 경계에서 파일 경로나 연결 환경을 아는 쪽이 재시도 여부를 판단하게 하고, 복구할 수 없는 계층은 원인을 보존해 전파해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html",
+    "prerequisites": [
+      {
+        "id": "deep-flow",
+        "reason": "조건, 반복, 경계 테스트의 동작을 이해하면 checked와 unchecked 예외의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "deep-resources",
+    "domain": "JAVA",
+    "title": "자원 정리와 억제 예외",
+    "insightKey": "WB_deep-resources",
+    "href": "#/books/deep-resources",
+    "why": "처리도 실패하고 파일을 닫는 작업도 실패했을 때, 두 원인을 잃지 않는 방법을 살펴봐요.",
+    "application": "파일을 한 메서드에서 열어 한 메서드에서 다 읽는다면 그 범위에서 닫아요. 호출자가 건넨 스트림은 소유권 이전이 명시된 경우에만 닫는 정책을 정해요.\n장애 분석에서는 가장 먼저 실패한 동작과 정리 중 추가 실패를 구분해요. 메시지만 복사하지 말고 예외 객체를 상위에 전달해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3",
+    "prerequisites": [
+      {
+        "id": "deep-checked",
+        "reason": "checked와 unchecked 예외의 동작을 이해하면 자원 정리와 억제 예외의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "deep-exception-boundaries",
+    "domain": "JAVA",
+    "title": "실패 경계, 원인 보존, 재시도",
+    "insightKey": "WB_deep-exception-boundaries",
+    "href": "#/books/deep-exception-boundaries",
+    "why": "재고가 부족한 주문과 저장 실패가 같은 오류라면, 고객도 운영자도 다음 행동을 결정하기 어려워요.",
+    "application": "재고 부족에는 상품이나 수량을 바꾸도록 안내하고, 저장이 실패하면 완료된 것처럼 보여주지 않아요. 두 경우를 서로 다른 테스트로 분리해요.\n예약 요청 식별자를 통해 중복 요청이 한 번의 효과만 내도록 저장 경계에서 검증한 뒤, 일시적 오류의 제한적 재시도를 검토해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html",
+    "prerequisites": [
+      {
+        "id": "deep-checked",
+        "reason": "checked와 unchecked 예외의 동작을 이해하면 실패 경계, 원인 보존, 재시도의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-invariants",
+        "reason": "캡슐화와 객체의 불변식의 동작을 이해하면 실패 경계, 원인 보존, 재시도의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "advanced-jvm",
+    "domain": "JAVA",
+    "title": "JVM·Heap·Stack·GC",
+    "insightKey": "WB_advanced-jvm",
+    "href": "#/books/advanced-jvm",
+    "why": "장시간 실행되는 백엔드에서 객체 참조가 남아 있으면 메모리 사용량이 증가할 수 있어요.",
+    "application": "주문 생성 시 장바구니 상태를 스냅샷으로 보존하고, 장수명 캐시가 참조를 무한히 유지하지 않도록 설계해요.",
+    "aiEra": "AI가 만든 static 컬렉션과 캐시의 제거 정책, 참조 수명을 검토하고 JFR/GC 로그로 가설을 확인하세요. 작은 단위 테스트로 GC 시간이나 실제 객체 배치를 증명할 수는 없어요.",
+    "sourceUrl": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html",
+    "prerequisites": [
+      {
+        "id": "deep-references",
+        "reason": "값, 참조, 복사의 동작을 이해하면 JVM·Heap·Stack·GC의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-collections",
+        "reason": "List·Set·Map: 필요한 계약부터 고르기의 동작을 이해하면 JVM·Heap·Stack·GC의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-GC",
+      "J21-LIST"
+    ]
+  },
+  {
+    "id": "advanced-hashmap",
+    "domain": "JAVA",
+    "title": "HashMap·충돌·복잡도",
+    "insightKey": "WB_advanced-hashmap",
+    "href": "#/books/advanced-hashmap",
+    "why": "상품 ID 조회와 집계에서 해시 기반 자료구조의 동작과 비용을 판단해야 해요.",
+    "application": "상품별 캐시나 주문 그룹 키 설계에서 충돌에도 서로 다른 키가 분리되는지 확인해요.",
+    "aiEra": "AI 생성 키 클래스에 equals와 hashCode가 같이 구현됐는지 검사하고 서로 다른 키가 같은 해시를 가지는 반례로 확인하세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html",
+    "prerequisites": [
+      {
+        "id": "deep-equality",
+        "reason": "해시 충돌과 동등성 계약은 Map 키 동작의 핵심입니다."
+      },
+      {
+        "id": "deep-collections",
+        "reason": "List·Set·Map: 필요한 계약부터 고르기의 동작을 이해하면 HashMap·충돌·복잡도의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-HASH",
+      "J21-EQUALS"
+    ]
+  },
+  {
+    "id": "advanced-strategy",
+    "domain": "JAVA",
+    "title": "SOLID·조합·Strategy 패턴",
+    "insightKey": "WB_advanced-strategy",
+    "href": "#/books/advanced-strategy",
+    "why": "할인이나 배송 정책의 변경이 기존 주문 코드 전체에 영향을 주지 않도록 해야 해요.",
+    "application": "회원 등급별 할인이나 배송 비용 정책을 주문 서비스와 분리해요.",
+    "aiEra": "AI 생성 if-else를 무조건 패턴으로 바꾸지 말고 새 정책 추가 테스트와 기존 동작 회귀 테스트로 변경 비용을 비교하세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/LongUnaryOperator.html",
+    "prerequisites": [
+      {
+        "id": "deep-dispatch",
+        "reason": "다형성: 오버로딩과 오버라이딩의 동작을 이해하면 SOLID·조합·Strategy 패턴의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-invariants",
+        "reason": "캡슐화와 객체의 불변식의 동작을 이해하면 SOLID·조합·Strategy 패턴의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "advanced-functional",
+    "domain": "JAVA",
+    "title": "Lambda·Functional Interface",
+    "insightKey": "WB_advanced-functional",
+    "href": "#/books/advanced-functional",
+    "why": "변하는 동작을 데이터처럼 전달하여 중복 순회 코드를 줄일 수 있어요.",
+    "application": "상품 검색 필터나 유효성 검사 규칙을 조합해요.",
+    "aiEra": "AI 생성 람다의 숨은 상태 변경과 null 처리, 조건 조합을 테스트하세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Predicate.html",
+    "prerequisites": [
+      {
+        "id": "deep-generics",
+        "reason": "제네릭과 와일드카드의 동작을 이해하면 Lambda·Functional Interface의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-dispatch",
+        "reason": "다형성: 오버로딩과 오버라이딩의 동작을 이해하면 Lambda·Functional Interface의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "advanced-stream",
+    "domain": "JAVA",
+    "title": "Stream·지연 실행·reduce",
+    "insightKey": "WB_advanced-stream",
+    "href": "#/books/advanced-stream",
+    "why": "데이터 처리 파이프라인의 순서와 비용이 결과 및 성능에 영향을 주기 때문이에요.",
+    "application": "판매 가능한 상품만 선택하여 제한된 건수의 합계를 계산해요.",
+    "aiEra": "AI가 filter와 limit 순서를 바꾸면 결과 의미가 달라지는지 반례로 검증하세요. parallelStream을 자동으로 선택하지 마세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html",
+    "prerequisites": [
+      {
+        "id": "advanced-functional",
+        "reason": "Lambda·Functional Interface의 동작을 이해하면 Stream·지연 실행·reduce의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-iteration",
+        "reason": "순회 중 변경과 Stream 선택의 동작을 이해하면 Stream·지연 실행·reduce의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-STREAM"
+    ]
+  },
+  {
+    "id": "advanced-concurrency",
+    "domain": "JAVA",
+    "title": "동시성·synchronized·volatile·원자성",
+    "insightKey": "WB_advanced-concurrency",
+    "href": "#/books/advanced-concurrency",
+    "why": "동일 재고나 카운터를 여러 스레드가 수정하면 변경이 유실될 수 있어요.",
+    "application": "인스턴스 내부 요청 수 집계와 DB 재고 동시성 문제를 구분해요.",
+    "aiEra": "AI가 volatile로 경쟁을 해결했다고 주장하면 복합 연산인지 확인하고 여러 작업 및 반복 실행을 테스트하세요. 테스트 통과가 경쟁 부재 증명은 아니에요.",
+    "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html",
+    "prerequisites": [
+      {
+        "id": "deep-invariants",
+        "reason": "캡슐화와 객체의 불변식의 동작을 이해하면 동시성·synchronized·volatile·원자성의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-flow",
+        "reason": "조건, 반복, 경계 테스트의 동작을 이해하면 동시성·synchronized·volatile·원자성의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-JMM"
+    ]
+  },
+  {
+    "id": "advanced-executor",
+    "domain": "JAVA",
+    "title": "ExecutorService·스레드풀·Future",
+    "insightKey": "WB_advanced-executor",
+    "href": "#/books/advanced-executor",
+    "why": "요청마다 무제한 스레드를 만들면 자원과 대기 시간이 통제되지 않을 수 있어요.",
+    "application": "여러 계산 작업을 제한된 워커로 수행하고 결과를 요청 순서로 반환해요.",
+    "aiEra": "AI 생성 비동기 코드에서 풀 수명, 무제한 큐, 실패 전파와 대기 시간을 검토하세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html",
+    "prerequisites": [
+      {
+        "id": "advanced-concurrency",
+        "reason": "동시성·synchronized·volatile·원자성의 동작을 이해하면 ExecutorService·스레드풀·Future의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-resources",
+        "reason": "자원 정리와 억제 예외의 동작을 이해하면 ExecutorService·스레드풀·Future의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-EXEC"
+    ]
+  },
+  {
+    "id": "advanced-future",
+    "domain": "JAVA",
+    "title": "CompletableFuture·비동기 조합",
+    "insightKey": "WB_advanced-future",
+    "href": "#/books/advanced-future",
+    "why": "여러 API 결과를 조합하는 작업에서 불필요한 블로킹과 오류 은폐를 줄이기 위해 배워요.",
+    "application": "상품 정보와 배송 가능 여부의 독립 결과를 합쳐 응답을 구성해요.",
+    "aiEra": "AI 생성 join/get이 어디서 블로킹되는지 보고 정상·지연·예외 경로를 각각 검증하세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html",
+    "prerequisites": [
+      {
+        "id": "advanced-executor",
+        "reason": "작업 제출, 완료 대기, 실행기 수명을 먼저 구분합니다."
+      },
+      {
+        "id": "advanced-functional",
+        "reason": "Lambda·Functional Interface의 동작을 이해하면 CompletableFuture·비동기 조합의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-FUTURE"
+    ]
+  },
+  {
+    "id": "advanced-virtual",
+    "domain": "JAVA",
+    "title": "Java 21 Virtual Thread",
+    "insightKey": "WB_advanced-virtual",
+    "href": "#/books/advanced-virtual",
+    "why": "블로킹 I/O가 많은 서버에서 플랫폼 스레드 비용과 동시성 모델을 이해하기 위해 배워요.",
+    "application": "여러 외부 I/O 요청을 다룰 때 연결 풀 크기, 타임아웃, 동시 작업 상한을 함께 설계해요.",
+    "aiEra": "AI가 가상 스레드 도입을 제안해도 DB 연결 수, CPU 부하, 지연 분포를 실제 측정으로 확인하세요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html",
+    "prerequisites": [
+      {
+        "id": "advanced-executor",
+        "reason": "실행기와 자원 한도를 이해한 뒤 가상 스레드의 선택 이유를 비교합니다."
+      },
+      {
+        "id": "advanced-concurrency",
+        "reason": "동시성·synchronized·volatile·원자성의 동작을 이해하면 Java 21 Virtual Thread의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "J21-VTHREAD"
+    ]
+  },
+  {
+    "id": "advanced-testing",
+    "domain": "JAVA",
+    "title": "테스트 설계·반례·리팩토링",
+    "insightKey": "WB_advanced-testing",
+    "href": "#/books/advanced-testing",
+    "why": "AI가 작성한 코드나 테스트를 그대로 믿지 않고 요구사항을 검증해야 해요.",
+    "application": "재고 예약의 0, 음수, 정상값, 최대값 및 실패 후 DB 상태를 검증하는 테스트를 설계해요.",
+    "aiEra": "AI가 생성한 테스트를 일부러 결함 있는 코드에 실행하고 실패하는지 확인하세요. JUnit에서 같은 사고방식을 적용할 수 있어요.",
+    "sourceUrl": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntPredicate.html",
+    "prerequisites": [
+      {
+        "id": "deep-flow",
+        "reason": "조건, 반복, 경계 테스트의 동작을 이해하면 테스트 설계·반례·리팩토링의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-checked",
+        "reason": "checked와 unchecked 예외의 동작을 이해하면 테스트 설계·반례·리팩토링의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "s-ioc",
+    "domain": "SPRING",
+    "title": "01. 순수 Java에서 IoC·DI로",
+    "insightKey": "COURSE_spring_ioc",
+    "href": "#/spring/ioc",
+    "why": "서비스가 필요한 객체를 직접 만들면 구현 교체와 테스트가 어려워진다는 점부터 이해합니다.",
+    "application": "결제 API 대신 실패하는 테스트 대역을 주입해 주문 실패 경로를 검증합니다.",
+    "aiEra": "AI가 생성한 Service가 외부 API 구현을 내부에서 new하는지 확인하고 대역을 주입할 수 있는 테스트를 요구하세요.",
+    "sourceUrl": "https://docs.spring.io/spring-framework/reference/6.2/core/beans/dependencies/factory-collaborators.html",
+    "prerequisites": [
+      {
+        "id": "deep-dispatch",
+        "reason": "인터페이스와 다형성으로 의존 구현을 교체할 수 있어야 DI의 이유가 드러납니다."
+      },
+      {
+        "id": "deep-invariants",
+        "reason": "객체의 필수 의존성을 생성자로 보장하는 이유를 이해합니다."
+      }
+    ],
+    "evidenceIds": [
+      "S62-DI",
+      "S62-QUAL"
+    ]
+  },
+  {
+    "id": "s-boot",
+    "domain": "SPRING",
+    "title": "02. Boot 자동 설정과 환경 설정",
+    "insightKey": "COURSE_spring_boot",
+    "href": "#/spring/boot",
+    "why": "프레임워크를 매번 수동 구성하는 비용과 환경별 설정 차이를 이해합니다.",
+    "application": "개발·테스트·운영에서 DB 주소와 페이징 제한을 코드 변경 없이 설정합니다.",
+    "aiEra": "AI가 설정 파일과 환경 변수를 생성하면 비밀을 커밋하지 않았는지, 실제 설정값이 바인딩됐는지 테스트하세요.",
+    "sourceUrl": "https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html",
+    "prerequisites": [
+      {
+        "id": "s-ioc",
+        "reason": "01. 순수 Java에서 IoC·DI로의 동작을 이해하면 02. Boot 자동 설정과 환경 설정의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "s-mvc",
+    "domain": "SPRING",
+    "title": "03. Spring MVC와 HTTP 요청 흐름",
+    "insightKey": "COURSE_spring_mvc",
+    "href": "#/spring/mvc",
+    "why": "HTTP 요청이 Java 메서드로 연결되는 과정과 오류 응답의 책임을 이해합니다.",
+    "application": "GET /api/items/7의 7은 상품 식별자이며, 목록의 page와 size는 조회 조건입니다.",
+    "aiEra": "AI가 생성한 API에서 URL·메서드·상태 코드·JSON 계약이 실제 요청과 맞는지 MockMvc로 확인하세요.",
+    "sourceUrl": "https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-requestmapping.html",
+    "prerequisites": [
+      {
+        "id": "s-boot",
+        "reason": "02. Boot 자동 설정과 환경 설정의 동작을 이해하면 03. Spring MVC와 HTTP 요청 흐름의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "S62-MVC"
+    ]
+  },
+  {
+    "id": "s-layers",
+    "domain": "SPRING",
+    "title": "04. Controller·Service·Repository·DTO",
+    "insightKey": "COURSE_spring_layers",
+    "href": "#/spring/layers",
+    "why": "변경 이유가 다른 책임을 분리해 업무 규칙을 웹이나 저장소와 독립적으로 이해합니다.",
+    "application": "재고 예약은 HTTP 요청에서 시작하지만 업무 규칙은 배치나 다른 서비스에서도 재사용할 수 있어야 합니다.",
+    "aiEra": "AI가 만든 Controller에 업무 규칙, JPA 저장, HTTP 변환이 모두 몰려 있다면 각 책임의 변경 이유를 설명하고 분리하세요.",
+    "sourceUrl": "https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-methods.html",
+    "prerequisites": [
+      {
+        "id": "s-mvc",
+        "reason": "03. Spring MVC와 HTTP 요청 흐름의 동작을 이해하면 04. Controller·Service·Repository·DTO의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "s-ioc",
+        "reason": "01. 순수 Java에서 IoC·DI로의 동작을 이해하면 04. Controller·Service·Repository·DTO의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-invariants",
+        "reason": "캡슐화와 객체의 불변식의 동작을 이해하면 04. Controller·Service·Repository·DTO의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "S62-DI",
+      "S62-MVC"
+    ]
+  },
+  {
+    "id": "s-jpa",
+    "domain": "SPRING",
+    "title": "05. JPA 엔티티와 영속성 컨텍스트",
+    "insightKey": "COURSE_spring_jpa",
+    "href": "#/spring/jpa",
+    "why": "SQL 없이 객체를 저장하는 것처럼 보일 때 실제 DB 변경 시점을 이해합니다.",
+    "application": "상품 이름이나 재고 상태를 변경하고 새로운 트랜잭션에서 조회해 저장 여부를 확인합니다.",
+    "aiEra": "AI가 모든 setter 뒤 save를 붙이거나 엔티티를 그대로 JSON으로 반환하면 관리 상태와 트랜잭션 경계를 테스트하세요.",
+    "sourceUrl": "https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/transactions.html",
+    "prerequisites": [
+      {
+        "id": "s-layers",
+        "reason": "04. Controller·Service·Repository·DTO의 동작을 이해하면 05. JPA 엔티티와 영속성 컨텍스트의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "m-design",
+        "reason": "엔티티 관계와 데이터베이스 제약조건은 서로 다른 책임을 가집니다."
+      },
+      {
+        "id": "deep-equality",
+        "reason": "동등성, 해시, 안전한 키의 동작을 이해하면 05. JPA 엔티티와 영속성 컨텍스트의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "s-transaction",
+    "domain": "SPRING",
+    "title": "06. 트랜잭션과 프록시",
+    "insightKey": "COURSE_spring_transaction",
+    "href": "#/spring/transaction",
+    "why": "재고 차감과 예약 기록 중 하나만 성공하면 데이터가 불일치하는 이유를 이해합니다.",
+    "application": "예약 기록 저장에 실패하면 이전 재고 변경도 함께 롤백해야 합니다.",
+    "aiEra": "AI가 @Transactional을 제안하면 실제 실패를 강제로 발생시켜 DB 상태를 다시 조회하고 자기 호출 여부를 확인하세요.",
+    "sourceUrl": "https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/annotations.html",
+    "prerequisites": [
+      {
+        "id": "s-jpa",
+        "reason": "영속성 컨텍스트와 변경 감지가 언제 DB에 반영되는지 이해합니다."
+      },
+      {
+        "id": "m-transaction",
+        "reason": "DB 트랜잭션의 커밋·롤백과 격리 동작을 먼저 이해합니다."
+      },
+      {
+        "id": "deep-checked",
+        "reason": "checked와 unchecked 예외의 동작을 이해하면 06. 트랜잭션과 프록시의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "S62-TX",
+      "S62-PROXY"
+    ]
+  },
+  {
+    "id": "s-security",
+    "domain": "SPRING",
+    "title": "07. Security 인증·인가와 CSRF",
+    "insightKey": "COURSE_spring_security",
+    "href": "#/spring/security",
+    "why": "로그인 여부와 특정 업무 실행 권한이 서로 다른 문제임을 이해합니다.",
+    "application": "상품 조회와 재고 변경 권한을 분리하고 권한 없는 요청을 업무 로직에 도달하기 전에 차단합니다.",
+    "aiEra": "AI가 만든 보안 설정에서 permitAll, 역할, CSRF 무력화 여부를 검토하고 401·403·성공을 모두 테스트하세요.",
+    "sourceUrl": "https://docs.spring.io/spring-security/reference/6.5/servlet/authorization/authorize-http-requests.html",
+    "prerequisites": [
+      {
+        "id": "s-mvc",
+        "reason": "03. Spring MVC와 HTTP 요청 흐름의 동작을 이해하면 07. Security 인증·인가와 CSRF의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "s-ioc",
+        "reason": "01. 순수 Java에서 IoC·DI로의 동작을 이해하면 07. Security 인증·인가와 CSRF의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "s-validation",
+    "domain": "SPRING",
+    "title": "08. 입력 검증과 예외 응답",
+    "insightKey": "COURSE_spring_validation",
+    "href": "#/spring/validation",
+    "why": "잘못된 입력, 없는 데이터, 업무 충돌을 구분해 API 사용자에게 일관된 오류를 제공해야 합니다.",
+    "application": "빈 상품명은 400, 없는 상품은 404, 재고 부족은 409로 구분합니다.",
+    "aiEra": "AI가 생성한 검증 애너테이션과 오류 처리기를 정상·null·공백·음수·재고 부족 사례로 검증하세요.",
+    "sourceUrl": "https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-validation.html",
+    "prerequisites": [
+      {
+        "id": "s-layers",
+        "reason": "04. Controller·Service·Repository·DTO의 동작을 이해하면 08. 입력 검증과 예외 응답의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "deep-invariants",
+        "reason": "캡슐화와 객체의 불변식의 동작을 이해하면 08. 입력 검증과 예외 응답의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "S62-VALID"
+    ]
+  },
+  {
+    "id": "s-testing",
+    "domain": "SPRING",
+    "title": "09. 단위 테스트와 통합 테스트",
+    "insightKey": "COURSE_spring_testing",
+    "href": "#/spring/testing",
+    "why": "정답 코드가 아니라 요구사항을 증명하는 관찰을 만드는 방법을 배웁니다.",
+    "application": "결제 실패, 재고 부족, 정상 예약을 서로 다른 테스트로 만들고 오류가 재발하면 실패하도록 합니다.",
+    "aiEra": "AI에게 테스트를 작성시킬 때 정답 코드의 구현을 복사한 테스트인지, 실제 반례에서 실패하는지 확인하세요.",
+    "sourceUrl": "https://docs.spring.io/spring-boot/3.5/reference/testing/spring-boot-applications.html",
+    "prerequisites": [
+      {
+        "id": "s-ioc",
+        "reason": "01. 순수 Java에서 IoC·DI로의 동작을 이해하면 09. 단위 테스트와 통합 테스트의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "s-mvc",
+        "reason": "03. Spring MVC와 HTTP 요청 흐름의 동작을 이해하면 09. 단위 테스트와 통합 테스트의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "advanced-testing",
+        "reason": "테스트 설계·반례·리팩토링의 동작을 이해하면 09. 단위 테스트와 통합 테스트의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "s-performance",
+    "domain": "SPRING",
+    "title": "10. 조회 성능·페이징·동시성의 시작",
+    "insightKey": "COURSE_spring_performance",
+    "href": "#/spring/performance",
+    "why": "데이터가 늘어날 때 조회량, 정렬 안정성, 동시 수정의 문제가 나타나는 이유를 이해합니다.",
+    "application": "상품 목록에 페이지 크기 상한을 두고 데이터가 많아질 때 조회 전략을 측정합니다.",
+    "aiEra": "AI가 만든 findAll·페이징 코드에서 무제한 조회와 정렬 누락을 찾고 실제 데이터 및 쿼리 측정 계획을 세우세요.",
+    "sourceUrl": "https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/query-methods.html",
+    "prerequisites": [
+      {
+        "id": "s-jpa",
+        "reason": "05. JPA 엔티티와 영속성 컨텍스트의 동작을 이해하면 10. 조회 성능·페이징·동시성의 시작의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "m-index",
+        "reason": "실행 계획과 인덱스 비용을 이해해야 조회 최적화를 판단합니다."
+      },
+      {
+        "id": "advanced-concurrency",
+        "reason": "동시성·synchronized·volatile·원자성의 동작을 이해하면 10. 조회 성능·페이징·동시성의 시작의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "m-select",
+    "domain": "MYSQL",
+    "title": "01. 관계형 모델과 SELECT",
+    "insightKey": "COURSE_mysql_select",
+    "href": "#/mysql/select",
+    "why": "저장된 모든 데이터가 아니라 업무에 필요한 행과 열을 선택해야 합니다.",
+    "application": "판매 가능한 상품 목록을 조회합니다.",
+    "aiEra": "AI가 만든 쿼리에서 불필요한 열과 정렬 누락을 찾아 테스트하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/select.html",
+    "prerequisites": [],
+    "evidenceIds": []
+  },
+  {
+    "id": "m-join",
+    "domain": "MYSQL",
+    "title": "02. PK·FK와 JOIN",
+    "insightKey": "COURSE_mysql_join",
+    "href": "#/mysql/join",
+    "why": "상품과 주문을 관계로 저장할 때 중복 및 참조 오류를 줄입니다.",
+    "application": "주문이 없는 상품도 관리 화면에 표시합니다.",
+    "aiEra": "AI JOIN에 누락된 조건이나 행 증식이 있는지 주문이 없는 상품으로 확인하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/join.html",
+    "prerequisites": [
+      {
+        "id": "m-select",
+        "reason": "01. 관계형 모델과 SELECT의 동작을 이해하면 02. PK·FK와 JOIN의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "M84-JOIN"
+    ]
+  },
+  {
+    "id": "m-aggregate",
+    "domain": "MYSQL",
+    "title": "03. GROUP BY·HAVING·NULL",
+    "insightKey": "COURSE_mysql_aggregate",
+    "href": "#/mysql/aggregate",
+    "why": "통계 SQL이 실제 업무 지표를 정확히 계산하는지 판단합니다.",
+    "application": "상품별 주문 수를 0건까지 표시합니다.",
+    "aiEra": "AI가 만든 COUNT(*)를 주문 없는 데이터로 검증하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/group-by-handling.html",
+    "prerequisites": [
+      {
+        "id": "m-join",
+        "reason": "조인 후 남는 행과 NULL을 이해해야 집계 결과를 검증합니다."
+      }
+    ],
+    "evidenceIds": [
+      "M84-COUNT",
+      "M84-GROUP"
+    ]
+  },
+  {
+    "id": "m-subquery",
+    "domain": "MYSQL",
+    "title": "04. 서브쿼리와 EXISTS",
+    "insightKey": "COURSE_mysql_subquery",
+    "href": "#/mysql/subquery",
+    "why": "복잡한 조회 조건을 작은 의미 단위로 분리합니다.",
+    "application": "결제 완료 주문이 하나라도 있는 상품을 검색합니다.",
+    "aiEra": "AI가 만든 NOT IN이 NULL에 영향을 받는지 확인하고 NOT EXISTS 대안을 비교하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/exists-and-not-exists-subqueries.html",
+    "prerequisites": [
+      {
+        "id": "m-select",
+        "reason": "01. 관계형 모델과 SELECT의 동작을 이해하면 04. 서브쿼리와 EXISTS의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "m-cte",
+    "domain": "MYSQL",
+    "title": "05. CTE와 복잡한 집계",
+    "insightKey": "COURSE_mysql_cte",
+    "href": "#/mysql/cte",
+    "why": "복잡한 SQL의 중간 결과와 업무 규칙을 읽을 수 있어야 합니다.",
+    "application": "결제 주문 수량 집계를 별도로 계산합니다.",
+    "aiEra": "AI가 제안한 CTE의 중간 집계와 최종 조건을 따로 테스트하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/with.html",
+    "prerequisites": [
+      {
+        "id": "m-subquery",
+        "reason": "04. 서브쿼리와 EXISTS의 동작을 이해하면 05. CTE와 복잡한 집계의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "m-aggregate",
+        "reason": "03. GROUP BY·HAVING·NULL의 동작을 이해하면 05. CTE와 복잡한 집계의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "M84-CTE"
+    ]
+  },
+  {
+    "id": "m-window",
+    "domain": "MYSQL",
+    "title": "06. 윈도우 함수",
+    "insightKey": "COURSE_mysql_window",
+    "href": "#/mysql/window",
+    "why": "행을 유지하면서 그룹별 순위와 누적 통계를 계산합니다.",
+    "application": "상품별 주문을 수량 순서로 비교합니다.",
+    "aiEra": "AI가 만든 순위 쿼리에 동률 데이터와 파티션 조건이 있는지 확인하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/window-functions.html",
+    "prerequisites": [
+      {
+        "id": "m-aggregate",
+        "reason": "03. GROUP BY·HAVING·NULL의 동작을 이해하면 06. 윈도우 함수의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "M84-WINDOW"
+    ]
+  },
+  {
+    "id": "m-design",
+    "domain": "MYSQL",
+    "title": "07. DDL·DML·정규화",
+    "insightKey": "COURSE_mysql_design",
+    "href": "#/mysql/design",
+    "why": "업무 규칙을 코드뿐 아니라 DB 제약으로도 지켜야 합니다.",
+    "application": "예약 행의 존재와 수량 제약을 DB에서 검증합니다.",
+    "aiEra": "AI 생성 ERD에서 유일성·NULL·삭제 정책이 실제 요구사항과 일치하는지 검토하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/create-table.html",
+    "prerequisites": [
+      {
+        "id": "m-select",
+        "reason": "01. 관계형 모델과 SELECT의 동작을 이해하면 07. DDL·DML·정규화의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "m-dml",
+    "domain": "MYSQL",
+    "title": "08. DML과 재고 변경",
+    "insightKey": "COURSE_mysql_dml",
+    "href": "#/mysql/dml",
+    "why": "데이터 변경이 요구사항에 맞는지 확인해야 합니다.",
+    "application": "예약 생성과 오래된 예약 정리.",
+    "aiEra": "AI SQL을 다른 초기 재고와 불필요한 행 변경 여부로 검증하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/update.html",
+    "prerequisites": [
+      {
+        "id": "m-design",
+        "reason": "07. DDL·DML·정규화의 동작을 이해하면 08. DML과 재고 변경의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": []
+  },
+  {
+    "id": "m-index",
+    "domain": "MYSQL",
+    "title": "09. 인덱스·EXPLAIN",
+    "insightKey": "COURSE_mysql_index",
+    "href": "#/mysql/index",
+    "why": "조회가 느릴 때 원인을 측정하고 인덱스의 비용을 이해합니다.",
+    "application": "상품 카테고리와 재고 조회에 복합 인덱스를 설계합니다.",
+    "aiEra": "AI의 인덱스 추천을 실제 실행 계획과 대표 데이터 분포로 검증하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/explain.html",
+    "prerequisites": [
+      {
+        "id": "m-select",
+        "reason": "01. 관계형 모델과 SELECT의 동작을 이해하면 09. 인덱스·EXPLAIN의 전제와 실패 조건을 판단하기 쉽습니다."
+      },
+      {
+        "id": "m-design",
+        "reason": "07. DDL·DML·정규화의 동작을 이해하면 09. 인덱스·EXPLAIN의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "M84-INDEX",
+      "M84-EXPLAIN"
+    ]
+  },
+  {
+    "id": "m-transaction",
+    "domain": "MYSQL",
+    "title": "10. ACID·격리 수준·MVCC",
+    "insightKey": "COURSE_mysql_transaction",
+    "href": "#/mysql/transaction",
+    "why": "동일 업무 작업을 일관되게 반영하고 다른 세션의 변경이 언제 보이는지 이해합니다.",
+    "application": "재고 차감 실패의 복구와 주문 조회의 일관성을 확인합니다.",
+    "aiEra": "AI가 제안한 격리 수준에서 두 연결을 사용해 실제 가시성을 비교하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html",
+    "prerequisites": [
+      {
+        "id": "m-dml",
+        "reason": "08. DML과 재고 변경의 동작을 이해하면 10. ACID·격리 수준·MVCC의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "M84-MVCC",
+      "M84-TX"
+    ]
+  },
+  {
+    "id": "m-locking",
+    "domain": "MYSQL",
+    "title": "11. Lock·Deadlock·JDBC",
+    "insightKey": "COURSE_mysql_locking",
+    "href": "#/mysql/locking",
+    "why": "동시에 주문할 때 갱신 충돌이나 교착 상태에 대응합니다.",
+    "application": "재고 부족과 동시 예약 충돌을 처리합니다.",
+    "aiEra": "AI가 생성한 동시성 코드를 두 연결의 잠금 대기와 실패 후 재시도로 검증하세요.",
+    "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html",
+    "prerequisites": [
+      {
+        "id": "m-transaction",
+        "reason": "트랜잭션의 범위와 읽기 가시성이 잠금 해석의 전제입니다."
+      },
+      {
+        "id": "advanced-concurrency",
+        "reason": "동시성·synchronized·volatile·원자성의 동작을 이해하면 11. Lock·Deadlock·JDBC의 전제와 실패 조건을 판단하기 쉽습니다."
+      }
+    ],
+    "evidenceIds": [
+      "M84-DEADLOCK",
+      "M84-TX"
+    ]
+  }
+]
