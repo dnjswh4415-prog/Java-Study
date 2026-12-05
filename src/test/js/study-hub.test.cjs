@@ -31,7 +31,8 @@ test('hub uses separate read-only modes with links to exact recall history',asyn
  assert.match(app.nodes.get('recall-summary').textContent,/정답 수 아님/);
  assert.equal(app.nodes.get('recall-history').children[0].children[0].href,'/recall.html?id=43');
  assert.equal(app.nodes.get('recall-plan').children[0].children[0].href,'/recall.html?questionId=1001');
- assert.equal(app.nodes.get('objective-plan').children[0].children[0].href,'/?practice=106');
+ assert.equal(app.nodes.get('objective-plan').children[0].children[0].href,'/index.html?practice=106');
+ assert.equal(app.nodes.get('objective-history').children[0].children[0].href,'/index.html?practice=106');
 });
 
 test('untrusted titles and prompts remain text and limitations are explicit',async()=>{

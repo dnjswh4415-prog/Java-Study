@@ -18,6 +18,11 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("http://workbench.test/**", async (route) => {
     const url = new URL(route.request().url());
+    if (url.pathname === "/api/workbench/insights") {
+      const next={label:"직접 구현하고 새 입력 검증",href:"#/practice/1101",reason:"최근 코딩 제출 미통과"};
+      const concept={key:"JAVA_EQUALS",domain:"JAVA",title:"문자열 학습 근거",read:false,olderSubmissions:0,modes:[{mode:"CODING",label:"코딩 제출",events:2,distinctItems:1,unresolvedItems:1,unknownItems:0,due:false,latestOutcome:"NOT_PASS",latestAt:"2026-12-05T10:00:00"}],status:"REVISIT",priority:0,next,whyLearn:"값 비교의 이유",application:"상품 비교",aiEra:"AI 코드의 반례 확인"};
+      return route.fulfill({contentType:"application/json",body:JSON.stringify({asOf:"2026-12-05T10:00:00",counts:{practiceAttempts:0,diagnosticItems:0,recallAssessments:0,codingSubmissions:2,readingMarks:0,conceptAiQuestions:0,courseAiQuestions:0,attemptAiExplanations:0,legacyCodingSubmissions:0},concepts:[concept],recommendations:[concept]})});
+    }
     if (url.pathname === "/api/workbench/coach/status") {
       return route.fulfill({contentType: "application/json", body: JSON.stringify({enabled: true})});
     }
@@ -126,6 +131,18 @@ try {
     path: "../target/browser-check/books-mobile.png",
     fullPage: true,
   });
+  await page.goto("http://workbench.test/learn/#/insights");
+  await page.getByRole("heading",{name:"내 학습 분석",exact:true}).waitFor();
+  await page.getByRole("link",{name:"직접 구현하고 새 입력 검증 →"}).first().waitFor();
+  await page.getByLabel("학습 분야").selectOption("DB");
+  await page.getByText("선택한 조건에 해당하는 개념이 없습니다.").waitFor();
+  await page.getByLabel("학습 분야").selectOption("JAVA");
+  await page.locator(".insight-concepts summary").click();
+  await page.getByText("AI 코드의 반례 확인",{exact:true}).waitFor();
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Insights mobile overflow");
+  await page.screenshot({path:"../target/browser-check/insights-mobile.png",fullPage:true});
+  await page.getByRole("link",{name:"직접 구현하고 새 입력 검증 →"}).first().click();
+  await page.locator(".cm-content").waitFor();
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Chromium: built app search, real editor retention, staged hint, disabled grader, reload recovery AI consent, learner code retention, stale analysis clearing and mobile overflow checks passed. API responses mocked.",
