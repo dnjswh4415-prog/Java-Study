@@ -70,7 +70,7 @@ public class MysqlMutationEngine {
     };
    }finally{
     // No submitted command has a path to another schema. Restore even after an invalid statement.
-    c.rollback();c.setAutoCommit(true);reset(c,5,"design");
+    if(!c.getAutoCommit())c.rollback();c.setAutoCommit(true);reset(c,5,"design");
    }
   }catch(SQLException e){
    String state=e.getSQLState();
