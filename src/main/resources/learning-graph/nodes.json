@@ -16,7 +16,8 @@
       }
     ],
     "evidenceIds": [
-      "J21-EQUALS"
+      "J21-EQUALS",
+      "UNIT-string-value"
     ]
   },
   {
@@ -36,7 +37,8 @@
       }
     ],
     "evidenceIds": [
-      "J21-EQUALS"
+      "J21-EQUALS",
+      "UNIT-null-safe"
     ]
   },
   {
@@ -59,7 +61,9 @@
         "reason": "조건, 반복, 경계 테스트의 동작을 이해하면 List: 순서와 중복을 보존하며 걸러내기의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-list-filter"
+    ]
   },
   {
     "id": "parse-exception",
@@ -77,7 +81,9 @@
         "reason": "checked와 unchecked 예외의 동작을 이해하면 예외: 숫자 변환 실패를 다루기의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-parse-exception"
+    ]
   },
   {
     "id": "sql-group",
@@ -88,9 +94,11 @@
     "why": "GROUP BY와 COUNT(*)로 부서별 인원을 셉니다.",
     "application": "이 앱의 SQL 실행 엔진은 H2입니다. 참고 문서가 PostgreSQL이라고 해서 모든 동작이 같다고 가정하지 마세요.",
     "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
-    "sourceUrl": "https://www.postgresql.org/docs/17/functions-aggregate.html",
+    "sourceUrl": "https://h2database.com/html/commands.html#select",
     "prerequisites": [],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-sql-group"
+    ]
   },
   {
     "id": "sql-having",
@@ -101,14 +109,16 @@
     "why": "개별 행 조건과 집계된 그룹 조건을 구분합니다.",
     "application": "COUNT(*) 조건을 WHERE에 쓰지 마세요. 예시 결과를 하드코딩하지 말고 다른 데이터에서도 동작하는 쿼리를 작성하세요.",
     "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
-    "sourceUrl": "https://www.postgresql.org/docs/17/queries-table-expressions.html#QUERIES-GROUP",
+    "sourceUrl": "https://h2database.com/html/commands.html#select",
     "prerequisites": [
       {
         "id": "sql-group",
         "reason": "SQL: 행을 그룹으로 묶어 집계하기의 동작을 이해하면 SQL: WHERE와 HAVING의 역할 나누기의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-sql-having"
+    ]
   },
   {
     "id": "deep-references",
@@ -122,7 +132,8 @@
     "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.3",
     "prerequisites": [],
     "evidenceIds": [
-      "J21-LIST"
+      "J21-LIST",
+      "UNIT-deep-references"
     ]
   },
   {
@@ -136,7 +147,9 @@
     "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
     "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.6",
     "prerequisites": [],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-deep-numbers"
+    ]
   },
   {
     "id": "deep-flow",
@@ -149,7 +162,9 @@
     "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
     "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.14",
     "prerequisites": [],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-deep-flow"
+    ]
   },
   {
     "id": "deep-invariants",
@@ -171,7 +186,9 @@
         "reason": "조건, 반복, 경계 테스트의 동작을 이해하면 캡슐화와 객체의 불변식의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-deep-invariants"
+    ]
   },
   {
     "id": "deep-dispatch",
@@ -189,7 +206,9 @@
         "reason": "캡슐화와 객체의 불변식의 동작을 이해하면 다형성: 오버로딩과 오버라이딩의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-deep-dispatch"
+    ]
   },
   {
     "id": "deep-equality",
@@ -256,7 +275,9 @@
         "reason": "List·Set·Map: 필요한 계약부터 고르기의 동작을 이해하면 제네릭과 와일드카드의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-deep-generics"
+    ]
   },
   {
     "id": "deep-iteration",
@@ -298,7 +319,9 @@
         "reason": "조건, 반복, 경계 테스트의 동작을 이해하면 checked와 unchecked 예외의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-deep-checked"
+    ]
   },
   {
     "id": "deep-resources",
@@ -316,7 +339,9 @@
         "reason": "checked와 unchecked 예외의 동작을 이해하면 자원 정리와 억제 예외의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-deep-resources"
+    ]
   },
   {
     "id": "deep-exception-boundaries",
@@ -338,7 +363,9 @@
         "reason": "캡슐화와 객체의 불변식의 동작을 이해하면 실패 경계, 원인 보존, 재시도의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-deep-exception-boundaries"
+    ]
   },
   {
     "id": "advanced-jvm",
@@ -410,7 +437,9 @@
         "reason": "캡슐화와 객체의 불변식의 동작을 이해하면 SOLID·조합·Strategy 패턴의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-advanced-strategy"
+    ]
   },
   {
     "id": "advanced-functional",
@@ -432,7 +461,9 @@
         "reason": "다형성: 오버로딩과 오버라이딩의 동작을 이해하면 Lambda·Functional Interface의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-advanced-functional"
+    ]
   },
   {
     "id": "advanced-stream",
@@ -574,7 +605,9 @@
         "reason": "checked와 unchecked 예외의 동작을 이해하면 테스트 설계·반례·리팩토링의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-advanced-testing"
+    ]
   },
   {
     "id": "s-ioc",
@@ -617,7 +650,9 @@
         "reason": "01. 순수 Java에서 IoC·DI로의 동작을 이해하면 02. Boot 자동 설정과 환경 설정의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-s-boot"
+    ]
   },
   {
     "id": "s-mvc",
@@ -692,7 +727,9 @@
         "reason": "동등성, 해시, 안전한 키의 동작을 이해하면 05. JPA 엔티티와 영속성 컨텍스트의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-s-jpa"
+    ]
   },
   {
     "id": "s-transaction",
@@ -743,7 +780,9 @@
         "reason": "01. 순수 Java에서 IoC·DI로의 동작을 이해하면 07. Security 인증·인가와 CSRF의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-s-security"
+    ]
   },
   {
     "id": "s-validation",
@@ -793,7 +832,9 @@
         "reason": "테스트 설계·반례·리팩토링의 동작을 이해하면 09. 단위 테스트와 통합 테스트의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-s-testing"
+    ]
   },
   {
     "id": "s-performance",
@@ -819,7 +860,9 @@
         "reason": "동시성·synchronized·volatile·원자성의 동작을 이해하면 10. 조회 성능·페이징·동시성의 시작의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-s-performance"
+    ]
   },
   {
     "id": "m-select",
@@ -832,7 +875,9 @@
     "aiEra": "AI가 만든 쿼리에서 불필요한 열과 정렬 누락을 찾아 테스트하세요.",
     "sourceUrl": "https://dev.mysql.com/doc/refman/8.4/en/select.html",
     "prerequisites": [],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-m-select"
+    ]
   },
   {
     "id": "m-join",
@@ -891,7 +936,9 @@
         "reason": "01. 관계형 모델과 SELECT의 동작을 이해하면 04. 서브쿼리와 EXISTS의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-m-subquery"
+    ]
   },
   {
     "id": "m-cte",
@@ -953,7 +1000,9 @@
         "reason": "01. 관계형 모델과 SELECT의 동작을 이해하면 07. DDL·DML·정규화의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-m-design"
+    ]
   },
   {
     "id": "m-dml",
@@ -971,7 +1020,9 @@
         "reason": "07. DDL·DML·정규화의 동작을 이해하면 08. DML과 재고 변경의 전제와 실패 조건을 판단하기 쉽습니다."
       }
     ],
-    "evidenceIds": []
+    "evidenceIds": [
+      "UNIT-m-dml"
+    ]
   },
   {
     "id": "m-index",
