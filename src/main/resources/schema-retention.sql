@@ -13,3 +13,14 @@ CREATE TABLE IF NOT EXISTS retention_schedule (
 
 CREATE TABLE IF NOT EXISTS retention_write_lock(id INT PRIMARY KEY);
 MERGE INTO retention_write_lock(id) KEY(id) VALUES(1);
+
+ALTER TABLE retention_items ADD COLUMN IF NOT EXISTS rating_origin VARCHAR(20) DEFAULT 'SELF' NOT NULL;
+CREATE TABLE IF NOT EXISTS retention_ai_assessments (
+ session_id VARCHAR(36) NOT NULL, position INT NOT NULL, model VARCHAR(80) NOT NULL, verdict VARCHAR(20) NOT NULL,
+ assessment_json CLOB NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(session_id,position), FOREIGN KEY(session_id,position) REFERENCES retention_items(session_id,position)
+);
+CREATE TABLE IF NOT EXISTS personal_prerequisites (
+ target_id VARCHAR(80) NOT NULL, prerequisite_id VARCHAR(80) NOT NULL, reason VARCHAR(500) NOT NULL,
+ PRIMARY KEY(target_id,prerequisite_id)
+);
