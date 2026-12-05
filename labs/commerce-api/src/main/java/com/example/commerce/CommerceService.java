@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.server.ResponseStatusException;
 import java.sql.*;
 import java.nio.charset.StandardCharsets;
@@ -55,9 +56,11 @@ public class CommerceService {
  private void lockMember(long id){first(db.queryForList("SELECT id FROM lab_members WHERE id=? FOR UPDATE",Long.class,id));}
  private static final RowMapper<Order> ORDERS=(r,n)->new Order(r.getLong("id"),r.getLong("member_id"),r.getLong("product_id"),r.getInt("quantity"),r.getLong("unit_price"),Math.multiplyExact(r.getLong("unit_price"),r.getInt("quantity")),r.getString("status"));
  public Order getOrder(long member,long id){return first(db.query("SELECT * FROM lab_orders WHERE member_id=? AND id=?",ORDERS,member,id));}
- @Transactional public Order order(long member,CreateOrder r){
+ // Member lock serializes that member's keys. Non-locking lookup under READ COMMITTED
+ // avoids taking a missing-key next-key/gap lock before acquiring the product row.
+ @Transactional(isolation=Isolation.READ_COMMITTED) public Order order(long member,CreateOrder r){
   lockMember(member);
-  var prior=db.query("SELECT * FROM lab_orders WHERE member_id=? AND request_key=? FOR UPDATE",ORDERS,member,r.requestKey());
+  var prior=db.query("SELECT * FROM lab_orders WHERE member_id=? AND request_key=?",ORDERS,member,r.requestKey());
   if(!prior.isEmpty()){var o=prior.getFirst();if(o.productId()!=r.productId()||o.quantity()!=r.quantity())throw conflict("같은 요청 키의 다른 내용");return o;}
   var p=product(r.productId(),true);
   if(!p.active())throw conflict("판매 종료");
@@ -66,11 +69,11 @@ public class CommerceService {
   return getOrder(member,id);
  }
  private static final RowMapper<Payment> PAYMENTS=(r,n)->new Payment(r.getLong("id"),r.getLong("order_id"),r.getLong("amount"),"PAID");
- @Transactional public Payment pay(long member,long orderId,Pay r){
+ @Transactional(isolation=Isolation.READ_COMMITTED) public Payment pay(long member,long orderId,Pay r){
   lockMember(member);
   var o=first(db.query("SELECT * FROM lab_orders WHERE member_id=? AND id=? FOR UPDATE",ORDERS,member,orderId));
   if(o.total()!=r.amount())throw conflict("결제 금액 불일치");
-  var prior=db.query("SELECT * FROM lab_payments WHERE member_id=? AND request_key=? FOR UPDATE",PAYMENTS,member,r.requestKey());
+  var prior=db.query("SELECT * FROM lab_payments WHERE member_id=? AND request_key=?",PAYMENTS,member,r.requestKey());
   if(!prior.isEmpty()){var p=prior.getFirst();if(p.orderId()!=orderId||p.amount()!=r.amount())throw conflict("결제 키 재사용");return p;}
   if(!o.status().equals("PENDING"))throw conflict("이미 결제된 주문");
   long id=insert("INSERT INTO lab_payments(order_id,member_id,request_key,amount) VALUES(?,?,?,?)",orderId,member,r.requestKey(),r.amount());

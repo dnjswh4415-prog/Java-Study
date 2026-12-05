@@ -108,7 +108,13 @@ class CommerceContractTest{
   assertEquals(3,db.queryForObject("SELECT stock FROM lab_products WHERE id=?",Integer.class,p));assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM lab_orders",Integer.class));
  }
  @Test void databaseConstraintsAreReal(){
-  assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->db.update("INSERT INTO lab_products(sku,name,price,stock,active) VALUES('bad','bad',1,-1,TRUE)"));
-  assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->db.update("INSERT INTO lab_orders(member_id,product_id,request_key,quantity,unit_price,status) VALUES(-1,-1,'bad',1,1,'PENDING')"));
+  var check=assertThrows(org.springframework.dao.DataAccessException.class,()->db.update("INSERT INTO lab_products(sku,name,price,stock,active) VALUES('bad','bad',1,-1,TRUE)"));
+  var checkSql=assertInstanceOf(java.sql.SQLException.class,check.getMostSpecificCause());
+  assertTrue("23513".equals(checkSql.getSQLState())||checkSql.getErrorCode()==3819,"Expected CHECK violation, not arbitrary SQL failure: "+checkSql);
+  var fk=assertThrows(org.springframework.dao.DataAccessException.class,()->db.update("INSERT INTO lab_orders(member_id,product_id,request_key,quantity,unit_price,status) VALUES(-1,-1,'bad',1,1,'PENDING')"));
+  var fkSql=assertInstanceOf(java.sql.SQLException.class,fk.getMostSpecificCause());
+  assertTrue("23506".equals(fkSql.getSQLState())||fkSql.getErrorCode()==1452,"Expected FK violation, not arbitrary SQL failure: "+fkSql);
+  assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM lab_products",Integer.class));
+  assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM lab_orders",Integer.class));
  }
 }
