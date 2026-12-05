@@ -33,3 +33,7 @@ GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,DROP,ALTER,INDEX,REFERENCES ON course_j
 
 USE course_lab;
 CREATE TABLE load_stock(id INT PRIMARY KEY, quantity INT NOT NULL CHECK(quantity>=0)) ENGINE=InnoDB;
+
+CREATE DATABASE course_commerce;
+CREATE USER 'course_commerce'@'%' IDENTIFIED BY 'course-commerce-local-only';
+GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,ALTER,INDEX,REFERENCES ON course_commerce.* TO 'course_commerce'@'%';

@@ -21,7 +21,7 @@ class GroundedLearningTest {
  }
  @Test void unsupportedQuestionNeverCallsModel()throws Exception{
   var model=mock(OllamaClient.class);var c=new GroundedLearningController(search(),model,mapper);
-  assertEquals(422,assertThrows(ResponseStatusException.class,()->c.explain(new GroundedLearningController.Request("MYSQL","H2 인덱스","grounded-v3",true))).getStatusCode().value());
+  assertEquals(422,assertThrows(ResponseStatusException.class,()->c.explain(new GroundedLearningController.Request("MYSQL","H2 인덱스","grounded-v4",true))).getStatusCode().value());
   verifyNoInteractions(model);
  }
  @Test void evidenceMustBeActuallyRetrievedAndSupportMustBeExact()throws Exception{

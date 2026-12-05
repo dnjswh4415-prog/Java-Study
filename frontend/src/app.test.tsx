@@ -342,3 +342,19 @@ it("keeps retention reference hidden until the written answer is submitted",asyn
  fireEvent.change(answer,{target:{value:"내 답"}});fireEvent.click(screen.getByRole("button",{name:"답안 제출 후 해설 보기"}));
  expect(await screen.findByText("참고 설명")).toBeInTheDocument();fireEvent.click(screen.getByRole("button",{name:"자료 없이 설명 가능"}));expect(await screen.findByRole("heading",{name:"시험 완료"})).toBeInTheDocument();
 });
+
+it("blank coding begins empty and only sends authored source on submit",async()=>{
+ location.hash="#/blank-exam";const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/blank-exam")?{enabled:true,tasks:[{id:"stock",title:"백지 재고",nodeId:"deep-invariants",description:"전체 클래스 작성",sampleInput:"5",sampleOutput:"5",total:5}]}:url.endsWith("/submit")?{id:"a",passed:5,total:5,feedback:"통과"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const editor=await screen.findByRole("textbox",{name:"백지 코드"});expect(editor).toHaveValue("");
+ const btn=screen.getByRole("button",{name:"전체 시험 제출"});expect(btn).toBeDisabled();fireEvent.change(editor,{target:{value:"public class Main {}"}});fireEvent.click(btn);
+ expect(await screen.findByText(/5\/5 통과/)).toBeInTheDocument();
+ const req=fetcher.mock.calls.find(([u])=>u.endsWith("/submit"));expect(JSON.parse(String(req?.[1]?.body)).code).toBe("public class Main {}");
+});
+
+it("shows project contract learning guide without running local commands",async()=>{
+ location.hash="#/project-lab";mockApi();render(<App/>);
+ expect(await screen.findByRole("heading",{name:"실무 프로젝트 검증 · Commerce API"})).toBeInTheDocument();
+ expect(screen.getByText("모의 결제와 트랜잭션 실패")).toBeInTheDocument();
+ expect(screen.getByLabelText("프로젝트 검증 JSON")).toBeInTheDocument();
+});

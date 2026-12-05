@@ -20,6 +20,12 @@ CASES = [
  ("MYSQL", "EXPLAIN key와 possible_keys 차이", "M84-EXPLAIN"),
  ("MYSQL", "PostgreSQL 인덱스", None),
  ("JAVA", "오늘 저녁 메뉴", None),
+ ("JAVA", "정수 연산에서 범위를 넘으면 예외를 내고 싶어", "J21-MATH"),
+ ("JAVA", "스레드 풀의 대기열이 꽉 차면", "J21-POOL"),
+ ("SPRING", "REQUIRES_NEW 독립 커밋", "S62-PROP"),
+ ("SPRING", "JWT 토큰 서명을 확인하는 이유", "S65-JWT"),
+ ("MYSQL", "같은 결제 키를 두 번 넣지 않도록 고유 인덱스", "M84-UNIQUE"),
+ ("H2", "H2 HAVING 그룹 조건", "UNIT-sql-having"),
 ]
 def run(out):
  records=[]

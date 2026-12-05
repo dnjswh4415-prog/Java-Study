@@ -1,0 +1,20 @@
+# Commerce API — 12차 실무 검증 프로젝트
+Java 21 / Spring Boot 3.5.12 / Spring Security / JDBC / H2 또는 MySQL 8.4. 운영 결제/실제 PG 없음. 로컬 단일 사용자 실습용이며 운영 서비스 배포 금지.
+## 실행 및 검증
+- H2: 저장소 루트에서 `mvn -f labs/commerce-api/pom.xml test`.
+- 실제 MySQL: 기존 course compose를 신규 DB가 포함된 init.sql로 준비한 뒤 PowerShell `$env:MYSQL_SMOKE="true"`, `mvn -f labs/commerce-api/pom.xml -Dtest=MysqlCommerceContractTest test`. 테스트는 전용 course_commerce의 실습 데이터를 삭제한다. 운영 DB를 연결하지 말 것.
+- API 실행은 `mvn -f labs/commerce-api/pom.xml spring-boot:run` (8082 loopback). MySQL 프로필 `-Dspring-boot.run.profiles=mysql` 사용 가능. 선택적으로 환경변수 LAB_ADMIN_PASSWORD(12자 이상/72 UTF-8바이트 이하)를 설정하면 최초 실행에 lab_admin 계정 생성; 기존 관리자 암호를 변경하지 않음. 임의 사용자는 관리자 권한 등록 불가. JWT 키는 프로세스별 무작위, 재시작하면 토큰 만료, 15분 TTL. 토큰 취소/refresh, 분산 세션, 로그인 속도 제한, TLS/운영 보안은 미구현.
+## 학습과 변경 실험
+1. 회원 등록·BCrypt·JWT: 인증/인가와 소유권 검증을 제거하면 어떤 테스트가 실패하는지 예상하고 실제 테스트.
+2. 상품 등록·수정·비활성화·페이지 조회: 유효성 검증, 고유 SKU, 결정적 정렬. 삭제는 참조 이력 보존을 위한 비활성화.
+3. 주문: 멱등 키와 요청 내용 비교, 회원 잠금 및 상품 잠금/조건부 재고 갱신, 가격 스냅샷. 다른 사용자 주문 조회 금지.
+4. 모의 결제: 서버 금액 확인, 결제 고유키, 주문 상태, 중간 예외 주입 후 롤백. 외부 PG 원자성은 증명하지 않는다.
+5. 실제 동시 재고: 8개 사용자, 재고 4개, 성공 4/실패 4, 최종 재고 0. 데이터 제약 및 FK도 확인.
+6. AI 생성 코드 리뷰: 실무 요구를 먼저 문장으로 정의하고 한 번에 한 변경만 적용. 테스트를 수정하지 않고 실패를 재현한 뒤 수정. 테스트 자체도 검토. 실제 운영 처리량이나 모든 결함의 부재를 입증하지 않음.
+테스트 결과는 Surefire XML, 브라우저 실무 프로젝트 화면에서 안내/보고서 확인. 사용자 소스를 코치 서버가 실행하지 않는다. 직접 IDE/CLI에서 검증. JPA 심화는 기존 spring-boot-course 실습에 유지하고 이 프로젝트는 SQL/JDBC 트랜잭션을 직접 관찰한다.
+
+## Browser report
+Use `python scripts/verification/check_commerce_project.py --engine H2 --out target/commerce-h2.json` or `--engine MYSQL --ack-disposable-db --out target/commerce-mysql.json`. Report is generated from fresh Surefire observations; failed builds without results produce no score. View via /learn/#/project-lab. The JSON is not a trusted attestation. Test data resets are guarded by dedicated JDBC URL/catalog. Request keys are canonical lowercase ASCII (digits, hyphen and underscore allowed), avoiding differing MySQL/H2 collation behavior. Project contracts also test concurrent duplicate requests.
+
+## Actual MySQL finding and fix
+The first MySQL contract run exposed a deadlock in concurrent orders (H2 had passed). Under REPEATABLE READ a locking lookup of a missing unique request key can acquire a gap lock before the product row, conflicting with concurrent inserts. Order/payment now explicitly use READ COMMITTED, lock the member first, read existing request keys without a gap-locking read, and acquire the product/order row before changes. Same-member operations are serialized by the member row; database unique constraints and conditional stock updates remain. Other deadlocks are still possible; API maps pessimistic-lock failures to retryable 503, not false success. The test still demands exactly four successful orders and four insufficient-stock conflicts, without accepting deadlocks as success. MySQL CHECK violation 3819 may translate to UncategorizedSQLException rather than DataIntegrityViolationException; tests check SQLSTATE/vendor code for the specific CHECK/FK violation and verify no rows were inserted.

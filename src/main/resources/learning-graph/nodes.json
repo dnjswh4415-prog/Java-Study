@@ -38,7 +38,8 @@
     ],
     "evidenceIds": [
       "J21-EQUALS",
-      "UNIT-null-safe"
+      "UNIT-null-safe",
+      "J21-OPTIONAL"
     ]
   },
   {
@@ -148,7 +149,8 @@
     "sourceUrl": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.6",
     "prerequisites": [],
     "evidenceIds": [
-      "UNIT-deep-numbers"
+      "UNIT-deep-numbers",
+      "J21-MATH"
     ]
   },
   {
@@ -256,7 +258,8 @@
     ],
     "evidenceIds": [
       "J21-LIST",
-      "J21-HASH"
+      "J21-HASH",
+      "J21-OPTIONAL"
     ]
   },
   {
@@ -510,7 +513,8 @@
       }
     ],
     "evidenceIds": [
-      "J21-JMM"
+      "J21-JMM",
+      "J21-ATOMIC"
     ]
   },
   {
@@ -534,7 +538,8 @@
       }
     ],
     "evidenceIds": [
-      "J21-EXEC"
+      "J21-EXEC",
+      "J21-POOL"
     ]
   },
   {
@@ -728,7 +733,8 @@
       }
     ],
     "evidenceIds": [
-      "UNIT-s-jpa"
+      "UNIT-s-jpa",
+      "S35-JPA-SAVE"
     ]
   },
   {
@@ -757,7 +763,8 @@
     ],
     "evidenceIds": [
       "S62-TX",
-      "S62-PROXY"
+      "S62-PROXY",
+      "S62-PROP"
     ]
   },
   {
@@ -781,7 +788,8 @@
       }
     ],
     "evidenceIds": [
-      "UNIT-s-security"
+      "UNIT-s-security",
+      "S65-JWT"
     ]
   },
   {
@@ -1001,7 +1009,9 @@
       }
     ],
     "evidenceIds": [
-      "UNIT-m-design"
+      "UNIT-m-design",
+      "M84-FK",
+      "M84-UNIQUE"
     ]
   },
   {
@@ -1021,7 +1031,8 @@
       }
     ],
     "evidenceIds": [
-      "UNIT-m-dml"
+      "UNIT-m-dml",
+      "M84-UNIQUE"
     ]
   },
   {
@@ -1046,7 +1057,8 @@
     ],
     "evidenceIds": [
       "M84-INDEX",
-      "M84-EXPLAIN"
+      "M84-EXPLAIN",
+      "M84-LOCK-SCAN"
     ]
   },
   {
@@ -1092,7 +1104,8 @@
     ],
     "evidenceIds": [
       "M84-DEADLOCK",
-      "M84-TX"
+      "M84-TX",
+      "M84-LOCK-SCAN"
     ]
   }
 ]

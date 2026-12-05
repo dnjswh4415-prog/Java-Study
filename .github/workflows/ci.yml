@@ -31,7 +31,7 @@ jobs:
       - name: Audit V3 evaluation contracts (no model calls)
         run: python -m unittest discover -s scripts/verification/tests -p test_local_evaluation.py -v
       - name: Check local evaluation script syntax
-        run: python -m py_compile scripts/verification/check_hybrid_local.py scripts/verification/check_grounded_local.py scripts/verification/check_local_environment.py
+        run: python -m py_compile scripts/verification/check_hybrid_local.py scripts/verification/check_grounded_local.py scripts/verification/check_local_environment.py scripts/verification/check_commerce_project.py
       - name: Check existing JavaScript
         run: |
           node --check focus-extension/domain.js
@@ -56,6 +56,8 @@ jobs:
           if-no-files-found: warn
       - name: Test standalone integration lab
         run: mvn -B -f labs/inventory-api/pom.xml test
+      - name: Test commerce project contracts on H2
+        run: python scripts/verification/check_commerce_project.py --engine H2 --out target/commerce-h2.json
       - name: Test Spring Boot course project (MVC, JPA, rollback and Security)
         run: mvn -B -f labs/spring-boot-course/pom.xml test
       - name: Test actual MySQL 8.4 course and SQL grading
@@ -63,6 +65,7 @@ jobs:
           docker compose -f labs/mysql-course/compose.yml up -d --wait --wait-timeout 180
           MYSQL_SMOKE=true MYSQL_COURSE_ENABLED=true mvn -B -Dskip.frontend=true -Dtest=MysqlRealTest,MysqlMutationRealTest,MysqlPlanRealTest,MysqlLoadRealTest test
           MYSQL_SMOKE=true mvn -B -f labs/spring-boot-course/pom.xml -Dtest=MysqlJpaLabTest test
+          python scripts/verification/check_commerce_project.py --engine MYSQL --ack-disposable-db --out target/commerce-mysql.json
       - name: Test fresh network-isolated SQL playground
         run: MYSQL_PLAYGROUND_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=MysqlPlaygroundRealTest test
       - name: Stop disposable MySQL lab
@@ -78,7 +81,7 @@ jobs:
         run: |
           mvn -B dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
           docker build -t java-study-judge:0.6.0 grader-image
-          GRADER_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=DockerSandboxSmokeTest,WorkbenchDockerSmokeTest test
+          GRADER_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=DockerSandboxSmokeTest,WorkbenchDockerSmokeTest,BlankExamTest test
       - name: Real Chromium built-UI smoke (mocked API, no web server)
         working-directory: frontend
         run: |
@@ -96,4 +99,7 @@ jobs:
             target/browser-check/
             target/performance/
             labs/spring-boot-course/target/surefire-reports/
+            labs/commerce-api/target/contract-report/
+            target/commerce-h2.json
+            target/commerce-mysql.json
           if-no-files-found: warn
