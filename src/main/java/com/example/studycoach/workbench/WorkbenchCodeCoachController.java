@@ -64,6 +64,9 @@ public class WorkbenchCodeCoachController {
         var observation = request.evidenceToken() == null || request.evidenceToken().isBlank()
                 ? null : evidence.require(request.evidenceToken(), task.id(), request.code());
         if (!ollama.ready()) throw new ResponseStatusException(SERVICE_UNAVAILABLE, "로컬 AI가 꺼져 있습니다.");
+        String model = ollama.model();
+        if (model == null || model.toLowerCase(java.util.Locale.ROOT).matches(".*(?:-cloud|:cloud)(?::.*)?$"))
+            throw new ResponseStatusException(SERVICE_UNAVAILABLE, "로컬 전용 Ollama 모델을 사용하세요.");
 
         Map<String, Object> prompt = new LinkedHashMap<>();
         prompt.put("mode", request.mode());
@@ -76,7 +79,7 @@ public class WorkbenchCodeCoachController {
         prompt.put("learnerCode", request.code());
         prompt.put("serverObservation", observation == null ? "현재 코드에 대한 채점 관찰 없음. 정적 검토만." : observation);
         var answer = parse(ollama.explainCourse(SYSTEM, mapper.writeValueAsString(prompt)));
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Reply(ollama.model(),
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Reply(model,
                 observation, lesson.sourceLabel(), lesson.sourceUrl(), answer));
     }
 

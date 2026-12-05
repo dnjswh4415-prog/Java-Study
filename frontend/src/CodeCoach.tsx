@@ -65,7 +65,7 @@ export function CodeCoach({ taskId, code, result }: { taskId: number; code: stri
       {result?.coachEvidence && <label><input type="checkbox" checked={includeResult} disabled={busy} onChange={e => setIncludeResult(e.target.checked)} /> 현재 코드의 서버 채점 결과 포함 (15분 유효)</label>}
       {(!result?.coachEvidence || !includeResult) && <p className="muted small">채점 결과 없이 정적 검토만 합니다. 실제 실행 결과를 추측하지 않습니다.</p>}
       <label><input type="checkbox" checked={consent} disabled={busy} onChange={e => setConsent(e.target.checked)} /> 현재 코드, 질문, 선택한 채점 요약 및 단원 자료를 내 PC의 Ollama로 보내는 데 동의합니다.</label>
-      <p className="muted small">외부 유료 API로 보내지 않으며 AI 분석 자체는 DB에 저장하지 않습니다. 비밀번호·개인정보를 입력하지 마세요. 코드 수정 또는 재실행 시 이 분석 화면이 닫힙니다.</p>
+      <p className="muted small">앱은 PC의 Ollama만 호출하며 외부 유료 API로 전환하지 않습니다. Ollama에서 로컬 전용 모델을 사용하세요. AI 분석 자체는 DB에 저장하지 않습니다. 비밀번호·개인정보를 입력하지 마세요. 코드 수정 또는 재실행 시 이 분석 화면이 닫힙니다.</p>
       {size > 5000 && <p role="alert">코드가 UTF-8 5000바이트 제한을 초과했습니다.</p>}
       <button className="primary" disabled={!available || !consent || busy || !code.trim() || size > 5000} onClick={ask}>{busy ? "로컬 AI 분석 중…" : "내 코드 분석 요청"}</button>
       {busy && <p role="status">한 번의 로컬 모델 호출로 학습 설명을 생성합니다.</p>}

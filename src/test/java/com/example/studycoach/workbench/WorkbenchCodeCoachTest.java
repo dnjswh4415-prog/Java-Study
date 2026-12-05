@@ -99,6 +99,31 @@ class WorkbenchCodeCoachTest {
         body.put("evidenceToken","fake");
         ask(body).andExpect(status().isConflict());
     }
+    @Test void knownCloudModelNameIsRefusedBeforeCall() throws Exception {
+        ready(); when(ollama.model()).thenReturn("example:cloud");
+        ask(request()).andExpect(status().isServiceUnavailable());
+        verify(ollama,never()).explainCourse(anyString(),anyString());
+    }
+    @Test void reviewModeUsesH2ScopeAndNeverRunsSqlOrGrades() throws Exception {
+        ready();
+        var body=request(); body.put("taskId",2101); body.put("mode","review");
+        body.put("code","SELECT department, COUNT(*) FROM employees GROUP BY department");
+        ask(body).andExpect(status().isOk()).andExpect(jsonPath("$.answer.whyUse").isString());
+        var capture=org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(ollama).explainCourse(contains("H2와 MySQL"),capture.capture());
+        var prompt=mapper.readTree(capture.getValue());
+        assertEquals("review",prompt.path("mode").asText());
+        assertTrue(prompt.path("language").asText().contains("MySQL 아님"));
+        verifyNoInteractions(sandbox);
+    }
+    @Test void evidenceCacheIsBoundedAndEvictsOldestReceipt() {
+        var cache=new WorkbenchCoachEvidence();
+        String first=cache.issue(1101,CODE,false,0,2,"sample error");
+        String last=first;
+        for(int i=0;i<128;i++) last=cache.issue(1101,CODE,false,1,2,"sample result");
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,()->cache.require(first,1101,CODE));
+        assertEquals(1,cache.require(last,1101,CODE).passedTests());
+    }
     @Test void incompleteAndNonJsonRepliesAreRejectedWithoutInventingResults() throws Exception {
         ready();
         when(ollama.explainCourse(anyString(),anyString())).thenReturn("not JSON","{\"observation\":\"only\"}",ANSWER+" {}");
