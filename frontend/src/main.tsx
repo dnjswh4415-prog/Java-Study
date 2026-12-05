@@ -192,7 +192,7 @@ export function App() {
                   <h2>개념과 실습을 함께</h2>
                   <LessonGrid lessons={catalog.lessons} progress={progress} />
                   <p className="notice">
-                    현재 워크벤치는 Java 16장·SQL 2장입니다. 별도 Spring Boot 학습실 10장이 있으며 실제 프로젝트 실습은 IntelliJ에서 수행합니다. AI 없이 읽고
+                    현재 워크벤치는 Java 26장·H2 SQL 2장입니다. Spring Boot 10장·MySQL 11장은 전문 학습실에서 공부할 수 있습니다. AI 없이 읽고
                     작성·저장할 수 있습니다.
                   </p>
                 </>
