@@ -71,6 +71,10 @@ export async function api<T>(
       body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (!response.ok && path.startsWith("/mysql-course/")) {
+    const messages: Record<number,string> = {400:"단일 SELECT/WITH 및 결과 크기 제한을 확인하세요.",409:"학습 자료가 바뀌었습니다. 다시 열어 주세요.",422:"MySQL 쿼리 실행 오류입니다. 문법, 권한, 테이블 및 실행 제한을 확인하세요.",429:"다른 MySQL 실행 중입니다.",503:"전용 MySQL 컨테이너(33316) 및 MYSQL_COURSE_ENABLED 설정을 확인하세요."};
+    throw new Error(messages[response.status] || `MySQL 요청 실패 (${response.status})`);
+  }
   if (!response.ok && path.startsWith("/coach/")) {
     const coachMessages: Record<number, string> = {
       400: "코드 길이, 질문과 로컬 전송 동의를 확인하세요.",

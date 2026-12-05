@@ -3,7 +3,7 @@ services:
     image: mysql:8.4.6
     environment:
       MYSQL_ROOT_PASSWORD: course-root-local-only
-    command: ["--local-infile=OFF", "--max-execution-time=3000", "--innodb-lock-wait-timeout=5", "--max-connections=32", "--innodb-buffer-pool-size=128M"]
+    command: ["--local-infile=OFF", "--max-execution-time=3000", "--innodb-lock-wait-timeout=5", "--max-connections=32", "--max-allowed-packet=1048576", "--innodb-buffer-pool-size=128M"]
     ports:
       - "127.0.0.1:33316:3306"
     volumes:

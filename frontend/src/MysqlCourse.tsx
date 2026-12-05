@@ -26,7 +26,8 @@ export function MysqlCourse({unitId}:{unitId?:string}){
  <div className="actions"><button disabled={!data?.enabled||busy||!sql.trim()} onClick={()=>run(false)}>공개 데이터 실행</button><button disabled={!data?.enabled||busy||!sql.trim()} onClick={()=>run(true)}>전체 제출</button></div>
  {!data?.enabled&&<p>실행 설정 OFF. 개념 학습은 가능합니다.</p>}{busy&&<p role="status">MySQL 실행 중…</p>}
  {result&&<section aria-live="polite"><h3>{result.passed}/{result.total} · {result.feedback}</h3><p>{result.saved?"제출 기록 저장":"공개 실행 · 저장하지 않음"}</p><h4>실제 결과</h4><pre>{JSON.stringify(result.actual,null,2)}</pre><h4>공개 기대 결과</h4><pre>{JSON.stringify(result.expected,null,2)}</pre></section>}
- {view.latest&&<p>최근 제출 {view.latest.passed}/{view.latest.total} · {view.latest.attempts}회. 숙련도 판정이 아닙니다.</p>}</>:<><p>변경 SQL 및 다중 연결은 별도 실험에서만 실행합니다. IntelliJ에서 테스트를 열고 결과를 먼저 예측하세요.</p><pre>{"$env:MYSQL_SMOKE=\"true\"\nmvn -Dskip.frontend=true -Dtest=MysqlRealTest test"}</pre></>}
+ <p className="muted small">문법·권한·환경 오류는 미통과 점수로 저장하지 않습니다. SELECT/WITH 한 문장만 허용되며 추가 데이터셋의 결과는 표시하지 않습니다.</p>
+ {view.latest&&<p>최근 제출 {view.latest.passed}/{view.latest.total} · {view.latest.attempts}회. 숙련도 판정이 아닙니다.</p>}</>:<><p>변경 SQL 및 다중 연결은 별도 실험에서만 실행합니다. IntelliJ에서 테스트를 열고 결과를 먼저 예측하세요.</p><pre>{"$env:MYSQL_SMOKE=\"true\"\nmvn -Dskip.frontend=true -Dtest=MysqlRealTest#"+({constraints:"constraintsAndPreparedStatements",index:"indexMetadataAndExplain",mvcc:"rollbackAndSnapshots",locking:"lockTimeoutAndDeadlock"}[u.verify as "constraints"|"index"|"mvcc"|"locking"]||"*")+" test"}</pre></>}
  </section><p><a href={u.sourceUrl} target="_blank" rel="noreferrer">MySQL 공식 문서 ↗</a></p><button disabled={busy||view.read} onClick={read}>{view.read?"읽기 표시 완료":"읽었다고 표시"}</button></article></>}
  </div>;
 }

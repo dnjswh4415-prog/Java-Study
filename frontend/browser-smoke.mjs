@@ -18,6 +18,13 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("http://workbench.test/**", async (route) => {
     const url = new URL(route.request().url());
+    if (url.pathname === "/api/workbench/mysql-course") {
+      const raw=JSON.parse(await readFile("../src/main/resources/mysql-course/catalog.json","utf8"));
+      return route.fulfill({contentType:"application/json",body:JSON.stringify({enabled:true,units:raw.map(unit=>({unit,read:false,latest:null,gradable:!!unit.starter}))})});
+    }
+    if (url.pathname === "/api/workbench/mysql-course/select/run") {
+      return route.fulfill({contentType:"application/json",body:JSON.stringify({passed:1,total:1,saved:false,actual:[["1","Pen"]],expected:[["1","Pen"]],feedback:"공개 데이터 통과"})});
+    }
     if (url.pathname === "/api/workbench/spring-course") {
       const raw=JSON.parse(await readFile("../src/main/resources/spring-course/catalog.json","utf8"));
       return route.fulfill({contentType:"application/json",body:JSON.stringify(raw.map(({correct,explanation,...u})=>({...u,read:false,latest:null})))});
@@ -160,6 +167,14 @@ try {
   await page.getByText("실제 프로젝트에서 확인할 근거").waitFor();
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Spring course mobile overflow");
   await page.screenshot({path:"../target/browser-check/spring-course-mobile.png",fullPage:true});
+  await page.goto("http://workbench.test/learn/#/mysql");
+  await page.getByRole("heading",{name:"MySQL 전문 학습실",exact:true}).waitFor();
+  await page.getByRole("link",{name:/관계형 모델과 SELECT/}).click();
+  await page.getByRole("textbox",{name:"SQL 작성"}).fill("SELECT id,name FROM products WHERE stock>0 ORDER BY id");
+  await page.getByRole("button",{name:"공개 데이터 실행"}).click();
+  await page.getByText("1/1 · 공개 데이터 통과").waitFor();
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("MySQL course mobile overflow");
+  await page.screenshot({path:"../target/browser-check/mysql-course-mobile.png",fullPage:true});
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Chromium: built app search, real editor retention, staged hint, disabled grader, reload recovery AI consent, learner code retention, stale analysis clearing and mobile overflow checks passed. API responses mocked.",

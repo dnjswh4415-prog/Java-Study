@@ -28,6 +28,7 @@ public class MysqlCourseController {
         try(var in=new ClassPathResource("mysql-course/tests.json").getInputStream()){
             suites=Map.copyOf(mapper.readValue(in,new TypeReference<Map<String,Suite>>(){}));
         }
+        if(units.stream().map(Unit::id).distinct().count()!=units.size()||suites.keySet().stream().anyMatch(id->units.stream().noneMatch(u->u.id().equals(id))))throw new IllegalStateException("Invalid MySQL course catalog");
     }
     @GetMapping public ResponseEntity<Catalog> catalog(){
         Set<String> read=new HashSet<>(jdbc.queryForList("SELECT unit_id FROM mysql_course_reading",String.class));

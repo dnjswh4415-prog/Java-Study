@@ -233,3 +233,21 @@ it("opens Spring lesson, predicts before checking and keeps reading separate",as
  fireEvent.click(screen.getByRole("button",{name:"읽었다고 표시"}));
  expect(await screen.findByRole("button",{name:"읽기 표시 완료"})).toBeDisabled();
 });
+
+it("uses MySQL execution only on deliberate click and clears previous result after editing",async()=>{
+ location.hash="#/mysql/select";
+ const u={id:"select",title:"MySQL SELECT 실습",whyLearn:"목적",whyUse:"선택",mechanism:"원리",code:"SELECT name FROM products",application:"실무",aiEra:"AI 검증",pitfall:"주의",exercise:"SQL 작성",starter:"SELECT id FROM products",sourceUrl:"https://dev.mysql.com/",verify:"select",revision:"v1"};
+ const fetcher=vi.fn(async(url:string,init?:RequestInit)=>{
+ if(url.endsWith("/mysql-course/select/run"))return new Response(JSON.stringify({passed:1,total:1,saved:false,actual:[["1"]],expected:[["1"]],feedback:"공개 데이터 통과"}));
+ return new Response(JSON.stringify(url.endsWith("/mysql-course")?{enabled:true,units:[{unit:u,read:false,latest:null,gradable:true}]}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]));
+ });
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const sql=await screen.findByRole("textbox",{name:"SQL 작성"});
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/run"))).toHaveLength(0);
+ fireEvent.change(sql,{target:{value:"SELECT 1"}});
+ fireEvent.click(screen.getByRole("button",{name:"공개 데이터 실행"}));
+ expect(await screen.findByText("1/1 · 공개 데이터 통과")).toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/run"))).toHaveLength(1);
+ fireEvent.change(sql,{target:{value:"SELECT 2"}});
+ expect(screen.queryByText("1/1 · 공개 데이터 통과")).not.toBeInTheDocument();
+});
