@@ -21,6 +21,10 @@ CASES = [
     ("MYSQL", "EXPLAIN possible_keys와 key 차이", "M84-EXPLAIN"),
     ("MYSQL", "MVCC REPEATABLE READ와 READ COMMITTED 비교", "M84-MVCC"),
     ("MYSQL", "PostgreSQL 복합 인덱스", None),
+    ("SPRING", "REQUIRES_NEW 전파 속성", "S62-PROP"),
+    ("SPRING", "JWT 토큰 서명 검증", "S65-JWT"),
+    ("MYSQL", "UNIQUE INDEX에서 NULL", "M84-UNIQUE"),
+    ("JAVA", "Math.addExact 오버플로 검출", "J21-MATH"),
 ]
 def request(path, body=None):
     req = urllib.request.Request(BASE + path, data=None if body is None else json.dumps(body).encode(), headers={"Content-Type":"application/json"})
@@ -38,7 +42,7 @@ def main():
     p.add_argument("--ack-local-transfer",action="store_true")
     args=p.parse_args()
     if not args.ack_local_transfer:
-        p.error("read the six fixed questions, then explicitly acknowledge local transfer")
+        p.error("read the fixed questions, then explicitly acknowledge local transfer")
     out=Path(args.out);out.mkdir(parents=True,exist_ok=False)
     records=[]
     for domain,q,expected in CASES:
@@ -55,5 +59,7 @@ def main():
     with (out/"human-review.csv").open("w",encoding="utf-8-sig",newline="") as f:
         w=csv.writer(f);w.writerow(["question","fact_accuracy_PASS_FAIL_UNCLEAR","evidence_entailment_PASS_FAIL_UNCLEAR","learning_value_PASS_FAIL_UNCLEAR","notes"])
         for r in records:w.writerow([r["question"],"UNCLEAR","UNCLEAR","UNCLEAR",""])
+    checks={"cases":len(records),"explainAttempted":sum(isinstance(r["explain"],dict) for r in records),"explainHttp200":sum(isinstance(r["explain"],dict) and r["explain"].get("http")==200 for r in records),"factAccuracy":"NOT_SCORED"}
+    (out/"summary.json").write_text(json.dumps(checks,ensure_ascii=False,indent=2),encoding="utf-8")
     print("Saved observations; actual answer quality requires human review.")
 if __name__=="__main__":main()

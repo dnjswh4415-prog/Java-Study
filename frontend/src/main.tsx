@@ -28,6 +28,7 @@ import { GroundedLearning } from "./GroundedLearning";
 import { AdaptivePath } from "./AdaptivePath";
 import { RetentionLab } from "./RetentionLab";
 import { BlankExam } from "./BlankExam";
+import { ProjectLab } from "./ProjectLab";
 import "./style.css";
 function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
@@ -87,6 +88,7 @@ export function App() {
     ["reviews-all", "통합 복습"],
     ["retention", "누적 인출 시험"],
     ["blank-exam", "백지 코딩 시험"],
+    ["project-lab", "실무 프로젝트 검증"],
     ["history", "제출 기록"],
     ["setup", "채점 설정"],
   ];
@@ -201,6 +203,7 @@ export function App() {
                   </div>
                   <section className="card insight-home"><h2>내 학습 기록에서 다음 공부 찾기</h2><p>최근 오답, 인출 자기평가, 코딩 결과와 복습 기한을 함께 확인하세요.</p><a className="button" href="#/insights">내 학습 분석 열기 →</a></section>
                   <section className="card insight-home"><h2>Spring Boot 전문 학습실</h2><p>순수 Java에서 Spring으로 · 실제 프로젝트 테스트와 실무 응용까지</p><a className="button" href="#/spring">Spring Boot 공부하기 →</a></section>
+                  <section className="card insight-home"><h2>실무 프로젝트 검증</h2><p>회원·JWT·상품·주문·모의 결제, 실제 MySQL 계약 테스트</p><a className="button" href="#/project-lab">실무 프로젝트 열기 →</a></section>
                   <section className="card insight-home"><h2>MySQL 전문 학습실</h2><p>실제 MySQL 8.4에서 SQL을 채점하고 트랜잭션·인덱스를 검증하세요.</p><a className="button" href="#/mysql">MySQL 공부하기 →</a></section>
                   <h2>개념과 실습을 함께</h2>
                   <LessonGrid lessons={catalog.lessons} progress={progress} />
@@ -288,6 +291,8 @@ export function App() {
                 )
               ) : view === "history" ? (
                 <HistoryView history={history} tasks={catalog.tasks} />
+              ) : view === "project-lab" ? (
+                <ProjectLab />
               ) : view === "blank-exam" ? (
                 <BlankExam />
               ) : view === "retention" ? (

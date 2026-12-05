@@ -18,3 +18,5 @@ PC 환경 점검: 앱과 Docker 및 Ollama를 준비한 후 `python scripts/veri
 
 ## 12차 준비
 정수 오버플로, 원자적 갱신, 실행기 큐, Optional, 트랜잭션 전파, JWT 검증, JPA persist/merge, FK, 잠금 스캔, UNIQUE/NULL 요약 10개 추가(총 62). 기존 49개 단원에 연결한다. grounded-v4. 자료는 편집 요약이며 독립 전문가 평가나 모든 세부 내용의 검증은 아니다.
+
+실제 모델 평가 질문을 hybrid 18개, grounded 10개로 확장. HTTP 성공 수, 검색 기대 ID, 실제 임베딩 사용 여부는 기계적으로 집계하지만 의미적 사실 정확성은 수동 검토. 실제 사용자 환경에 접근하지 않는다.

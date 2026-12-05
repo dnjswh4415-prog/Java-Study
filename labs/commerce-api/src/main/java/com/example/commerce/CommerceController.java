@@ -28,8 +28,8 @@ public class CommerceController {
  public record Profile(@NotBlank @Size(max=80) String displayName){}
  public record CreateProduct(@NotBlank @Pattern(regexp="[A-Z0-9_-]{1,40}") String sku,@NotBlank @Size(max=120) String name,@NotNull @Min(1) @Max(1000000000) Long price,@NotNull @Min(0) @Max(1000000) Integer stock){}
  public record UpdateProduct(@NotBlank @Size(max=120) String name,@NotNull @Min(1) @Max(1000000000) Long price){}
- public record CreateOrder(@NotNull @Positive Long productId,@NotNull @Min(1) @Max(1000000) Integer quantity,@NotBlank @Pattern(regexp="[A-Za-z0-9_-]{1,80}") String requestKey){}
- public record Pay(@NotBlank @Pattern(regexp="[A-Za-z0-9_-]{1,80}") String requestKey,@NotNull @Positive Long amount){}
+ public record CreateOrder(@NotNull @Positive Long productId,@NotNull @Min(1) @Max(1000000) Integer quantity,@NotBlank @Pattern(regexp="[a-z0-9_-]{1,80}") String requestKey){}
+ public record Pay(@NotBlank @Pattern(regexp="[a-z0-9_-]{1,80}") String requestKey,@NotNull @Positive Long amount){}
  public record Member(long id,String username,String displayName,String role){}
  public record Token(String accessToken,long expiresIn){}
  public record Product(long id,String sku,String name,long price,int stock,boolean active){}

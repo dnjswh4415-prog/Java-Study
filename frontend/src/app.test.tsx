@@ -351,3 +351,10 @@ it("blank coding begins empty and only sends authored source on submit",async()=
  expect(await screen.findByText(/5\/5 통과/)).toBeInTheDocument();
  const req=fetcher.mock.calls.find(([u])=>u.endsWith("/submit"));expect(JSON.parse(String(req?.[1]?.body)).code).toBe("public class Main {}");
 });
+
+it("shows project contract learning guide without running local commands",async()=>{
+ location.hash="#/project-lab";mockApi();render(<App/>);
+ expect(await screen.findByRole("heading",{name:"실무 프로젝트 검증 · Commerce API"})).toBeInTheDocument();
+ expect(screen.getByText("모의 결제와 트랜잭션 실패")).toBeInTheDocument();
+ expect(screen.getByLabelText("프로젝트 검증 JSON")).toBeInTheDocument();
+});

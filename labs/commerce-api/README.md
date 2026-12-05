@@ -12,3 +12,6 @@ Java 21 / Spring Boot 3.5.12 / Spring Security / JDBC / H2 또는 MySQL 8.4. 운
 5. 실제 동시 재고: 8개 사용자, 재고 4개, 성공 4/실패 4, 최종 재고 0. 데이터 제약 및 FK도 확인.
 6. AI 생성 코드 리뷰: 실무 요구를 먼저 문장으로 정의하고 한 번에 한 변경만 적용. 테스트를 수정하지 않고 실패를 재현한 뒤 수정. 테스트 자체도 검토. 실제 운영 처리량이나 모든 결함의 부재를 입증하지 않음.
 테스트 결과는 Surefire XML, 브라우저 실무 프로젝트 화면에서 안내/보고서 확인. 사용자 소스를 코치 서버가 실행하지 않는다. 직접 IDE/CLI에서 검증. JPA 심화는 기존 spring-boot-course 실습에 유지하고 이 프로젝트는 SQL/JDBC 트랜잭션을 직접 관찰한다.
+
+## Browser report
+Use `python scripts/verification/check_commerce_project.py --engine H2 --out target/commerce-h2.json` or `--engine MYSQL --ack-disposable-db --out target/commerce-mysql.json`. Report is generated from fresh Surefire observations; failed builds without results produce no score. View via /learn/#/project-lab. The JSON is not a trusted attestation. Test data resets are guarded by dedicated JDBC URL/catalog. Request keys are canonical lowercase ASCII (digits, hyphen and underscore allowed), avoiding differing MySQL/H2 collation behavior. Project contracts also test concurrent duplicate requests.

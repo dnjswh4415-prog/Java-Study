@@ -17,9 +17,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 @SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test")
 class CommerceContractTest{
+ @Autowired javax.sql.DataSource source;
  @Autowired MockMvc mvc;@Autowired ObjectMapper mapper;@Autowired JdbcTemplate db;@Autowired PasswordEncoder encoder;@Autowired CommerceService service;
  @MockitoBean PaymentEvents events;
- @BeforeEach void reset(){
+ @BeforeEach void reset()throws Exception{
+  try(var c=source.getConnection()){
+   String url=c.getMetaData().getURL();
+   if(!(url.startsWith("jdbc:h2:mem:commerce-contract")||url.startsWith("jdbc:mysql://127.0.0.1:33316/course_commerce")&&"course_commerce".equals(c.getCatalog())))throw new IllegalStateException("Refuse to reset non-lab database: "+url);
+  }
   db.update("DELETE FROM lab_payments");db.update("DELETE FROM lab_orders");db.update("DELETE FROM lab_products");db.update("DELETE FROM lab_members");
   db.update("INSERT INTO lab_members(username,password_hash,display_name,role) VALUES('lab_admin',?,'Admin','ADMIN')",encoder.encode("admin-pass-123"));
  }
@@ -91,6 +96,16 @@ class CommerceContractTest{
    start.countDown();int ok=0;for(var r:results)if(r.get(20,TimeUnit.SECONDS))ok++;assertEquals(4,ok);
   }
   assertEquals(0,db.queryForObject("SELECT stock FROM lab_products WHERE id=?",Integer.class,p));assertEquals(4,db.queryForObject("SELECT COUNT(*) FROM lab_orders",Integer.class));
+ }
+ @Test void concurrentSameRequestKeyIsExactlyOnce()throws Exception{
+  var u=register("alice");long p=product(login("lab_admin","admin-pass-123"),5);
+  long member=db.queryForObject("SELECT id FROM lab_members WHERE username='alice'",Long.class);
+  var start=new CountDownLatch(1);
+  try(var pool=Executors.newFixedThreadPool(2)){
+   Callable<Long> work=()->{start.await();return service.order(member,new CommerceController.CreateOrder(p,2,"same")).id();};
+   var a=pool.submit(work);var b=pool.submit(work);start.countDown();assertEquals(a.get(15,TimeUnit.SECONDS),b.get(15,TimeUnit.SECONDS));
+  }
+  assertEquals(3,db.queryForObject("SELECT stock FROM lab_products WHERE id=?",Integer.class,p));assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM lab_orders",Integer.class));
  }
  @Test void databaseConstraintsAreReal(){
   assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->db.update("INSERT INTO lab_products(sku,name,price,stock,active) VALUES('bad','bad',1,-1,TRUE)"));
