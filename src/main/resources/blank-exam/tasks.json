@@ -123,7 +123,7 @@
         "FORMAT"
       ]
     ],
-    "solution": "import java.io.*; public class Main{public static void main(String[] args)throws Exception{String x=new BufferedReader(new InputStreamReader(System.in)).readLine();try{int n=Integer.parseInt(x);System.out.println(n>0?\"OK \"+n:\"INVALID\");}catch(NumberFormatException e){System.out.println(\"FORMAT\");}}",
+    "solution": "import java.io.*; public class Main{public static void main(String[] args)throws Exception{String x=new BufferedReader(new InputStreamReader(System.in)).readLine();try{int n=Integer.parseInt(x);System.out.println(n>0?\"OK \"+n:\"INVALID\");}catch(NumberFormatException e){System.out.println(\"FORMAT\");}}}",
     "revision": "blank-v1",
     "total": 6
   }
