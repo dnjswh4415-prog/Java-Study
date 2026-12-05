@@ -473,5 +473,429 @@
     ],
     "practice": "동률 데이터와 최종 정렬을 바꿔 순번 결과를 검증한다.",
     "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-string-value",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "String.equals와 참조 비교",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html#equals(java.lang.Object)",
+    "evidence": "String.equals는 다른 객체가 String이며 같은 문자 시퀀스를 나타낼 때 참이다. 참조 동일성을 검사하는 ==와 구분한다.",
+    "aliases": [
+      "string.equals",
+      "문자열 비교",
+      "참조 동일성"
+    ],
+    "practice": "별도 생성한 같은 문자열 두 개의 ==와 equals를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-null-safe",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "Objects.equals와 null",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)",
+    "evidence": "Objects.equals는 두 인자가 모두 null이면 참, 첫 인자만 null이면 거짓, 아니면 첫 인자의 equals로 비교한다.",
+    "aliases": [
+      "objects.equals",
+      "null 안전",
+      "null 비교"
+    ],
+    "practice": "두 null, 한 null, 같은 내용의 문자열로 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-list-filter",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "List 순서와 중복",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html",
+    "evidence": "List는 순서가 있는 컬렉션으로 일반적으로 중복 원소를 허용한다. 모든 구현이 수정 가능하다고 가정하지 않는다.",
+    "aliases": [
+      "list",
+      "리스트 필터",
+      "목록 순서",
+      "중복 원소"
+    ],
+    "practice": "중복이 포함된 입력을 걸러내고 순서를 확인한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-parse-exception",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "Integer.parseInt 실패",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#parseInt(java.lang.String)",
+    "evidence": "Integer.parseInt는 문자열을 부호 있는 int로 파싱하고 형식이나 표현 범위에 맞지 않으면 NumberFormatException을 발생시킨다.",
+    "aliases": [
+      "parseint",
+      "numberformatexception",
+      "정수 파싱"
+    ],
+    "practice": "정상값, 빈 문자열, 범위 초과를 각각 시험한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-deep-references",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "참조 타입과 객체",
+    "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.3",
+    "evidence": "Java의 참조 값은 객체를 참조하거나 null일 수 있다. 참조 값의 복사는 객체 자체를 복제하지 않는다.",
+    "aliases": [
+      "참조 복사",
+      "참조 타입",
+      "reference value"
+    ],
+    "practice": "두 참조가 같은 가변 객체를 가리킬 때 변경을 관찰한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-deep-numbers",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "수치 승격",
+    "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.6",
+    "evidence": "이항 수치 승격은 피연산자의 타입에 따라 double, float, long 또는 int로 변환한다. 계산 뒤 long에 대입한다고 이미 발생한 int 오버플로가 복구되지는 않는다.",
+    "aliases": [
+      "수치 승격",
+      "numeric promotion",
+      "오버플로",
+      "정수 계산"
+    ],
+    "practice": "곱셈 전후 long 변환의 결과를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-deep-flow",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "for 반복문",
+    "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.14",
+    "evidence": "기본 for 문은 초기화, 조건 검사, 본문, 갱신을 수행하며 조건이 거짓이면 반복을 종료한다.",
+    "aliases": [
+      "for 반복문",
+      "반복 조건",
+      "경계 테스트"
+    ],
+    "practice": "빈 배열과 마지막 인덱스를 포함해 반복 경계를 검증한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-deep-invariants",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "필드와 접근 제어",
+    "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3",
+    "evidence": "클래스 필드는 선언된 접근 제어의 영향을 받는다. private은 외부의 직접 접근을 제한하지만 클래스 내부의 업무 불변식을 자동으로 보장하지 않는다.",
+    "aliases": [
+      "private",
+      "캡슐화",
+      "필드 접근",
+      "불변식"
+    ],
+    "practice": "생성자와 변경 메서드에서 음수 상태를 거부하도록 테스트한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-deep-dispatch",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "메서드 선택과 호출",
+    "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12",
+    "evidence": "오버로드 메서드 선택은 컴파일 시 적용 가능성과 구체성을 고려한다. 가상 인스턴스 메서드의 실제 구현 선택은 런타임 대상 객체에 따라 달라질 수 있다.",
+    "aliases": [
+      "오버로딩",
+      "오버라이딩",
+      "다형성",
+      "overload"
+    ],
+    "practice": "상위 타입 변수로 하위 객체를 호출해 선택 결과를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-deep-generics",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "매개변수화 타입",
+    "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.5",
+    "evidence": "매개변수화 타입은 제네릭 선언과 타입 인자로 구성된다. List<Integer>는 List<Number>의 하위 타입이 아니다. 와일드카드로 허용 범위를 표현할 수 있다.",
+    "aliases": [
+      "제네릭",
+      "generics",
+      "와일드카드",
+      "wildcard"
+    ],
+    "practice": "읽기 전용 소비 지점과 추가 가능한 타입 범위를 컴파일로 확인한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-deep-checked",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "검사 예외",
+    "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html",
+    "evidence": "RuntimeException과 Error 계열은 unchecked이며 나머지 예외 클래스는 checked이다. 검사 예외는 해당되는 경우 처리하거나 선언해야 한다.",
+    "aliases": [
+      "checked exception",
+      "unchecked",
+      "검사 예외",
+      "예외 선언"
+    ],
+    "practice": "IOException을 발생시키는 메서드의 호출 코드를 컴파일한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-deep-resources",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "try-with-resources",
+    "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3",
+    "evidence": "try-with-resources는 초기화한 자원을 역순으로 닫는다. 본문 예외가 있고 close에서도 예외가 발생하면 닫기 예외가 억제 예외로 기록될 수 있다.",
+    "aliases": [
+      "try-with-resources",
+      "억제 예외",
+      "suppressed",
+      "자원 정리"
+    ],
+    "practice": "본문과 close에 예외를 발생시켜 주 예외와 getSuppressed를 확인한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-deep-exception-boundaries",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "Throwable 원인 보존",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html",
+    "evidence": "Throwable은 원인 예외를 가질 수 있으며 getCause로 확인할 수 있다. 예외를 변환할 때 원인을 전달하면 진단에 도움이 된다.",
+    "aliases": [
+      "throwable",
+      "getcause",
+      "원인 예외",
+      "예외 래핑"
+    ],
+    "practice": "예외를 감싼 뒤 원인과 메시지를 확인한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-advanced-strategy",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "LongUnaryOperator 계약",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/LongUnaryOperator.html",
+    "evidence": "LongUnaryOperator는 long 인자 하나를 받아 long 결과를 반환하는 함수형 인터페이스이다. 이를 정책 인자로 전달하는 설계는 변경되는 계산을 분리하는 방법이다.",
+    "aliases": [
+      "longunaryoperator",
+      "strategy",
+      "전략 패턴",
+      "정책 주입"
+    ],
+    "practice": "서로 다른 할인 정책을 같은 계산 메서드에 전달한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-advanced-functional",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "Predicate 조건 조합",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Predicate.html",
+    "evidence": "Predicate는 인자를 받아 boolean을 반환한다. and와 or는 단락 평가를 하는 조합 조건을 반환한다.",
+    "aliases": [
+      "predicate",
+      "람다 조건",
+      "함수형 인터페이스",
+      "조건 조합"
+    ],
+    "practice": "첫 조건이 거짓일 때 두 번째 조건이 호출되는지 확인한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-advanced-testing",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "IntPredicate 검증 계약",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntPredicate.html",
+    "evidence": "IntPredicate는 int 인자에 대한 boolean 값의 함수를 표현한다. 테스트에서는 정상 조건뿐 아니라 거부해야 할 반례를 넣어 함수 계약을 검증할 수 있다.",
+    "aliases": [
+      "intpredicate",
+      "테스트 설계",
+      "반례",
+      "결함 구현"
+    ],
+    "practice": "항상 참인 구현과 정상 구현을 구분하는 입력을 찾는다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-s-boot",
+    "domain": "SPRING",
+    "version": "Spring 6.2 / Boot 3.5 family",
+    "title": "Spring Boot 외부 설정",
+    "url": "https://docs.spring.io/spring-boot/3.5/reference/features/external-config.html",
+    "evidence": "Spring Boot는 속성 파일, 환경 변수, 명령행 인자 등 여러 외부 설정 공급원을 지원하고 정해진 우선순위로 값을 결정한다.",
+    "aliases": [
+      "외부 설정",
+      "external configuration",
+      "프로필",
+      "환경 변수"
+    ],
+    "practice": "동일 속성을 파일과 실행 인자로 설정해 실제 바인딩 값을 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-s-jpa",
+    "domain": "SPRING",
+    "version": "Spring 6.2 / Boot 3.5 family",
+    "title": "Spring Data JPA 트랜잭션 경계",
+    "url": "https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/transactions.html",
+    "evidence": "Spring Data JPA의 상속 CRUD 메서드는 기본 트랜잭션 설정을 가지며 서비스에서 여러 저장소 호출의 업무 트랜잭션 경계를 정의할 수 있다.",
+    "aliases": [
+      "repository transaction",
+      "저장소 트랜잭션",
+      "영속성"
+    ],
+    "practice": "서비스 작업 두 개 중 두 번째에 실패를 주입해 DB 상태를 확인한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-s-security",
+    "domain": "SPRING",
+    "version": "Spring 6.2 / Boot 3.5 family",
+    "title": "HTTP 요청 인가",
+    "url": "https://docs.spring.io/spring-security/reference/6.5/servlet/authorization/authorize-http-requests.html",
+    "evidence": "Spring Security는 요청에 대한 인가 규칙을 구성할 수 있다. 인증 여부와 특정 권한이 있는지는 별개 조건이다.",
+    "aliases": [
+      "authorizehttprequests",
+      "security",
+      "인가",
+      "권한"
+    ],
+    "practice": "미인증, 인증되었지만 권한 없음, 허용되는 요청을 각각 테스트한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-s-testing",
+    "domain": "SPRING",
+    "version": "Spring 6.2 / Boot 3.5 family",
+    "title": "Spring Boot 통합 테스트",
+    "url": "https://docs.spring.io/spring-boot/3.5/reference/testing/spring-boot-applications.html",
+    "evidence": "SpringBootTest는 Spring Boot 방식으로 ApplicationContext를 구성하는 테스트 기능을 제공한다. 실제 서버 시작 여부는 webEnvironment 설정에 따라 다르다.",
+    "aliases": [
+      "springboottest",
+      "통합 테스트",
+      "applicationcontext",
+      "webenvironment"
+    ],
+    "practice": "서버 없는 MVC 테스트와 전체 컨텍스트 테스트의 범위를 구분한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-s-performance",
+    "domain": "SPRING",
+    "version": "Spring 6.2 / Boot 3.5 family",
+    "title": "Spring Data JPA 페이징",
+    "url": "https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/query-methods.html",
+    "evidence": "Spring Data 저장소 쿼리는 Pageable 및 Sort 등 특수 매개변수를 지원한다. Page는 전체 결과 수 정보를 제공하기 위해 추가 count 쿼리가 필요할 수 있다.",
+    "aliases": [
+      "pageable",
+      "페이징",
+      "pagination",
+      "count 쿼리"
+    ],
+    "practice": "Page 요청과 정렬 조건에 따른 응답 및 SQL을 확인한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-m-select",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4",
+    "title": "SELECT와 정렬",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/select.html",
+    "evidence": "SELECT는 열과 행을 조회하며 WHERE로 조건을, ORDER BY로 결과 정렬을 표현한다. 명시적 ORDER BY 없이 결과 순서를 보장하지 않는다.",
+    "aliases": [
+      "select",
+      "where",
+      "order by",
+      "조회 조건"
+    ],
+    "practice": "동일 데이터에서 정렬 유무와 LIMIT 결과를 확인한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-m-subquery",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4",
+    "title": "EXISTS 존재 검사",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/exists-and-not-exists-subqueries.html",
+    "evidence": "EXISTS 서브쿼리가 하나 이상의 행을 반환하면 참이고 NOT EXISTS는 반대이다. EXISTS에서 선택하는 열 값 자체는 결과를 결정하지 않는다.",
+    "aliases": [
+      "exists",
+      "not exists",
+      "서브쿼리",
+      "존재 검사"
+    ],
+    "practice": "주문이 있는 상품과 없는 상품을 EXISTS로 구분한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-m-design",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4",
+    "title": "CREATE TABLE 제약조건",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/create-table.html",
+    "evidence": "MySQL CREATE TABLE은 기본키, 외래키 및 CHECK 같은 제약조건을 정의할 수 있다. 제약조건의 실제 적용과 오류는 엔진 및 정의에 따라 검증한다.",
+    "aliases": [
+      "create table",
+      "ddl",
+      "외래키",
+      "check 제약"
+    ],
+    "practice": "중복 키와 참조 불가 행의 삽입을 시험한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-m-dml",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4",
+    "title": "UPDATE 데이터 변경",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/update.html",
+    "evidence": "UPDATE는 지정한 테이블의 열 값을 변경하며 WHERE로 변경 대상 행을 제한한다. WHERE가 없으면 모든 대상 행이 변경될 수 있다.",
+    "aliases": [
+      "update",
+      "dml",
+      "재고 변경",
+      "갱신 쿼리"
+    ],
+    "practice": "서로 다른 초기 재고에 상대 갱신을 적용하고 다른 행이 유지되는지 검사한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-sql-group",
+    "domain": "H2",
+    "version": "H2 SQL documentation",
+    "title": "H2 GROUP BY",
+    "url": "https://h2database.com/html/commands.html#select",
+    "evidence": "GROUP BY는 행을 그룹으로 묶고 집계 함수로 그룹별 값을 계산한다. H2의 SQL 문법을 기준으로 결과를 확인한다.",
+    "aliases": [
+      "group by",
+      "그룹 집계",
+      "h2 집계"
+    ],
+    "practice": "H2에서 중복 부서의 행 수를 집계한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "UNIT-sql-having",
+    "domain": "H2",
+    "version": "H2 SQL documentation",
+    "title": "H2 HAVING",
+    "url": "https://h2database.com/html/commands.html#select",
+    "evidence": "HAVING은 그룹화 이후의 그룹 조건을 표현하고 WHERE는 그룹화 전 행 조건을 표현한다.",
+    "aliases": [
+      "having",
+      "그룹 조건",
+      "h2 having"
+    ],
+    "practice": "같은 데이터에 WHERE와 HAVING을 각각 적용한다.",
+    "checkedOn": "2026-12-05"
   }
 ]

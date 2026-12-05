@@ -14,8 +14,9 @@ public class UnifiedReviewService {
  private final JdbcTemplate jdbc;
  private final WorkbenchCatalog catalog;
  private final List<Metadata> metadata;
- public UnifiedReviewService(JdbcTemplate jdbc,WorkbenchCatalog catalog,ObjectMapper mapper)throws IOException{
-  this.jdbc=jdbc;this.catalog=catalog;
+ private final RetentionService retention;
+ public UnifiedReviewService(JdbcTemplate jdbc,WorkbenchCatalog catalog,ObjectMapper mapper,RetentionService retention)throws IOException{
+  this.jdbc=jdbc;this.catalog=catalog;this.retention=retention;
   var list=new ArrayList<Metadata>();
   for(String course:List.of("spring","mysql")){
    try(var in=new ClassPathResource(course+"-course/catalog.json").getInputStream()){
@@ -59,6 +60,8 @@ public class UnifiedReviewService {
    var due=r.dueDate().atStartOfDay();var m=r.meta();
    rows.add(new Entry(m.course().equals("spring")?"SPRING":"MYSQL",m.id(),m.title(),"#/"+m.course()+"/"+m.id(),due.toString(),!due.isAfter(now),r.events(),r.correct()?"최근 통과/정답":"최근 다시 확인"));
   }
+  var schedules=retention.schedules();
+  for(var c:retention.cards()){var s=schedules.get(c.id());if(s!=null){var due=s.due().atStartOfDay();rows.add(new Entry("RETENTION",c.id(),c.title()+" · "+c.kind(),"#/retention/"+c.nodeId(),due.toString(),!due.isAfter(now),s.attempts(),"장기 인출 자기평가"));}}
   return rows.stream().sorted(Comparator.comparing(Entry::due).reversed().thenComparing(Entry::dueAt).thenComparing(Entry::type).thenComparing(Entry::id)).toList();
  }
  private static class State{

@@ -10,3 +10,8 @@ PC 환경 점검: 앱과 Docker 및 Ollama를 준비한 후 `python scripts/veri
 현재 기본 검색 corpusVersion은 grounded-v2입니다. 기존 응답의 버전으로 설명을 요청하면 409이므로 다시 검색해야 합니다.
 
 로컬 실제 임베딩 평가: `python scripts/verification/check_hybrid_local.py --out target/local-hybrid-check --ack-local-transfer`. 12개 개발 질문의 키워드/혼합 top-3, 실제 HYBRID 실행 수, 폴백 및 부정 질문 후보 반환을 따로 기록한다. 생성형 모델은 호출하지 않는다. 검색 적합도는 human-review.csv로 확인한다. 개발 질문의 기대 ID 적중률은 독립 평가나 사실 정확성의 측정이 아니다. 기존 check_grounded_local.py는 생성 답변 평가에 별도로 사용한다.
+
+## 11차 준비: 전 단원 근거 연결
+52개 편집 요약, 49개 그래프 단원 전부에 하나 이상의 근거 연결. H2는 별도 공식 문서 영역, MySQL과 혼용하지 않는다. 기존 Java/Spring/MySQL 카드 유지. 단원 연결은 전체 세부 사항을 완전하게 검증했다는 뜻이 아니다. 요약은 편집 자료이며 공식 원문의 직인용이 아니다. corpus grounded-v3로 변경. 실제 임베딩 품질은 로컬 평가 필요.
+
+선택적 AI 주장 검토: 현재 질문을 다시 검색하고 버전, 근거 ID 및 정확한 요약 문자열을 검증한 후 명시 동의 시 같은 로컬 모델을 한 번 더 호출한다. 각 주장에 요약 뒷받침 가능/모순 가능/판정 보류를 표시한다. 동일 모델의 자기 검토로 독립 검증이나 의미적 정확성 보장이 아니며, 실제 모델 품질은 사용자 실행이 필요하다.
