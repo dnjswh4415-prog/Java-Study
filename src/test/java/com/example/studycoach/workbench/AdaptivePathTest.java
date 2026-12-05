@@ -38,6 +38,21 @@ class AdaptivePathTest {
   assertThrows(org.springframework.web.server.ResponseStatusException.class,()->s.plan("missing",3,true));
   assertThrows(org.springframework.web.server.ResponseStatusException.class,()->s.plan("s-ioc",7,true));
  }
+ @Test void optionalRelationsActivateOnlyForRepeatedCurrentWeakness()throws Exception{
+  var insights=mock(LearningInsightsService.class);var retention=mock(RetentionService.class);
+  var c=new RetentionService.Card("test","m-locking","MYSQL","Lock","RECALL","q","a","r","v");
+  var date=java.time.LocalDate.now();
+  when(retention.cards()).thenReturn(List.of(c));
+  when(retention.schedules()).thenReturn(Map.of("test",new RetentionService.Schedule(0,date,date,2,2)));
+  when(insights.dashboard()).thenReturn(new LearningInsightsService.Dashboard("2026-12-05T12:00:00",null,List.of(concept("COURSE_mysql_locking","REVISIT",0)),List.of()));
+  var s=new AdaptivePathService(mapper,insights,new GroundedLearningSearch(mapper),retention);
+  assertEquals(77,s.catalog().edgeCount());
+  var p=s.plan("s-transaction",1,true);
+  assertTrue(p.steps().stream().anyMatch(x->x.id().equals("m-locking")&&x.requiredBy().stream().anyMatch(y->y.reason().contains("개인화 보조 관계"))));
+  when(insights.dashboard()).thenReturn(new LearningInsightsService.Dashboard("2026-12-05T12:00:00",null,List.of(concept("COURSE_mysql_locking","ONE_MODE",2)),List.of()));
+  assertEquals(76,s.catalog().edgeCount());
+  assertFalse(s.plan("s-transaction",1,true).steps().stream().anyMatch(x->x.id().equals("m-locking")));
+ }
  @Test void cyclicGraphRejected(){
   var a=new AdaptivePathService.Node("a","JAVA","A","a","#","why","app","ai","https://docs.oracle.com/",List.of(new AdaptivePathService.Edge("b","why")),List.of());
   var b=new AdaptivePathService.Node("b","JAVA","B","b","#","why","app","ai","https://docs.oracle.com/",List.of(new AdaptivePathService.Edge("a","why")),List.of());
