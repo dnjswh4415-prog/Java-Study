@@ -71,6 +71,10 @@ export async function api<T>(
       body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (!response.ok && path.startsWith("/grounded/")) {
+    const errors:Record<number,string>={400:"질문과 분야를 확인하세요.",409:"자료 버전이 변경됐습니다. 다시 검색하세요.",422:"등록된 근거가 부족해 설명하지 않습니다.",502:"AI 응답의 근거 연결을 검증하지 못했습니다.",503:"로컬 Ollama 실행 상태를 확인하세요."};
+    throw new Error(errors[response.status]||`근거 요청 실패 (${response.status})`);
+  }
   if (!response.ok && path.startsWith("/mysql-course/")) {
     const messages: Record<number,string> = {400:"단일 SELECT/WITH 및 결과 크기 제한을 확인하세요.",409:"학습 자료가 바뀌었습니다. 다시 열어 주세요.",422:"MySQL 쿼리 실행 오류입니다. 문법, 권한, 테이블 및 실행 제한을 확인하세요.",429:"다른 MySQL 실행 중입니다.",503:"전용 MySQL 컨테이너(33316) 및 MYSQL_COURSE_ENABLED 설정을 확인하세요."};
     throw new Error(messages[response.status] || `MySQL 요청 실패 (${response.status})`);

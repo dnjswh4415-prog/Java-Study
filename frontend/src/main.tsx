@@ -24,6 +24,7 @@ import { MysqlCourse } from "./MysqlCourse";
 import { UnifiedReviews } from "./UnifiedReviews";
 import { MysqlPlayground } from "./MysqlPlayground";
 import { PerformanceLab } from "./PerformanceLab";
+import { GroundedLearning } from "./GroundedLearning";
 import "./style.css";
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
 export function App() {
@@ -75,6 +76,7 @@ export function App() {
     ["mysql", "MySQL 학습실"],
     ["mysql-lab", "MySQL 자유 실험실"],
     ["performance", "JVM·동시성 실험"],
+    ["grounded", "공식 근거 학습실"],
     ["practice", "코딩 연습"],
     ["review", "복습 노트"],
     ["reviews-all", "통합 복습"],
@@ -202,6 +204,8 @@ export function App() {
                 </>
               ) : view === "insights" ? (
                 <LearningInsights />
+              ) : view === "grounded" ? (
+                <GroundedLearning />
               ) : view === "performance" ? (
                 <PerformanceLab />
               ) : view === "mysql-lab" ? (

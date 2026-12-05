@@ -260,3 +260,19 @@ it("loads unified review records and filters by assessment type",async()=>{
  fireEvent.click(screen.getByRole("checkbox",{name:"기한 도래만"}));expect(screen.queryByText("Spring 복습 예시")).not.toBeInTheDocument();
  expect(screen.getByRole("link",{name:/MySQL 복습 예시/})).toHaveAttribute("href","#/mysql/select");
 });
+
+it("searches versioned evidence without automatically invoking AI",async()=>{
+ location.hash="#/grounded";
+ const card={id:"M84-EXPLAIN",domain:"MYSQL",version:"MySQL 8.4",title:"실제 근거",url:"https://dev.mysql.com/doc/refman/8.4/en/explain-output.html",evidence:"예상 행 수",practice:"검증 실습",checkedOn:"2026-12-05"};
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/grounded/status")?{enabled:true}:url.includes("/grounded/search?")?{corpusVersion:"grounded-v1",status:"MATCH",sources:[card],notice:"검색 결과"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"MYSQL"}});
+ fireEvent.change(input,{target:{value:"EXPLAIN"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ expect(await screen.findByText("실제 근거")).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"근거 기반 설명 요청"})).toBeDisabled();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/explain"))).toHaveLength(0);
+ fireEvent.change(input,{target:{value:"MVCC"}});
+ expect(screen.queryByText("실제 근거")).not.toBeInTheDocument();
+});

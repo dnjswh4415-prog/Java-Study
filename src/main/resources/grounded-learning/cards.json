@@ -1,0 +1,316 @@
+[
+  {
+    "id": "J21-STREAM",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "Stream의 지연 실행",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html",
+    "evidence": "중간 연산은 지연되며 최종 연산이 시작될 때 필요한 원소를 소비한다. 단락 연산은 전체 원소를 소비하지 않을 수 있다.",
+    "aliases": [
+      "stream",
+      "스트림",
+      "지연 실행",
+      "lazy",
+      "중간 연산",
+      "terminal operation",
+      "최종 연산",
+      "filter",
+      "limit"
+    ],
+    "practice": "filter와 limit 순서를 바꿔 작은 입력에서 결과를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "J21-HASH",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "HashMap 기본 연산",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html",
+    "evidence": "해시가 버킷에 적절하게 분산된다는 전제에서 get과 put은 상수 시간 성능을 제공한다. 순회 순서는 보장하지 않는다.",
+    "aliases": [
+      "hashmap",
+      "해시맵",
+      "해시 충돌",
+      "hash collision",
+      "hashcode",
+      "해시코드",
+      "버킷"
+    ],
+    "practice": "같은 해시를 반환하는 서로 다른 키와 입력 순서를 바꾼 테스트를 만든다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "J21-JMM",
+    "domain": "JAVA",
+    "version": "Java SE 21 JLS 17",
+    "title": "volatile과 happens-before",
+    "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html",
+    "evidence": "volatile 필드에 대한 쓰기는 이후 해당 필드의 읽기보다 happens-before 관계에 있다. 모니터 해제는 이후 같은 모니터 획득보다 앞선다. 복합 읽기·수정·쓰기가 volatile만으로 원자화되지는 않는다.",
+    "aliases": [
+      "volatile",
+      "synchronized",
+      "happens-before",
+      "원자성",
+      "가시성",
+      "경쟁 상태",
+      "동시성",
+      "count++"
+    ],
+    "practice": "공유 카운터의 증가 연산과 단순 플래그를 구분해 테스트한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "J21-VTHREAD",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "Virtual Thread",
+    "url": "https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html",
+    "evidence": "가상 스레드는 높은 동시성의 블로킹 작업을 위한 경량 스레드이다. CPU 계산 속도 자체를 높이지 않으며 제한된 자원에는 별도 동시 접근 제한이 필요하다.",
+    "aliases": [
+      "virtual thread",
+      "virtual threads",
+      "가상 스레드",
+      "가상스레드",
+      "newvirtualthreadpertaskexecutor",
+      "버추얼 스레드",
+      "virtualthread"
+    ],
+    "practice": "동일 자원 한도로 플랫폼 스레드와 가상 스레드의 처리량 및 지연 분포를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "J21-GC",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "GC 관리 지표",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.management/java/lang/management/GarbageCollectorMXBean.html",
+    "evidence": "GarbageCollectorMXBean은 수집 횟수와 대략적인 누적 수집 시간을 제공하며 지원하지 않는 값은 -1일 수 있다. 누적 시간은 개별 정지 시간 분포를 뜻하지 않는다.",
+    "aliases": [
+      "gc",
+      "garbage collector",
+      "가비지 컬렉션",
+      "가비지컬렉션",
+      "수집 시간",
+      "garbagecollectormxbean",
+      "gc 횟수"
+    ],
+    "practice": "별도 JVM에서 동일 힙과 할당량으로 GC 로그 및 MXBean 값을 함께 측정한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "J21-FUTURE",
+    "domain": "JAVA",
+    "version": "Java SE 21",
+    "title": "CompletionStage 결과 조합",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletionStage.html",
+    "evidence": "thenCombine은 두 단계가 정상 완료됐을 때 두 결과를 사용한다. thenCompose는 이전 결과로부터 반환되는 새 CompletionStage의 결과를 이어받는다.",
+    "aliases": [
+      "completablefuture",
+      "completionstage",
+      "thencombine",
+      "thencompose",
+      "비동기 조합",
+      "비동기 결합"
+    ],
+    "practice": "아직 완료되지 않은 두 Future를 결합하고 한 입력을 예외 완료해 본다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "S62-DI",
+    "domain": "SPRING",
+    "version": "Spring Framework 6.2",
+    "title": "생성자 의존성 주입",
+    "url": "https://docs.spring.io/spring-framework/reference/6.2/core/beans/dependencies/factory-collaborators.html",
+    "evidence": "생성자 기반 DI는 컨테이너가 의존성을 생성자 인자로 전달하는 방식이다. 인터페이스를 의존성으로 받으면 테스트에서 다른 구현을 전달할 수 있다.",
+    "aliases": [
+      "생성자 주입",
+      "생성자주입",
+      "의존성 주입",
+      "의존성주입",
+      "constructor injection",
+      "constructor-based",
+      "ioc",
+      "di",
+      "생성자로 주입"
+    ],
+    "practice": "순수 Java 서비스에 실제 구현과 실패 대역을 각각 주입한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "S62-QUAL",
+    "domain": "SPRING",
+    "version": "Spring Framework 6.2 문서 계열",
+    "title": "Qualifier로 후보 좁히기",
+    "url": "https://docs.spring.io/spring-framework/reference/6.2/core/beans/annotation-config/autowired-qualifiers.html",
+    "evidence": "Qualifier는 타입으로 선택된 후보 빈을 추가 조건으로 좁힌다. 생성자 인자에도 사용할 수 있으며 단순히 고유 빈 ID를 의미하는 것은 아니다.",
+    "aliases": [
+      "qualifier",
+      "@qualifier",
+      "퀄리파이어",
+      "한정자",
+      "빈 선택",
+      "후보 빈",
+      "같은 타입 빈"
+    ],
+    "practice": "같은 인터페이스의 두 구현을 등록하고 생성자 인자에 Qualifier를 지정한 테스트를 만든다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "S62-TX",
+    "domain": "SPRING",
+    "version": "Spring Framework 6.2",
+    "title": "선언적 트랜잭션 롤백",
+    "url": "https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/rolling-back.html",
+    "evidence": "기본 롤백 규칙은 전파된 RuntimeException 및 Error에 적용되고 일반적인 checked exception에는 자동 적용되지 않는다. 설정으로 롤백 규칙을 바꿀 수 있다.",
+    "aliases": [
+      "rollback",
+      "롤백",
+      "런타임 예외",
+      "runtimeexception",
+      "checked exception",
+      "체크 예외",
+      "rollbackfor",
+      "트랜잭션"
+    ],
+    "practice": "예외를 주입하고 별도 DB 조회로 이전 상태가 유지되는지 확인한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "S62-PROXY",
+    "domain": "SPRING",
+    "version": "Spring Framework 6.2",
+    "title": "Transactional 프록시와 자기 호출",
+    "url": "https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/annotations.html",
+    "evidence": "기본 proxy 모드에서는 프록시를 통과한 외부 호출을 가로챈다. 같은 대상 객체 내부의 자기 호출은 해당 애너테이션의 프록시 처리를 우회할 수 있다.",
+    "aliases": [
+      "self-invocation",
+      "self invocation",
+      "자기 호출",
+      "자기호출",
+      "프록시",
+      "proxy",
+      "transactional"
+    ],
+    "practice": "외부 호출과 내부 호출에서 실제 트랜잭션 활성 상태를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "M84-COUNT",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4 Reference Manual",
+    "title": "COUNT와 NULL",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/aggregate-functions.html",
+    "evidence": "COUNT(expr)는 NULL이 아닌 표현식 값의 수를 반환한다. COUNT(*)는 결과 행을 센다. 따라서 외부 조인에서 일치하지 않는 행을 집계할 때 두 결과는 달라질 수 있다.",
+    "aliases": [
+      "count",
+      "count(*)",
+      "count null",
+      "널 집계",
+      "null 집계",
+      "주문 없는",
+      "집계",
+      "left join",
+      "외부 조인"
+    ],
+    "practice": "주문이 없는 상품을 포함하여 COUNT(*)와 COUNT(주문 ID)를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "M84-INDEX",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4 Reference Manual",
+    "title": "복합 인덱스의 선두 열",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html",
+    "evidence": "MySQL은 복합 인덱스의 선두 열부터 이어지는 접두 열을 이용해 행을 조회할 수 있다. 실제 선택은 옵티마이저와 데이터 조건에 따라 달라지므로 EXPLAIN으로 확인한다.",
+    "aliases": [
+      "복합 인덱스",
+      "복합인덱스",
+      "인덱스",
+      "index",
+      "leftmost",
+      "선두 열",
+      "선두열",
+      "다중 컬럼"
+    ],
+    "practice": "두 열의 순서를 바꾸거나 선두 열 조건을 생략한 쿼리의 실행 계획을 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "M84-EXPLAIN",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4 Reference Manual",
+    "title": "EXPLAIN 출력",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/explain-output.html",
+    "evidence": "possible_keys는 후보 인덱스, key는 실제 선택한 인덱스, rows는 검사할 행 수의 추정값이다. 일반 EXPLAIN은 실제 실행 시간 측정이 아니다.",
+    "aliases": [
+      "explain",
+      "실행 계획",
+      "실행계획",
+      "possible_keys",
+      "key_len",
+      "filtered",
+      "예상 행"
+    ],
+    "practice": "같은 조회의 실제 EXPLAIN 원본을 읽고 추정값과 실측을 구분한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "M84-MVCC",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4 Reference Manual",
+    "title": "일관 읽기와 스냅샷",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html",
+    "evidence": "InnoDB의 REPEATABLE READ에서 같은 트랜잭션의 일반 일관 읽기는 최초 일관 읽기가 만든 스냅샷을 사용한다. READ COMMITTED에서는 읽기마다 새 스냅샷을 얻는다. 잠금 읽기는 별도 동작이다.",
+    "aliases": [
+      "mvcc",
+      "repeatable read",
+      "read committed",
+      "격리 수준",
+      "격리수준",
+      "스냅샷",
+      "일관 읽기",
+      "consistent read"
+    ],
+    "practice": "서로 다른 두 연결에서 커밋 전후 조회를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "M84-DEADLOCK",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4 Reference Manual",
+    "title": "Deadlock 처리",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks-handling.html",
+    "evidence": "교착 상태는 동시에 작업하는 트랜잭션 사이에서 발생할 수 있다. 짧은 트랜잭션과 일관된 접근 순서로 가능성을 줄이며, 교착 상태로 롤백된 트랜잭션은 제한된 재시도를 검토한다.",
+    "aliases": [
+      "deadlock",
+      "데드락",
+      "교착 상태",
+      "교착상태",
+      "잠금 순서",
+      "lock wait",
+      "락 순서"
+    ],
+    "practice": "두 연결에서 갱신 순서를 바꿔 교착과 정상 처리를 비교한다.",
+    "checkedOn": "2026-12-05"
+  },
+  {
+    "id": "M84-TX",
+    "domain": "MYSQL",
+    "version": "MySQL 8.4 Reference Manual",
+    "title": "InnoDB 오류와 롤백 범위",
+    "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-error-handling.html",
+    "evidence": "InnoDB는 교착 상태에서 전체 트랜잭션을 롤백한다. 기본 설정의 잠금 대기 시간 초과에서는 대기하던 문장이 롤백될 수 있으므로 두 상황의 처리 범위를 구분해야 한다.",
+    "aliases": [
+      "lock timeout",
+      "lock wait timeout",
+      "잠금 대기",
+      "잠금대기",
+      "1213",
+      "1205",
+      "rollback",
+      "롤백"
+    ],
+    "practice": "잠금 대기 실패 후 트랜잭션을 명시적으로 종료하고 별도 연결에서 데이터를 확인한다.",
+    "checkedOn": "2026-12-05"
+  }
+]
