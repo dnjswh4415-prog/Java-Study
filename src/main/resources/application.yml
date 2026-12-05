@@ -9,7 +9,7 @@ spring:
   sql:
     init:
       mode: always
-      schema-locations: ["classpath:schema.sql", "classpath:schema-curriculum.sql", "classpath:schema-v1.sql", "classpath:schema-v1-concepts.sql", "classpath:schema-v1-variants.sql", "classpath:schema-v1-targeted-practice.sql", "classpath:schema-v2-recall.sql", "classpath:schema-v2-recall-variants.sql", "classpath:schema-workbench.sql", "classpath:schema-java-course.sql", "classpath:schema-spring-course.sql", "classpath:schema-mysql-course.sql"]
+      schema-locations: ["classpath:schema.sql", "classpath:schema-curriculum.sql", "classpath:schema-v1.sql", "classpath:schema-v1-concepts.sql", "classpath:schema-v1-variants.sql", "classpath:schema-v1-targeted-practice.sql", "classpath:schema-v2-recall.sql", "classpath:schema-v2-recall-variants.sql", "classpath:schema-workbench.sql", "classpath:schema-java-course.sql", "classpath:schema-spring-course.sql", "classpath:schema-mysql-course.sql", "classpath:schema-retention.sql"]
       data-locations: ["classpath:data-v1-practice-link-backfill.sql", "classpath:data.sql", "classpath:data-curriculum.sql", "classpath:data-v1.sql", "classpath:data-v1-concepts.sql", "classpath:data-v1-variants.sql", "classpath:data-v1-targeted-practice.sql", "classpath:data-v2-recall.sql", "classpath:data-v2-recall-variants.sql", "classpath:data-v2-recall-coverage.sql"]
   h2:
     console:

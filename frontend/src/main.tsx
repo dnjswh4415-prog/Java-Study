@@ -26,6 +26,7 @@ import { MysqlPlayground } from "./MysqlPlayground";
 import { PerformanceLab } from "./PerformanceLab";
 import { GroundedLearning } from "./GroundedLearning";
 import { AdaptivePath } from "./AdaptivePath";
+import { RetentionLab } from "./RetentionLab";
 import "./style.css";
 function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
@@ -83,6 +84,7 @@ export function App() {
     ["practice", "코딩 연습"],
     ["review", "복습 노트"],
     ["reviews-all", "통합 복습"],
+    ["retention", "누적 인출 시험"],
     ["history", "제출 기록"],
     ["setup", "채점 설정"],
   ];
@@ -284,6 +286,8 @@ export function App() {
                 )
               ) : view === "history" ? (
                 <HistoryView history={history} tasks={catalog.tasks} />
+              ) : view === "retention" ? (
+                <RetentionLab key={id||"all"} initialNode={id} />
               ) : view === "reviews-all" ? (
                 <UnifiedReviews />
               ) : view === "review" ? (
