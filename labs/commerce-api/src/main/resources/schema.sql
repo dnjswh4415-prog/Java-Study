@@ -27,3 +27,9 @@ CREATE TABLE IF NOT EXISTS lab_consumed_refresh (
  refresh_hash VARCHAR(64) PRIMARY KEY, sid VARCHAR(36) NOT NULL,
  FOREIGN KEY(sid) REFERENCES lab_auth_sessions(sid)
 );
+
+CREATE TABLE IF NOT EXISTS lab_pg_intents (
+ order_id BIGINT PRIMARY KEY, provider_order_id VARCHAR(64) NOT NULL UNIQUE, payment_key VARCHAR(200) UNIQUE,
+ amount BIGINT NOT NULL CHECK(amount>0), state VARCHAR(20) NOT NULL CHECK(state IN ('PREPARED','PENDING','DONE')),
+ FOREIGN KEY(order_id) REFERENCES lab_orders(id)
+);

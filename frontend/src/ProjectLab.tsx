@@ -5,7 +5,7 @@ const stages=[
  {title:"회원·JWT 인증과 인가",why:"비밀번호는 저장용 해시가 필요하고 로그인 여부와 권한은 별개입니다.",task:"회원 등록 후 로그인, USER의 관리자 상품 요청과 타인의 주문 조회를 검증합니다. 토큰을 변조했을 때 거절되는 이유를 설명하세요.",test:"authValidationAndOwnership",concepts:["s-security","s-validation","s-ioc"]},
  {title:"상품 관리와 페이징",why:"데이터 무결성과 결정적 정렬을 보장하면서 이력을 유지합니다.",task:"관리자 등록·수정·비활성화와 정렬된 페이지 조회를 검증합니다. AI가 물리 삭제를 제안하면 과거 주문 참조를 확인하세요.",test:"productLifecycleAndPage",concepts:["m-design","m-index","s-layers"]},
  {title:"주문 멱등성과 동시 재고",why:"네트워크 재전송과 동시 요청이 재고를 중복 차감하면 안 됩니다.",task:"같은 키·다른 내용, 서로 다른 사용자, 품절 조건을 확인하세요. 실제 MySQL에서 발견한 교착은 READ COMMITTED 및 회원→상품 잠금 순서로 보완했습니다. 격리 수준과 잠금 범위를 구분하고 503 재시도 처리를 확인하세요.",test:"concurrentOrdersCannotOversell",concepts:["advanced-concurrency","m-locking","s-transaction"]},
- {title:"모의 결제와 트랜잭션 실패",why:"결제 금액과 주문 상태가 어긋나면 데이터 정합성이 깨집니다.",task:"다른 결제 금액, 재전송, 저장 중간 예외, 재시도 뒤 실제 DB 상태를 비교하세요. 이 실험은 외부 PG 결제의 원자성을 보장하지 않습니다.",test:"orderAndPaymentIdempotencyAndRollback",concepts:["s-transaction","m-transaction","deep-exception-boundaries"]},
+ {title:"모의 결제와 트랜잭션 실패",why:"결제 금액과 주문 상태가 어긋나면 데이터 정합성이 깨집니다.",task:"다른 결제 금액, 재전송, 저장 중간 예외, 재시도 뒤 실제 DB 상태를 비교하세요. 이 실험은 외부 PG 결제의 원자성을 보장하지 않습니다. 별도 Toss 테스트 API에서는 승인 전 intent 저장, 실패 후 조회로 정합성을 검증합니다.",test:"orderAndPaymentIdempotencyAndRollback",concepts:["s-transaction","m-transaction","deep-exception-boundaries"]},
  {title:"DB 제약과 AI 생성 코드 검증",why:"애플리케이션 검증만으로 모든 DB 쓰기 경로의 불변식을 보장하기 어렵습니다.",task:"음수 재고와 존재하지 않는 외래키를 실제 DB에 입력해 실패하는지 확인합니다. 테스트를 고치지 않고 구현을 한 부분씩 바꾸고 다시 검증하세요.",test:"databaseConstraintsAreReal",concepts:["advanced-testing","m-design","m-dml"]}
 ];
 export function ProjectLab(){

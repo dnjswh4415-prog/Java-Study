@@ -19,8 +19,9 @@ public class CommerceService {
  private final PasswordEncoder passwords;
  private final AuthSessions sessions;
  private final PaymentEvents events;
+ private final TossTestGateway pg;
  private final String dummyHash;
- public CommerceService(JdbcTemplate db,PasswordEncoder passwords,AuthSessions sessions,PaymentEvents events){this.db=db;this.passwords=passwords;this.sessions=sessions;this.events=events;dummyHash=passwords.encode("not-an-account-password");}
+ public CommerceService(JdbcTemplate db,PasswordEncoder passwords,AuthSessions sessions,PaymentEvents events,TossTestGateway pg){this.db=db;this.passwords=passwords;this.sessions=sessions;this.events=events;this.pg=pg;dummyHash=passwords.encode("not-an-account-password");}
  private long insert(String sql,Object... args){
   var key=new GeneratedKeyHolder();
   db.update(c->{var s=c.prepareStatement(sql,Statement.RETURN_GENERATED_KEYS);for(int i=0;i<args.length;i++)s.setObject(i+1,args[i]);return s;},key);
@@ -72,6 +73,7 @@ public class CommerceService {
  @Transactional(isolation=Isolation.READ_COMMITTED) public Payment pay(long member,long orderId,Pay r){
   lockMember(member);
   var o=first(db.query("SELECT * FROM lab_orders WHERE member_id=? AND id=? FOR UPDATE",ORDERS,member,orderId));
+  if(pg.enabled()||db.queryForObject("SELECT COUNT(*) FROM lab_pg_intents WHERE order_id=?",Integer.class,orderId)>0)throw conflict("PG 주문은 모의 결제로 완료할 수 없습니다.");
   if(o.total()!=r.amount())throw conflict("결제 금액 불일치");
   var prior=db.query("SELECT * FROM lab_payments WHERE member_id=? AND request_key=?",PAYMENTS,member,r.requestKey());
   if(!prior.isEmpty()){var p=prior.getFirst();if(p.orderId()!=orderId||p.amount()!=r.amount())throw conflict("결제 키 재사용");return p;}
