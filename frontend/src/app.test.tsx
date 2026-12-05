@@ -301,3 +301,17 @@ it("requires disposable SQL consent and clears observations on edit",async()=>{
  fireEvent.change(input,{target:{value:"SELECT 1;"}});
  expect(screen.queryByText("실행 성공")).not.toBeInTheDocument();
 });
+
+it("calculates a prerequisite path only on click and exposes linked evidence",async()=>{
+ location.hash="#/adaptive-path";
+ const t={id:"s-ioc",domain:"SPRING",title:"IoC 목표",status:"UNOBSERVED",priority:3};
+ const step={...t,distance:0,why:"학습 이유",application:"실무",aiEra:"AI 검증",href:"#/spring/ioc",next:{label:"개념 학습",href:"#/spring/ioc",reason:"미평가"},requiredBy:[],prerequisites:[],modes:[],sources:[{id:"S62-DI",title:"생성자 주입",version:"Spring 6.2",evidence:"생성자 근거",practice:"실습",url:"https://docs.spring.io/"}],sourceUrl:"https://docs.spring.io/"};
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/adaptive-path")?{targets:[t],recommended:[t],edgeCount:1,asOf:"2026-12-05T12:00:00"}:url.includes("/adaptive-path/s-ioc?")?{asOf:"2026-12-05T12:00:00",target:"s-ioc",depth:4,discovered:1,steps:[step],skipped:[],beyondDepth:[]}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const calculate=await screen.findByRole("button",{name:"학습 경로 계산"});
+ expect(fetcher.mock.calls.filter(([url])=>url.includes("/adaptive-path/s-ioc?"))).toHaveLength(0);
+ fireEvent.click(calculate);
+ expect(await screen.findByText("나에게 필요한 학습 순서")).toBeInTheDocument();
+ expect(screen.getByRole("link",{name:"개념 학습 →"})).toHaveAttribute("href","#/spring/ioc");
+ expect(screen.getByText("관련 공식 근거 1개 (AI 호출 없음)")).toBeInTheDocument();
+});

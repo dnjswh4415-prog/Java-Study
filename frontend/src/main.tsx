@@ -25,7 +25,9 @@ import { UnifiedReviews } from "./UnifiedReviews";
 import { MysqlPlayground } from "./MysqlPlayground";
 import { PerformanceLab } from "./PerformanceLab";
 import { GroundedLearning } from "./GroundedLearning";
+import { AdaptivePath } from "./AdaptivePath";
 import "./style.css";
+function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
 export function App() {
   const [route, setRoute] = useState(location.hash.slice(2) || "home");
@@ -77,6 +79,7 @@ export function App() {
     ["mysql-lab", "MySQL 자유 실험실"],
     ["performance", "JVM·동시성 실험"],
     ["grounded", "공식 근거 학습실"],
+    ["adaptive-path", "나의 학습 경로"],
     ["practice", "코딩 연습"],
     ["review", "복습 노트"],
     ["reviews-all", "통합 복습"],
@@ -204,8 +207,10 @@ export function App() {
                 </>
               ) : view === "insights" ? (
                 <LearningInsights />
+              ) : view === "adaptive-path" ? (
+                <AdaptivePath key={id||"all"} initialTarget={id} />
               ) : view === "grounded" ? (
-                <GroundedLearning />
+                <GroundedLearning key={route} initialDomain={id} initialQuestion={safeDecode(route.split("/")[2]||"")} />
               ) : view === "performance" ? (
                 <PerformanceLab />
               ) : view === "mysql-lab" ? (

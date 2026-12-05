@@ -24,10 +24,10 @@ public class GroundedLearningSearch {
  public Search search(String domain,String query){
   if(!Set.of("JAVA","SPRING","MYSQL").contains(domain)||query==null||query.isBlank()||query.length()>500)throw new ResponseStatusException(BAD_REQUEST);
   String q=normalize(query);
-  if(outside(domain,q))return new Search("grounded-v1","OUT_OF_SCOPE",List.of(),"선택한 기술·버전의 범위를 벗어나는 표현입니다. 비교 질문은 분야를 나눠 확인하세요.");
+  if(outside(domain,q))return new Search("grounded-v2","OUT_OF_SCOPE",List.of(),"선택한 기술·버전의 범위를 벗어나는 표현입니다. 비교 질문은 분야를 나눠 확인하세요.");
   var hits=cards.stream().filter(c->c.domain().equals(domain)).map(c->new Hit(c,c.aliases().stream().filter(a->match(q,normalize(a))).mapToInt(a->Math.min(12,normalize(a).length()+2)).sum()))
    .filter(h->h.score()>0).sorted(Comparator.comparingInt(Hit::score).reversed().thenComparing(h->h.card().id())).limit(3).map(Hit::card).toList();
-  return new Search("grounded-v1",hits.isEmpty()?"NO_MATCH":"MATCH",hits,hits.isEmpty()?"현재 등록된 공식 문서 요약에서 근거를 찾지 못했습니다. AI를 호출하지 않습니다.":"공식 문서에 연결된 편집 요약이며 전체 문서나 의미적 충분성의 증명은 아닙니다.");
+  return new Search("grounded-v2",hits.isEmpty()?"NO_MATCH":"MATCH",hits,hits.isEmpty()?"현재 등록된 공식 문서 요약에서 근거를 찾지 못했습니다. AI를 호출하지 않습니다.":"공식 문서에 연결된 편집 요약이며 전체 문서나 의미적 충분성의 증명은 아닙니다.");
  }
  public List<Card> domainCards(String domain){return cards.stream().filter(c->c.domain().equals(domain)).toList();}
  public Optional<Card> card(String id){return cards.stream().filter(c->c.id().equals(id)).findFirst();}
