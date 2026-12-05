@@ -30,3 +30,6 @@ GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,DROP,REFERENCES ON course_mutation.* TO
 CREATE DATABASE course_jpa;
 CREATE USER 'course_jpa'@'%' IDENTIFIED BY 'course-jpa-local-only';
 GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,DROP,ALTER,INDEX,REFERENCES ON course_jpa.* TO 'course_jpa'@'%';
+
+USE course_lab;
+CREATE TABLE load_stock(id INT PRIMARY KEY, quantity INT NOT NULL CHECK(quantity>=0)) ENGINE=InnoDB;

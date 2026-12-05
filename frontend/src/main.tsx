@@ -23,6 +23,7 @@ import { SpringCourse } from "./SpringCourse";
 import { MysqlCourse } from "./MysqlCourse";
 import { UnifiedReviews } from "./UnifiedReviews";
 import { MysqlPlayground } from "./MysqlPlayground";
+import { PerformanceLab } from "./PerformanceLab";
 import "./style.css";
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
 export function App() {
@@ -73,6 +74,7 @@ export function App() {
     ["spring", "Spring Boot 학습실"],
     ["mysql", "MySQL 학습실"],
     ["mysql-lab", "MySQL 자유 실험실"],
+    ["performance", "JVM·동시성 실험"],
     ["practice", "코딩 연습"],
     ["review", "복습 노트"],
     ["reviews-all", "통합 복습"],
@@ -200,6 +202,8 @@ export function App() {
                 </>
               ) : view === "insights" ? (
                 <LearningInsights />
+              ) : view === "performance" ? (
+                <PerformanceLab />
               ) : view === "mysql-lab" ? (
                 <MysqlPlayground />
               ) : view === "mysql" ? (
