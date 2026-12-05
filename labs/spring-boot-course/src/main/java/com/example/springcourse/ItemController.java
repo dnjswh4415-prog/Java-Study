@@ -9,7 +9,7 @@ public class ItemController {
     private final ItemService service;
     public ItemController(ItemService service){this.service=service;}
     @GetMapping("/{id}") public ItemView get(@PathVariable long id){return service.get(id);}
-    @GetMapping public ItemPage list(@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="10") int size){return service.list(page,size);}
+    @GetMapping public ItemPage list(@RequestParam(defaultValue="0") int page,@RequestParam(required=false) Integer size){return service.list(page,size);}
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
     public ItemView create(@Valid @RequestBody CreateItem input){return service.create(input.name(),input.quantity());}
     @PostMapping("/{id}/reserve")

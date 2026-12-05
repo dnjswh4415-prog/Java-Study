@@ -132,7 +132,7 @@
     ],
     "correct": 0,
     "explanation": "같은 트랜잭션의 DB 변경은 기본 롤백 규칙에 따라 되돌아갑니다. 외부 시스템은 별도입니다.",
-    "exercise": "RollbackLabTest에서 예외를 주입해 재고가 원래 값인지 확인합니다. 프록시와 일반 객체 호출 차이를 설명하세요.",
+    "exercise": "RollbackLabTest는 SQL flush 후 예외를 주입하고 DB를 재조회해 롤백을 관찰합니다. defaultProxyDoesNotInterceptSelfInvocation으로 외부 호출과 자기 호출의 실제 트랜잭션 상태를 비교하세요.",
     "verify": "RollbackLabTest",
     "sourceUrl": "https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/annotations.html",
     "revision": "spring-boot-3.5-v1"
@@ -224,7 +224,7 @@
     ],
     "correct": 0,
     "explanation": "안정적 정렬과 제한된 조회는 기본입니다. 데이터 변경이나 offset 비용은 별도 문제입니다.",
-    "exercise": "paginationIsBoundedAndOrdered 테스트에서 페이지 0, 1의 ID를 비교하고 제한보다 큰 size를 요청하세요. 이후 MySQL에서 실행 계획을 검증할 가설을 적으세요.",
+    "exercise": "paginationIsBoundedAndOrdered 테스트에서 페이지 0, 1의 ID를 비교하고 제한보다 큰 size를 요청하세요. 이후 MySQL에서 실행 계획을 검증할 가설을 적으세요. 설정 상한을 낮췄을 때 size를 생략한 요청도 유효한지 확인하세요.",
     "verify": "SpringLabTest#paginationIsBoundedAndOrdered",
     "sourceUrl": "https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/query-methods.html",
     "revision": "spring-boot-3.5-v1"

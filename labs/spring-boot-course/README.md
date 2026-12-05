@@ -17,3 +17,5 @@ From repository root: `mvn -f labs/spring-boot-course/pom.xml test`. Open this p
 | Performance | SpringLabTest#paginationIsBoundedAndOrdered: page bounds and stable sort |
 
 The successful reservation test observes both stock and audit persistence. The rollback test mocks the audit failure while using real JPA. The two app contexts are separate; DB is disposable. The default CSRF protection is on. For optional local server run, set LAB_DEMO_PASSWORD to a temporary password (otherwise random), and run `mvn -f labs/spring-boot-course/pom.xml spring-boot:run`. GET http://127.0.0.1:8082/api/items is public; mutations require admin Basic credentials plus CSRF; automated MockMvc exercises handle the latter. Do not expose the server or reuse the password elsewhere. This is not a browser code execution system; CI runs only repository reference tests.
+
+RollbackLabTest forces the JPA UPDATE with flush, observes it through JDBC within the same transaction, injects an exception, then verifies the restored quantity outside that transaction. A separate probe compares external proxy calls with self-invocation. The rollback context has an independent in-memory database.

@@ -12,9 +12,10 @@ public class ItemService {
     }
     @Transactional public ItemView create(String name,int quantity){return ItemView.from(repository.save(new Item(name,quantity)));}
     @Transactional(readOnly=true) public ItemView get(long id){return ItemView.from(find(id));}
-    @Transactional(readOnly=true) public ItemPage list(int page,int size){
-        if(page<0||size<1||size>settings.maxPageSize())throw new IllegalArgumentException("Invalid page");
-        var p=repository.findAll(PageRequest.of(page,size,Sort.by("id")));
+    @Transactional(readOnly=true) public ItemPage list(int page,Integer size){
+        int limit=size==null?Math.min(10,settings.maxPageSize()):size;
+        if(page<0||limit<1||limit>settings.maxPageSize())throw new IllegalArgumentException("Invalid page");
+        var p=repository.findAll(PageRequest.of(page,limit,Sort.by("id")));
         return new ItemPage(p.getContent().stream().map(ItemView::from).toList(),p.getNumber(),p.getTotalElements());
     }
     @Transactional public ItemView rename(long id,String name){

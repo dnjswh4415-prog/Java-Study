@@ -60,5 +60,6 @@ class SpringLabTest {
         mvc.perform(get("/api/items").param("page","1").param("size","2")).andExpect(status().isOk())
           .andExpect(jsonPath("$.items[0].id").value(c)).andExpect(jsonPath("$.items.length()").value(1));
         mvc.perform(get("/api/items").param("size","3")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/items")).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
     }
 }
