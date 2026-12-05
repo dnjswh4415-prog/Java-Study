@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:33316/course_commerce?useSSL=false&allowPublicKeyRetrieval=true&connectTimeout=5000&socketTimeout=15000
+    username: course_commerce
+    password: course-commerce-local-only
+  sql:
+    init:
+      mode: always

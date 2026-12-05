@@ -1,0 +1,14 @@
+server:
+  address: 127.0.0.1
+  port: 8082
+spring:
+  datasource:
+    url: jdbc:h2:file:./commerce-lab-db;MODE=MySQL;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ''
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: false
