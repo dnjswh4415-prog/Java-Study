@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
@@ -51,6 +52,14 @@ public class OllamaClient {
     public String model() { return model; }
 
     public String explain(String system, String prompt) {
+        return explain(system, prompt, false);
+    }
+
+    public String explainCourse(String system, String prompt) {
+        return explain(system, prompt, true);
+    }
+
+    private String explain(String system, String prompt, boolean structured) {
         if (!ready()) {
             throw new ResponseStatusException(SERVICE_UNAVAILABLE, "로컬 AI가 꺼져 있거나 모델 설정이 올바르지 않습니다.");
         }
@@ -59,23 +68,26 @@ public class OllamaClient {
                     "로컬 모델이 다른 요청을 처리 중입니다.");
         }
         try {
-            JsonNode response = client.post().uri("/api/chat")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of(
+            Map<String, Object> request = new HashMap<>(Map.of(
                             "model", model,
                             "stream", false,
                             "think", false,
                             "keep_alive", "5m",
-                            "options", Map.of("num_ctx", 4096, "num_predict", 600, "temperature", 0.3),
+                            "options", Map.of("num_ctx", structured ? 8192 : 4096,
+                                    "num_predict", structured ? 1500 : 600, "temperature", 0.3),
                             "messages", List.of(
                                     Map.of("role", "system", "content", system),
-                                    Map.of("role", "user", "content", prompt))))
+                                    Map.of("role", "user", "content", prompt))));
+            if (structured) request.put("format", "json");
+            JsonNode response = client.post().uri("/api/chat")
+                    .contentType(MediaType.APPLICATION_JSON).body(request)
                     .retrieve().body(JsonNode.class);
-            if (response == null || !response.path("done").asBoolean(false)) {
+            if (response == null || !response.path("done").asBoolean(false)
+                    || (structured && "length".equals(response.path("done_reason").asText()))) {
                 throw new ResponseStatusException(BAD_GATEWAY, "로컬 모델 응답이 완료되지 않았습니다.");
             }
             String text = response.path("message").path("content").asText("").strip();
-            if (text.isEmpty() || text.length() > 4000) {
+            if (text.isEmpty() || text.length() > (structured ? 8500 : 4000)) {
                 throw new ResponseStatusException(BAD_GATEWAY, "로컬 모델의 텍스트 응답을 사용할 수 없습니다.");
             }
             return text;
