@@ -37,7 +37,7 @@ function render(session){
       const heading=document.createElement('h3');heading.textContent=`${item.topicTitle} / ${item.conceptTitle} · ${item.correct?'정답':'복습 권장'}`;
       const detail=document.createElement('p');detail.textContent=`내 답 ${item.selectedChoice}번 · 정답 ${item.correctChoice}번\n${item.explanation}`;
       detail.style.whiteSpace='pre-wrap';const link=document.createElement('a');
-      link.href=`/?practice=${encodeURIComponent(item.practiceQuestionId)}`;link.textContent='관련 연습 (동일 개념 보장 아님) →';
+      link.href=`/index.html?practice=${encodeURIComponent(item.practiceQuestionId)}`;link.textContent='관련 연습 (동일 개념 보장 아님) →';
       const exposure=document.createElement('p');
       exposure.textContent=item.priorExposureCount==null
         ? '이전 노출 횟수: 기록 없음 (이전 형식의 진단)'

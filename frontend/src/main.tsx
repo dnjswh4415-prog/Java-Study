@@ -18,6 +18,7 @@ import {
   Draft,
 } from "./api";
 import { CodeCoach } from "./CodeCoach";
+import { LearningInsights } from "./LearningInsights";
 import "./style.css";
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
 export function App() {
@@ -63,6 +64,7 @@ export function App() {
     task = catalog?.tasks.find((x) => x.id === Number(id));
   const nav = [
     ["home", "오늘의 학습"],
+    ["insights", "내 학습 분석"],
     ["books", "개념서"],
     ["practice", "코딩 연습"],
     ["review", "복습 노트"],
@@ -178,6 +180,7 @@ export function App() {
                       </p>
                     </section>
                   </div>
+                  <section className="card insight-home"><h2>내 학습 기록에서 다음 공부 찾기</h2><p>최근 오답, 인출 자기평가, 코딩 결과와 복습 기한을 함께 확인하세요.</p><a className="button" href="#/insights">내 학습 분석 열기 →</a></section>
                   <h2>개념과 실습을 함께</h2>
                   <LessonGrid lessons={catalog.lessons} progress={progress} />
                   <p className="notice">
@@ -186,6 +189,8 @@ export function App() {
                     작성·저장할 수 있습니다.
                   </p>
                 </>
+              ) : view === "insights" ? (
+                <LearningInsights />
               ) : view === "books" ? (
                 lesson ? (
                   <Reader

@@ -187,3 +187,29 @@ it("requires a deliberate local AI request, preserves code, and clears stale exp
   expect(screen.queryByText("AI 코드의 반례를 검사")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "AI 코드 코치 열기" })).toBeInTheDocument();
 });
+
+it("shows learning evidence without invented scores and filters by domain", async ()=>{
+  location.hash="#/insights";
+  const next={label:"직접 구현",href:"#/practice/1101",reason:"코딩 미통과 신호"};
+  const javaConcept={key:"JAVA_EQUALS",domain:"JAVA",title:"문자열 근거",read:false,olderSubmissions:0,modes:[{mode:"CODING",label:"코딩 제출",events:2,distinctItems:1,unresolvedItems:1,unknownItems:0,due:false,latestOutcome:"NOT_PASS",latestAt:"2026-12-05T10:00:00"}],status:"REVISIT",priority:0,next,whyLearn:"값 비교",application:"상품 비교",aiEra:"AI 코드 검증"};
+  const dbConcept={...javaConcept,key:"DB_HAVING",domain:"DB",title:"집계 근거",modes:[],status:"UNOBSERVED",priority:3};
+  const counts={practiceAttempts:0,diagnosticItems:0,recallAssessments:0,codingSubmissions:2,readingMarks:0,conceptAiQuestions:0,courseAiQuestions:0,attemptAiExplanations:0,legacyCodingSubmissions:0};
+  vi.stubGlobal("fetch",vi.fn(async(url:string)=>{
+    const data=url.endsWith("/insights")?{asOf:"2026-12-05T10:00:00",counts,concepts:[javaConcept,dbConcept],recommendations:[javaConcept]}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[];
+    return new Response(JSON.stringify(data),{status:200});
+  }));
+  render(<App/>);
+  expect(await screen.findByText("집계 근거")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("학습 분야"),{target:{value:"JAVA"}});
+  expect(screen.queryByText("집계 근거")).not.toBeInTheDocument();
+  expect(screen.getAllByText("문자열 근거").length).toBe(2);
+  expect(screen.getAllByRole("link",{name:/직접 구현/})[0]).toHaveAttribute("href","#/practice/1101");
+  expect(screen.getByText(/기록 2건 · 최근 항목 1개/)).toBeInTheDocument();
+});
+it("does not replace a failed insights request with an empty learner profile",async()=>{
+  location.hash="#/insights";
+  vi.stubGlobal("fetch",vi.fn(async(url:string)=>url.endsWith("/insights")?new Response("",{status:503}):new Response(JSON.stringify(url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]),{status:200})));
+  render(<App/>);
+  expect(await screen.findByText(/학습 기록을 불러오지 못했습니다/)).toBeInTheDocument();
+  expect(screen.queryByText("학습 활동 기록")).not.toBeInTheDocument();
+});
