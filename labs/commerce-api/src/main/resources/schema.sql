@@ -17,3 +17,19 @@ CREATE TABLE IF NOT EXISTS lab_payments(
  member_id BIGINT NOT NULL, request_key VARCHAR(80) NOT NULL,
  amount BIGINT NOT NULL CHECK(amount>0), UNIQUE(member_id,request_key), FOREIGN KEY(member_id) REFERENCES lab_members(id), FOREIGN KEY(order_id) REFERENCES lab_orders(id)
 );
+
+CREATE TABLE IF NOT EXISTS lab_auth_sessions (
+ sid VARCHAR(36) PRIMARY KEY, member_id BIGINT NOT NULL, refresh_hash VARCHAR(64) NOT NULL UNIQUE,
+ generation INT NOT NULL, expires_at BIGINT NOT NULL, revoked BOOLEAN NOT NULL,
+ FOREIGN KEY(member_id) REFERENCES lab_members(id)
+);
+CREATE TABLE IF NOT EXISTS lab_consumed_refresh (
+ refresh_hash VARCHAR(64) PRIMARY KEY, sid VARCHAR(36) NOT NULL,
+ FOREIGN KEY(sid) REFERENCES lab_auth_sessions(sid)
+);
+
+CREATE TABLE IF NOT EXISTS lab_pg_intents (
+ order_id BIGINT PRIMARY KEY, provider_order_id VARCHAR(64) NOT NULL UNIQUE, payment_key VARCHAR(200) UNIQUE,
+ amount BIGINT NOT NULL CHECK(amount>0), state VARCHAR(20) NOT NULL CHECK(state IN ('PREPARED','PENDING','DONE')),
+ FOREIGN KEY(order_id) REFERENCES lab_orders(id)
+);

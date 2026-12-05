@@ -32,7 +32,8 @@ public class OpenAiGateway implements AgentGateway {
 
     @Override public boolean ready() { return !apiKey.isBlank() && !model.isBlank(); }
 
-    @Override public String respond(String instructions, String prompt) {
+    @Override public String respond(String instructions, String prompt) {return respondWithUsage(instructions,prompt).text();}
+    public ModelReply respondWithUsage(String instructions,String prompt){
         if (!ready()) throw new ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
                 "GPT 설정이 완료되지 않았습니다.");
         try {
@@ -41,7 +42,7 @@ public class OpenAiGateway implements AgentGateway {
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(request(model, instructions, prompt))
                     .retrieve().body(JsonNode.class);
-            return parseResponse(response);
+            return ModelReply.cloud(parseResponse(response),response);
         } catch (RestClientException ex) {
             // Do not propagate HTTP bodies, provider errors, or credentials to the UI/log.
             throw new ResponseStatusException(BAD_GATEWAY, "GPT 요청에 실패했습니다. 설정과 모델 사용 권한을 확인해 주세요.");

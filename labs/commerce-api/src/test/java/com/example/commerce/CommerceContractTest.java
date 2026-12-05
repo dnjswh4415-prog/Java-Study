@@ -20,12 +20,14 @@ class CommerceContractTest{
  @Autowired javax.sql.DataSource source;
  @Autowired MockMvc mvc;@Autowired ObjectMapper mapper;@Autowired JdbcTemplate db;@Autowired PasswordEncoder encoder;@Autowired CommerceService service;
  @MockitoBean PaymentEvents events;
+ @MockitoBean TossTestGateway pg;
+ @Autowired PgPaymentService pgService;
  @BeforeEach void reset()throws Exception{
   try(var c=source.getConnection()){
    String url=c.getMetaData().getURL();
    if(!(url.startsWith("jdbc:h2:mem:commerce-contract")||url.startsWith("jdbc:mysql://127.0.0.1:33316/course_commerce")&&"course_commerce".equals(c.getCatalog())))throw new IllegalStateException("Refuse to reset non-lab database: "+url);
   }
-  db.update("DELETE FROM lab_payments");db.update("DELETE FROM lab_orders");db.update("DELETE FROM lab_products");db.update("DELETE FROM lab_members");
+  db.update("DELETE FROM lab_pg_intents");db.update("DELETE FROM lab_payments");db.update("DELETE FROM lab_orders");db.update("DELETE FROM lab_products");db.update("DELETE FROM lab_consumed_refresh");db.update("DELETE FROM lab_auth_sessions");db.update("DELETE FROM lab_members");
   db.update("INSERT INTO lab_members(username,password_hash,display_name,role) VALUES('lab_admin',?,'Admin','ADMIN')",encoder.encode("admin-pass-123"));
  }
  String register(String user)throws Exception{
@@ -59,6 +61,22 @@ class CommerceContractTest{
   mvc.perform(get("/api/orders/"+o).header("Authorization",other)).andExpect(status().isNotFound());
   mvc.perform(post("/api/orders/"+o+"/pay").header("Authorization",other).contentType("application/json").content(payment("x",1000))).andExpect(status().isNotFound());
   mvc.perform(post("/api/orders").header("Authorization",user).contentType("application/json").content(order(p,0,"invalid"))).andExpect(status().isBadRequest());
+ }
+ @Test void refreshRotatesAndReuseRevokesFamily()throws Exception{
+  register("alice");
+  var login=mvc.perform(post("/api/auth/login").contentType("application/json").content("{\"username\":\"alice\",\"password\":\"pass12345\"}")).andExpect(status().isOk()).andReturn();
+  var a=mapper.readTree(login.getResponse().getContentAsString());String old=a.path("refreshToken").asText();
+  var body=mapper.writeValueAsString(Map.of("refreshToken",old));
+  var next=mvc.perform(post("/api/auth/refresh").contentType("application/json").content(body)).andExpect(status().isOk()).andReturn();
+  var b=mapper.readTree(next.getResponse().getContentAsString());assertNotEquals(old,b.path("refreshToken").asText());
+  mvc.perform(get("/api/members/me").header("Authorization","Bearer "+a.path("accessToken").asText())).andExpect(status().isUnauthorized());
+  mvc.perform(get("/api/members/me").header("Authorization","Bearer "+b.path("accessToken").asText())).andExpect(status().isOk());
+  mvc.perform(post("/api/auth/refresh").contentType("application/json").content(body)).andExpect(status().isUnauthorized());
+  mvc.perform(get("/api/members/me").header("Authorization","Bearer "+b.path("accessToken").asText())).andExpect(status().isUnauthorized());
+  assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM lab_auth_sessions WHERE refresh_hash=?",Integer.class,old));
+  String fresh=login("alice","pass12345");
+  mvc.perform(post("/api/auth/logout").header("Authorization",fresh)).andExpect(status().isNoContent());
+  mvc.perform(get("/api/members/me").header("Authorization",fresh)).andExpect(status().isUnauthorized());
  }
  @Test void productLifecycleAndPage()throws Exception{
   var admin=login("lab_admin","admin-pass-123");var u=register("alice");long p=product(admin,5);
@@ -106,6 +124,23 @@ class CommerceContractTest{
    var a=pool.submit(work);var b=pool.submit(work);start.countDown();assertEquals(a.get(15,TimeUnit.SECONDS),b.get(15,TimeUnit.SECONDS));
   }
   assertEquals(3,db.queryForObject("SELECT stock FROM lab_products WHERE id=?",Integer.class,p));assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM lab_orders",Integer.class));
+ }
+ @Test void pgUncertainResultReconcilesWithoutDuplicatePayment()throws Exception{
+  when(pg.enabled()).thenReturn(true);
+  var u=register("alice");long p=product(login("lab_admin","admin-pass-123"),5);long order=place(u,p,2,"pg-order");
+  long member=db.queryForObject("SELECT id FROM lab_members WHERE username='alice'",Long.class);
+  var prepared=pgService.prepare(member,order);assertEquals(2000,prepared.amount());
+  assertThrows(org.springframework.web.server.ResponseStatusException.class,()->pgService.confirm(member,order,prepared.orderId(),"pay-key",1999));verify(pg,never()).confirm(anyString(),anyString(),anyLong());
+  when(pg.confirm(prepared.orderId(),"pay-key",2000)).thenThrow(TossTestGateway.unknown());
+  assertThrows(org.springframework.web.server.ResponseStatusException.class,()->pgService.confirm(member,order,prepared.orderId(),"pay-key",2000));
+  assertEquals("PENDING",db.queryForObject("SELECT status FROM lab_orders WHERE id=?",String.class,order));
+  assertEquals("PENDING",db.queryForObject("SELECT state FROM lab_pg_intents WHERE order_id=?",String.class,order));
+  assertThrows(org.springframework.web.server.ResponseStatusException.class,()->service.pay(member,order,new CommerceController.Pay("fake",2000L)));
+  when(pg.lookup("pay-key")).thenReturn(new TossTestGateway.Approval(prepared.orderId(),"pay-key",2001,"DONE"));
+  assertThrows(org.springframework.web.server.ResponseStatusException.class,()->pgService.reconcile(member,order));
+  when(pg.lookup("pay-key")).thenReturn(new TossTestGateway.Approval(prepared.orderId(),"pay-key",2000,"DONE"));
+  assertEquals("DONE",pgService.reconcile(member,order).state());assertEquals("DONE",pgService.reconcile(member,order).state());
+  assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM lab_payments",Integer.class));assertEquals("PAID",db.queryForObject("SELECT status FROM lab_orders WHERE id=?",String.class,order));
  }
  @Test void databaseConstraintsAreReal(){
   var check=assertThrows(org.springframework.dao.DataAccessException.class,()->db.update("INSERT INTO lab_products(sku,name,price,stock,active) VALUES('bad','bad',1,-1,TRUE)"));

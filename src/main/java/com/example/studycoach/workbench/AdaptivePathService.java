@@ -13,6 +13,8 @@ public class AdaptivePathService {
  private final LearningInsightsService insights;
  private final GroundedLearningSearch evidence;
  private final RetentionService retention;
+ @org.springframework.beans.factory.annotation.Autowired private org.springframework.jdbc.core.JdbcTemplate personalDb;
+ private final Object personalLock=new Object();
  private static final List<OptionalEdge> OPTIONAL=List.of(
   new OptionalEdge("s-ioc","advanced-strategy","구현 교체가 어려울 때 전략 객체 주입을 추가로 검증합니다."),
   new OptionalEdge("s-jpa","m-join","관계 조회가 어려울 때 실제 조인 행을 확인합니다."),
@@ -52,11 +54,26 @@ public class AdaptivePathService {
  }
  private Map<String,Node> effective(Map<String,LearningInsightsService.Concept> records,Map<String,Integer> lapses){
   // Activate only curated optional links. Failure correlation is not a causal discovery.
-  return overlay(OPTIONAL.stream().filter(e->{
+  var selected=new ArrayList<>(OPTIONAL.stream().filter(e->{
    var c=records.get(graph.get(e.prerequisite()).insightKey());
    return lapses.getOrDefault(e.prerequisite(),0)>=2&&c!=null&&c.status().equals("REVISIT");
   }).toList());
+  for(var edge:personalEdges())if(selected.stream().noneMatch(e->e.target().equals(edge.target())&&e.prerequisite().equals(edge.prerequisite())))selected.add(edge);
+  return overlay(selected);
  }
+ private List<OptionalEdge> personalEdges(){return personalDb==null?List.of():personalDb.query("SELECT target_id,prerequisite_id,reason FROM personal_prerequisites ORDER BY target_id,prerequisite_id",(rs,n)->new OptionalEdge(rs.getString(1),rs.getString(2),rs.getString(3)));}
+ public void adopt(String target,String prerequisite,String reason){
+  synchronized(personalLock){
+   var all=new ArrayList<>(OPTIONAL);all.addAll(personalEdges());
+   if(!graph.containsKey(target)||!graph.containsKey(prerequisite)||target.equals(prerequisite)||graph.get(target).prerequisites().stream().anyMatch(e->e.id().equals(prerequisite))||all.stream().anyMatch(e->e.target().equals(target)&&e.prerequisite().equals(prerequisite)))throw new ResponseStatusException(CONFLICT,"이미 연결되었거나 잘못된 관계");
+   all.add(new OptionalEdge(target,prerequisite,reason));
+   try{validate(overlay(all));}catch(IllegalStateException e){throw new ResponseStatusException(CONFLICT,"순환 관계를 만들 수 없습니다.");}
+   personalDb.update("INSERT INTO personal_prerequisites(target_id,prerequisite_id,reason) VALUES(?,?,?)",target,prerequisite,reason);
+  }
+ }
+ public void removePersonal(String target,String prerequisite){synchronized(personalLock){personalDb.update("DELETE FROM personal_prerequisites WHERE target_id=? AND prerequisite_id=?",target,prerequisite);}}
+ public List<Personal> personal(){return personalEdges().stream().map(e->new Personal(e.target(),e.prerequisite(),e.reason())).toList();}
+ public record Personal(String target,String prerequisite,String reason){}
  static void validateCoverage(ObjectMapper mapper,Map<String,Node> graph)throws IOException{
   var expected=new HashSet<String>();
   try(var in=new ClassPathResource("workbench/catalog.json").getInputStream()){

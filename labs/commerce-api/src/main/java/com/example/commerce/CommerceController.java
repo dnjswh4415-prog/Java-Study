@@ -10,9 +10,12 @@ import java.util.List;
 @RequestMapping("/api")
 public class CommerceController {
  private final CommerceService service;
- public CommerceController(CommerceService service){this.service=service;}
+ private final AuthSessions sessions;
+ public CommerceController(CommerceService service,AuthSessions sessions){this.service=service;this.sessions=sessions;}
  @PostMapping("/auth/register") @ResponseStatus(HttpStatus.CREATED) Member register(@Valid @RequestBody Register r){return service.register(r);}
- @PostMapping("/auth/login") Token login(@Valid @RequestBody Login r){return service.login(r);}
+ @PostMapping("/auth/login") org.springframework.http.ResponseEntity<Token> login(@Valid @RequestBody Login r){return org.springframework.http.ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(service.login(r));}
+ @PostMapping("/auth/refresh") org.springframework.http.ResponseEntity<Token> refresh(@Valid @RequestBody Refresh r){return org.springframework.http.ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(sessions.refresh(r.refreshToken()));}
+ @PostMapping("/auth/logout") @ResponseStatus(HttpStatus.NO_CONTENT) void logout(@AuthenticationPrincipal Jwt jwt){sessions.revoke(jwt);}
  @GetMapping("/members/me") Member me(@AuthenticationPrincipal Jwt jwt){return service.member(id(jwt));}
  @PatchMapping("/members/me") Member profile(@AuthenticationPrincipal Jwt jwt,@Valid @RequestBody Profile r){return service.profile(id(jwt),r.displayName());}
  @PostMapping("/admin/products") @ResponseStatus(HttpStatus.CREATED) Product create(@Valid @RequestBody CreateProduct r){return service.create(r);}
@@ -31,7 +34,8 @@ public class CommerceController {
  public record CreateOrder(@NotNull @Positive Long productId,@NotNull @Min(1) @Max(1000000) Integer quantity,@NotBlank @Pattern(regexp="[a-z0-9_-]{1,80}") String requestKey){}
  public record Pay(@NotBlank @Pattern(regexp="[a-z0-9_-]{1,80}") String requestKey,@NotNull @Positive Long amount){}
  public record Member(long id,String username,String displayName,String role){}
- public record Token(String accessToken,long expiresIn){}
+ public record Refresh(@NotBlank @Pattern(regexp="[A-Za-z0-9_-]{43}") String refreshToken){}
+ public record Token(String accessToken,long expiresIn,String refreshToken){}
  public record Product(long id,String sku,String name,long price,int stock,boolean active){}
  public record Order(long id,long memberId,long productId,int quantity,long unitPrice,long total,String status){}
  public record Payment(long id,long orderId,long amount,String status){}

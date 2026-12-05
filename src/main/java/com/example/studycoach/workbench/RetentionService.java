@@ -80,7 +80,12 @@ public class RetentionService {
   jdbc.update("UPDATE retention_items SET answer=? WHERE session_id=? AND position=?",answer.strip(),id,pos);return session(id);
  }
  @Transactional
- public Session rate(String id,int pos,String rating){
+ public Session rate(String id,int pos,String rating){return rateInternal(id,pos,rating,"SELF");}
+ @Transactional public Session rateFromModel(String id,int pos,String rating){
+  if(!Set.of("AGAIN","HARD").contains(rating))throw bad();
+  return rateInternal(id,pos,rating,"AI_CONSERVATIVE");
+ }
+ private Session rateInternal(String id,int pos,String rating,String origin){
   if(!Set.of("AGAIN","HARD","GOOD").contains(rating))throw bad();
   jdbc.queryForObject("SELECT id FROM retention_write_lock WHERE id=1 FOR UPDATE",Integer.class);
   var item=current(id,pos);if(item.answer()==null)throw conflict();
@@ -90,7 +95,7 @@ public class RetentionService {
   var old=jdbc.queryForObject("SELECT * FROM retention_schedule WHERE card_id=? FOR UPDATE",(rs,n)->rs.getString("revision").equals(card.revision())&&rs.getInt("attempts")>0?new Schedule(rs.getInt("stage"),rs.getDate("due_date").toLocalDate(),rs.getDate("last_review").toLocalDate(),rs.getInt("attempts"),rs.getInt("lapses")):new Schedule(0,now,now,0,0),card.id());
   var next=advance(old,rating,now);
   jdbc.update("UPDATE retention_schedule SET revision=?,stage=?,due_date=?,last_review=?,attempts=?,lapses=? WHERE card_id=?",card.revision(),next.stage(),next.due(),next.lastReview(),next.attempts(),next.lapses(),card.id());
-  jdbc.update("UPDATE retention_items SET rating=?,assessed_at=CURRENT_TIMESTAMP WHERE session_id=? AND position=?",rating,id,pos);
+  jdbc.update("UPDATE retention_items SET rating=?,rating_origin=?,assessed_at=CURRENT_TIMESTAMP WHERE session_id=? AND position=?",rating,origin,id,pos);
   if(jdbc.queryForObject("SELECT COUNT(*) FROM retention_items WHERE session_id=? AND rating IS NULL",Integer.class,id)==0)jdbc.update("UPDATE retention_sessions SET status='DONE' WHERE id=?",id);
   return session(id);
  }

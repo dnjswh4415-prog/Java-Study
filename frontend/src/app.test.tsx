@@ -358,3 +358,5 @@ it("shows project contract learning guide without running local commands",async(
  expect(screen.getByText("모의 결제와 트랜잭션 실패")).toBeInTheDocument();
  expect(screen.getByLabelText("프로젝트 검증 JSON")).toBeInTheDocument();
 });
+
+it("expert planning is explicit and does not start a model call",async()=>{location.hash="#/experts";mockApi();render(<App/>);expect(await screen.findByRole("heading",{name:"전문가 협력 학습실"})).toBeInTheDocument();expect(screen.getByRole("button",{name:"AI 없이 근거 및 회의 계획 확인"})).toBeDisabled();expect(screen.queryByRole("button",{name:"전문가 회의 실행"})).not.toBeInTheDocument();});
