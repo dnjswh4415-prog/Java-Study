@@ -1,0 +1,15 @@
+server:
+  address: 127.0.0.1
+  port: 8082
+spring:
+  datasource:
+    url: jdbc:h2:mem:springcourse;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ''
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+lab:
+  max-page-size: 20
+  demo-password: ${LAB_DEMO_PASSWORD:${random.uuid}}

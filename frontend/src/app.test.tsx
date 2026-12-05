@@ -213,3 +213,23 @@ it("does not replace a failed insights request with an empty learner profile",as
   expect(await screen.findByText(/학습 기록을 불러오지 못했습니다/)).toBeInTheDocument();
   expect(screen.queryByText("학습 활동 기록")).not.toBeInTheDocument();
 });
+
+it("opens Spring lesson, predicts before checking and keeps reading separate",async()=>{
+ location.hash="#/spring/ioc";
+ const u={id:"ioc",title:"IoC 실습",whyLearn:"학습 이유",whyUse:"선택 이유",mechanism:"동작 원리",code:"new Service(fake)",application:"실무",aiEra:"AI 코드 검증",pitfall:"주의",prompt:"결과는?",options:["A","B","C"],exercise:"실습",verify:"PlainJavaLabTest",sourceUrl:"https://docs.spring.io/",revision:"v1",read:false,latest:null};
+ const fetcher=vi.fn(async(url:string,init?:RequestInit)=>{
+ if(url.endsWith("/spring-course/ioc/answer"))return new Response(JSON.stringify({choice:1,correct:true,attempts:1,explanation:"근거 해설"}));
+ if(url.endsWith("/spring-course/ioc/read"))return new Response(null,{status:204});
+ return new Response(JSON.stringify(url.endsWith("/spring-course")?[u]:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]));
+ });
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ expect(await screen.findByRole("heading",{name:"IoC 실습"})).toBeInTheDocument();
+ const submit=screen.getByRole("button",{name:"예측 제출 및 해설 보기"});
+ expect(submit).toBeDisabled();expect(screen.queryByText("근거 해설")).not.toBeInTheDocument();
+ fireEvent.click(screen.getByRole("radio",{name:"B"}));fireEvent.click(submit);
+ expect(await screen.findByText("근거 해설")).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"읽었다고 표시"})).toBeEnabled();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/spring-course/ioc/answer"))).toHaveLength(1);
+ fireEvent.click(screen.getByRole("button",{name:"읽었다고 표시"}));
+ expect(await screen.findByRole("button",{name:"읽기 표시 완료"})).toBeDisabled();
+});

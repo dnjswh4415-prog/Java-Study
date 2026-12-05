@@ -19,6 +19,7 @@ import {
 } from "./api";
 import { CodeCoach } from "./CodeCoach";
 import { LearningInsights } from "./LearningInsights";
+import { SpringCourse } from "./SpringCourse";
 import "./style.css";
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
 export function App() {
@@ -66,6 +67,7 @@ export function App() {
     ["home", "오늘의 학습"],
     ["insights", "내 학습 분석"],
     ["books", "개념서"],
+    ["spring", "Spring Boot 학습실"],
     ["practice", "코딩 연습"],
     ["review", "복습 노트"],
     ["history", "제출 기록"],
@@ -181,16 +183,18 @@ export function App() {
                     </section>
                   </div>
                   <section className="card insight-home"><h2>내 학습 기록에서 다음 공부 찾기</h2><p>최근 오답, 인출 자기평가, 코딩 결과와 복습 기한을 함께 확인하세요.</p><a className="button" href="#/insights">내 학습 분석 열기 →</a></section>
+                  <section className="card insight-home"><h2>Spring Boot 전문 학습실</h2><p>순수 Java에서 Spring으로 · 실제 프로젝트 테스트와 실무 응용까지</p><a className="button" href="#/spring">Spring Boot 공부하기 →</a></section>
                   <h2>개념과 실습을 함께</h2>
                   <LessonGrid lessons={catalog.lessons} progress={progress} />
                   <p className="notice">
-                    현재 Java 16장·SQL 2장입니다. 전체 커리큘럼이나
-                    Spring 실습이 완성된 상태는 아닙니다. AI 없이 읽고
+                    현재 워크벤치는 Java 16장·SQL 2장입니다. 별도 Spring Boot 학습실 10장이 있으며 실제 프로젝트 실습은 IntelliJ에서 수행합니다. AI 없이 읽고
                     작성·저장할 수 있습니다.
                   </p>
                 </>
               ) : view === "insights" ? (
                 <LearningInsights />
+              ) : view === "spring" ? (
+                <SpringCourse key={id || "list"} unitId={id} />
               ) : view === "books" ? (
                 lesson ? (
                   <Reader

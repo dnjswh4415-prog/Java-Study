@@ -54,6 +54,8 @@ jobs:
           if-no-files-found: warn
       - name: Test standalone integration lab
         run: mvn -B -f labs/inventory-api/pom.xml test
+      - name: Test Spring Boot course project (MVC, JPA, rollback and Security)
+        run: mvn -B -f labs/spring-boot-course/pom.xml test
       - name: Build judge and verify workbench reference solutions in real containers
         run: |
           mvn -B dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
@@ -74,4 +76,5 @@ jobs:
             target/surefire-reports/
             target/classes/static/learn/
             target/browser-check/
+            labs/spring-boot-course/target/surefire-reports/
           if-no-files-found: warn
