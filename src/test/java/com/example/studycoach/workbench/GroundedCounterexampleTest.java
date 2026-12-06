@@ -38,7 +38,7 @@ class GroundedCounterexampleTest {
   }
   assertTrue(controller.questions("H2").getBody().isEmpty());
   assertEquals(400,assertThrows(ResponseStatusException.class,()->controller.questions("OTHER")).getStatusCode().value());
-  assertEquals(400,assertThrows(ResponseStatusException.class,()->controller.grade(new GroundedCounterexampleController.Submission("ce-01-a","FAKE"))).getStatusCode().value());
+  assertEquals(400,assertThrows(ResponseStatusException.class,()->controller.grade(new GroundedCounterexampleController.Submission(cases.getFirst().id(),"FAKE"))).getStatusCode().value());
   assertEquals(404,assertThrows(ResponseStatusException.class,()->controller.grade(new GroundedCounterexampleController.Submission("missing","UNCERTAIN"))).getStatusCode().value());
  }
  @Test void validCitationDoesNotEstablishSemanticTruth()throws Exception{
