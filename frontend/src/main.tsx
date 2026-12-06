@@ -30,6 +30,7 @@ import { RetentionLab } from "./RetentionLab";
 import { BlankExam } from "./BlankExam";
 import { ProjectLab } from "./ProjectLab";
 import { ExpertCouncil } from "./ExpertCouncil";
+import { AdaptiveInterview } from "./AdaptiveInterview";
 import "./style.css";
 function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
@@ -91,6 +92,7 @@ export function App() {
     ["blank-exam", "백지 코딩 시험"],
     ["project-lab", "실무 프로젝트 검증"],
     ["experts", "전문가 협력 학습"],
+    ["interview", "개인 맞춤 기술 면접"],
     ["history", "제출 기록"],
     ["setup", "채점 설정"],
   ];
@@ -293,6 +295,8 @@ export function App() {
                 )
               ) : view === "history" ? (
                 <HistoryView history={history} tasks={catalog.tasks} />
+              ) : view === "interview" ? (
+                <AdaptiveInterview key={id||"all"} initialCase={id} />
               ) : view === "experts" ? (
                 <ExpertCouncil />
               ) : view === "project-lab" ? (
