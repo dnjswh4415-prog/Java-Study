@@ -7,6 +7,16 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 class ExpertCouncilTest{
+ @Test void routesCrossDomainAndAllowsOneBoundedRevision()throws Exception{
+  var local=mock(OllamaClient.class);var gpt=mock(OpenAiGateway.class);var claude=mock(ClaudeGateway.class);var db=mock(JdbcTemplate.class);when(db.queryForObject(anyString(),eq(Integer.class))).thenReturn(0);
+  var mapper=new ObjectMapper();var c=new ExpertCouncilController(new GroundedLearningSearch(mapper),mock(AdaptivePathService.class),local,gpt,claude,db,mapper);
+  var routing=c.route(new ExpertCouncilController.RoutingRequest("volatile, @Transactional, EXPLAIN possible_keys"));
+  assertTrue(routing.queries().stream().anyMatch(q->q.domain().equals("JAVA")));assertTrue(routing.queries().stream().anyMatch(q->q.domain().equals("SPRING")));assertTrue(routing.queries().stream().anyMatch(q->q.domain().equals("MYSQL")));
+  assertTrue(c.route(new ExpertCouncilController.RoutingRequest("오늘 저녁 메뉴")).queries().isEmpty());
+  var q=new ExpertCouncilController.Question("복합 질문",List.of(new ExpertCouncilController.Query("JAVA","volatile"),new ExpertCouncilController.Query("SPRING","transactional"),new ExpertCouncilController.Query("MYSQL","EXPLAIN possible_keys")),null,true,true);
+  var p=c.plan(q);assertEquals(5,p.maxCalls());assertEquals("REVISION_COACH",p.roles().getLast());verifyNoInteractions(local,gpt,claude);
+ }
+
  @Test void noCallsForSimpleOrMissingEvidenceAndBudgetedReview()throws Exception{
   var local=mock(OllamaClient.class);var gpt=mock(OpenAiGateway.class);var claude=mock(ClaudeGateway.class);var db=mock(JdbcTemplate.class);
   when(db.queryForObject(anyString(),eq(Integer.class))).thenReturn(0);
@@ -21,3 +31,4 @@ class ExpertCouncilTest{
   when(db.queryForObject(anyString(),eq(Integer.class))).thenReturn(8);assertThrows(org.springframework.web.server.ResponseStatusException.class,()->c.run(new ExpertCouncilController.Run(complex,"LOCAL",true)));
  }
 }
+
