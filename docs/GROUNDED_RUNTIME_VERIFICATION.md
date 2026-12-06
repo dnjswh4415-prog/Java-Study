@@ -25,5 +25,18 @@ PASS는 이 입력의 예상/관찰 일치만 뜻한다. FAIL은 불일치, UNVE
 - npm test (frontend)
 - 기존 CI: 전체 Java/React, 실제 Chromium/Spring HTTP, MySQL 및 Docker 실습 회귀. 신규 실제 브라우저 시나리오는 AI 예산을 0으로 둔 상태로 Java Stream과 Spring 자기 호출을 실행한다.
 
-## 남은 범위
-MySQL 실행 검증은 실제 제품/버전 확인과 전용 격리 환경에서만 확장한다. H2 결과를 MySQL 근거로 쓰지 않는다. 고정 실험은 일반화, 성능, 모든 예외 및 사용자 환경 검증을 대신하지 않는다. 실제 로컬 모델 정확도, 49개 단원 내용의 독립 검토, 장기 학습 효과는 별도 과제다.
+## 실제 MySQL 8.4 실험 (기본 OFF)
+로컬 Docker에 `mysql:8.4.6` 이미지를 준비한 뒤 `GROUNDED_MYSQL_ENABLED=true`로 서버를 실행한다. 이미지 자동 다운로드 없음. 매 실험마다 네트워크 없는 컨테이너와 임시 파일시스템을 사용하고 실행 후 제거를 시도한다. 호스트 포트/볼륨/기존 DB는 사용하지 않는다. 실행 슬롯 1개, 고정 SQL, 명령별 시간 및 출력 제한. 서버 `SELECT VERSION()`으로 8.4 계열 확인. CLI 세션 두 개로 동시성과 스냅샷을 재현한다.
+
+| 카드 | 실제 확인 범위 |
+| --- | --- |
+| M84-INDEX / M84-EXPLAIN | 복합 인덱스 열 순서, 후보 인덱스, rows 추정값. 선택 인덱스와 추정값은 관찰 범위에 표시. |
+| M84-COUNT | LEFT JOIN의 COUNT(*)와 COUNT(자식 ID) |
+| M84-UNIQUE | nullable UNIQUE의 NULL 두 건과 비NULL 중복 오류 1062 |
+| M84-MVCC | 두 세션의 RR=5,5 및 RC=4,2 |
+| M84-TX | 잠금 대기 오류 1205 후 이전 갱신 유지 및 명시적 트랜잭션 종료 |
+| M84-DEADLOCK | 두 세션의 교착 오류 1213 피해자 1명, 이전 갱신도 롤백 |
+
+실제 실행 검증: `MYSQL_PLAYGROUND_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=GroundedMysqlExperimentTest test` (Bash). Windows PowerShell은 `$env:MYSQL_PLAYGROUND_SMOKE='true'` 후 Maven 명령을 실행한다. CI의 기존 Docker SQL 실습 단계에 추가했다. 실험 미활성화, 실행 실패, 지원 버전 외 환경에서는 성공을 표시하지 않는다. MySQL 기동/정리에는 Docker 환경이 필요하다. 정리 실패 시 남아 있는 `spring-project-db-` 컨테이너를 직접 확인한다. H2 결과를 MySQL 근거로 쓰지 않는다.
+
+## 남은 범위 고정 실험은 일반화, 성능, 모든 예외 및 사용자 환경 검증을 대신하지 않는다. 실제 로컬 모델 정확도, 49개 단원 내용의 독립 검토, 장기 학습 효과는 별도 과제다.
