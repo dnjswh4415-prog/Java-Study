@@ -480,3 +480,30 @@ it("displays observed MySQL results and keeps a failed rerun from displaying a s
  expect(screen.queryByText("MySQL 실행 · 예상과 일치")).not.toBeInTheDocument();
  expect(fetcher.mock.calls.filter(([url])=>/\/grounded\/(explain|check-claims|hybrid\/search)$/.test(url))).toHaveLength(0);
 });
+
+
+it("grades editorial counterexamples only after a learner submits and never calls AI",async()=>{
+ location.hash="#/grounded";
+ const question={id:"ce-test",sourceId:"J21-JMM",title:"원자성 반례",claim:"volatile이면 복합 연산도 원자적이다.",evidence:"복합 연산은 별도 원자성 보장이 필요하다."};
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(
+ url.endsWith("/grounded/counterexamples/grade")?{id:question.id,correct:false,expected:"CONTRADICTED",reason:"복합 연산을 구분해야 합니다.",sourceUrl:"https://docs.oracle.com/",practice:"카운터 비교"}:
+ url.includes("/grounded/counterexamples?")?[question]:
+ url.endsWith("/grounded/status")?{enabled:false}:
+ url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.click(await screen.findByRole("button",{name:"반례 연습 시작"}));
+ expect(await screen.findByText(question.claim,{exact:false})).toBeInTheDocument();
+ expect(screen.queryByText("복합 연산을 구분해야 합니다.")).not.toBeInTheDocument();
+ const submit=screen.getByRole("button",{name:"판단 제출"});
+ expect(submit).toBeDisabled();
+ fireEvent.click(screen.getByRole("radio",{name:"근거에 부합"}));fireEvent.click(submit);
+ expect(await screen.findByText("오답 · 근거와 모순")).toBeInTheDocument();
+ expect(screen.getByText("반례 연습 완료: 0/1")).toBeInTheDocument();
+ expect(submit).toBeDisabled();
+ const gradeCalls=fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/counterexamples/grade"));
+ expect(gradeCalls).toHaveLength(1);
+ expect(JSON.parse(String(gradeCalls[0][1]?.body))).toEqual({id:question.id,verdict:"SUPPORTED_BY_SUMMARY"});
+ expect(fetcher.mock.calls.filter(([url])=>/\/grounded\/(explain|check-claims|hybrid\/search)$/.test(url))).toHaveLength(0);
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"SPRING"}});
+ expect(screen.queryByText("오답 · 근거와 모순")).not.toBeInTheDocument();
+});
