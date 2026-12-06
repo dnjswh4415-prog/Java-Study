@@ -1,0 +1,443 @@
+[
+  {
+    "domain": "JAVA",
+    "id": "string-value",
+    "sourceId": "UNIT-string-value",
+    "query": "문자열 비교",
+    "scenario": "결제 응답의 상태가 new String(\"PAID\")로 들어오고, 다음 요청은 \"PENDING\"이다. 두 상태를 같은 분기에서 처리하지 않아야 한다.",
+    "expected": "내용 비교라면 PAID만 승인 경로로 들어가며 PENDING은 미승인 상태를 유지한다.",
+    "check": "리터럴뿐 아니라 파싱된 문자열을 넣어 상태별 반환값과 승인 호출 횟수를 비교한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "null-safe",
+    "sourceId": "UNIT-null-safe",
+    "query": "objects.equals",
+    "scenario": "PATCH 요청 세 가지: 필드 생략, nickname:null, nickname:\"\". 기존 이름은 Mina이며 null은 삭제, 빈 문자열은 거부 정책이다.",
+    "expected": "생략은 Mina 유지, null은 삭제, 빈 문자열은 거부한다.",
+    "check": "JSON 필드 존재 여부를 따로 검사하고 요청별 저장 상태를 확인한다. Objects.equals만으로 필드 존재를 구분할 수 없다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "list-filter",
+    "sourceId": "UNIT-list-filter",
+    "query": "리스트 필터",
+    "scenario": "장바구니 입력 [3,0,3,-1,2]에서 양수 수량만 순서대로 남긴다.",
+    "expected": "결과 [3,3,2], 원본 [3,0,3,-1,2]. 중복은 유지한다.",
+    "check": "빈 목록·중복·음수 입력으로 결과와 원본을 함께 확인하고, 수정 가능 목록이 필요한지도 계약에 명시한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "parse-exception",
+    "sourceId": "UNIT-parse-exception",
+    "query": "parseint",
+    "scenario": "최대 주문 수량 1000인 API에 \"2147483648\", \"0\", \"1000\", \"1001\"이 들어온다.",
+    "expected": "첫 입력은 정수 변환 실패, 0과 1001은 업무 범위 오류, 1000은 성공이다.",
+    "check": "형식 오류와 업무 오류를 별도 테스트하고 실패 응답 후 저장된 주문이 없는지 확인한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-references",
+    "sourceId": "UNIT-deep-references",
+    "query": "참조 복사",
+    "scenario": "주문 당시 상품 이름을 A로 저장했는데 관리자가 원본 객체 이름을 B로 변경한다.",
+    "expected": "주문 이력에는 A가 남아야 한다. 원본과 같은 가변 객체를 보관하면 실패한다.",
+    "check": "주문 생성 후 원본의 내부 필드를 변경하고 저장된 스냅샷이 유지되는지 검증한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-numbers",
+    "sourceId": "UNIT-deep-numbers",
+    "query": "수치 승격",
+    "scenario": "단가 50,000원, 수량 50,000개의 합계를 int 두 개의 곱으로 계산한다.",
+    "expected": "정상 합계는 2,500,000,000원이다. int 곱을 뒤늦게 long으로 변환하면 -1,794,967,296이 된다.",
+    "check": "피연산자를 먼저 long으로 바꾸고 long 자체의 범위 초과는 multiplyExact 등으로 검증한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-flow",
+    "sourceId": "UNIT-deep-flow",
+    "query": "반복 조건",
+    "scenario": "주문 목록 [2,4,0]에서 모든 수량이 양수인지 검사한다. 첫 두 항목은 유효하다.",
+    "expected": "마지막 0 때문에 전체 요청을 거부한다. 빈 목록 허용 여부는 별도 정책이다.",
+    "check": "첫 항목만 검사하는 구현, 마지막 누락 구현을 반례로 만들고 거부 후 부분 변경이 없는지 확인한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-invariants",
+    "sourceId": "UNIT-deep-invariants",
+    "query": "캡슐화",
+    "scenario": "잔여 재고 5에서 예약 3 이후 예약 4를 요청한다.",
+    "expected": "첫 요청 성공 후 재고 2, 두 번째는 거부되고 재고 2 유지.",
+    "check": "도메인 메서드를 직접 호출해 실패 전후 상태를 비교한다. 여러 서버 경쟁은 별도 DB 테스트가 필요하다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-dispatch",
+    "sourceId": "UNIT-deep-dispatch",
+    "query": "오버로딩",
+    "scenario": "Payment p = new CardPayment()에서 인터페이스의 pay(Number) 계약을 호출한다. CardPayment에 pay(Integer)만 추가했다.",
+    "expected": "Integer 오버로드를 추가해도 pay(Number)의 오버라이드가 자동으로 생기지 않는다.",
+    "check": "@Override를 붙여 시그니처를 확인하고 인터페이스 타입을 통해 실제 결제 구현 호출 여부를 테스트한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-equality",
+    "sourceId": "J21-EQUALS",
+    "query": "hashcode",
+    "scenario": "해시가 같은 문자열 Aa와 BB를 주문 키로 저장한다.",
+    "expected": "두 키가 서로 다르므로 Map 크기는 2이며 각각의 값을 조회할 수 있다.",
+    "check": "충돌 키와 내용이 동일한 별도 객체를 함께 넣어 중복·조회 계약을 확인한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-collections",
+    "sourceId": "UNIT-list-filter",
+    "query": "목록 순서",
+    "scenario": "상품 요청 순서 B,A,B에서 상품별 수량 합계와 최초 등장 순서를 동시에 반환한다.",
+    "expected": "B=2, A=1 순서가 업무 계약이라면 LinkedHashMap 같은 명시적 순서 구조를 선택한다.",
+    "check": "입력 순서를 바꾸고 결과 순서를 비교한다. HashMap 순서를 계약으로 가정하지 않는다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-generics",
+    "sourceId": "UNIT-deep-generics",
+    "query": "와일드카드",
+    "scenario": "Integer 목록과 Double 목록의 합계를 읽는 공통 함수와 Integer 결과를 Number 목록에 추가하는 함수를 만든다.",
+    "expected": "읽기 입력은 List<? extends Number>, 쓰기 대상은 List<? super Integer>를 고려한다.",
+    "check": "서로 다른 타입 목록 호출을 컴파일하고 읽기 전용 입력에 임의 Number를 add하는 코드가 거부되는지 확인한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-iteration",
+    "sourceId": "UNIT-list-filter",
+    "query": "리스트 필터",
+    "scenario": "만료 항목 [1,2,2,3]에서 값 2를 모두 제거한다. 원본 유지 여부를 계약으로 정한다.",
+    "expected": "새 목록 방식이면 [1,3]과 원본 [1,2,2,3]이 유지된다. 제자리 삭제 정책이면 원본도 [1,3]이다.",
+    "check": "연속 중복을 넣고 removeIf 또는 Iterator.remove와 비교한다. 단순 for-each 내부 삭제에 의존하지 않는다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-checked",
+    "sourceId": "UNIT-deep-checked",
+    "query": "checked exception",
+    "scenario": "파일 읽기 실패와 정상적인 빈 파일이 모두 빈 목록으로 반환된다.",
+    "expected": "호출자가 정상 빈 결과와 실패를 구분할 수 있어야 한다.",
+    "check": "IOException을 주입하고 원인 보존 및 호출자 오류 처리 계약을 확인한다. Spring 롤백은 별도 규칙이다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-resources",
+    "sourceId": "UNIT-deep-resources",
+    "query": "try-with-resources",
+    "scenario": "자원 A,B를 순서대로 열고 본문과 B.close가 모두 실패한다.",
+    "expected": "B,A 순으로 닫히며 본문 예외가 주 예외, B.close 예외는 suppressed로 남는다.",
+    "check": "닫기 기록과 getSuppressed를 검사한다. 프레임워크 소유 JDBC 연결은 생명주기 계약을 우선한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "deep-exception-boundaries",
+    "sourceId": "UNIT-deep-exception-boundaries",
+    "query": "원인 예외",
+    "scenario": "결제 요청이 외부에서 승인됐지만 응답 타임아웃이 발생한다.",
+    "expected": "결과 미확인으로 처리하고 같은 멱등 키로 조회·재조정한다. 새 키로 결제를 다시 만들지 않는다.",
+    "check": "승인 후 응답 실패를 대역으로 재현하고 외부 승인 건수, 내부 상태, 원인 예외를 각각 확인한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "advanced-jvm",
+    "sourceId": "J21-GC",
+    "query": "gc",
+    "scenario": "캐시에 요청 객체가 계속 남아 장시간 실행 후 힙 사용량이 상승한다.",
+    "expected": "도달 가능한 불필요한 참조를 찾는다. System.gc 호출만으로 즉시 회수된다고 가정하지 않는다.",
+    "check": "동일 부하에서 객체 보존 경로·힙 추세·GC 로그를 비교하고 누적 수집 시간과 개별 정지 시간을 구분한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "advanced-hashmap",
+    "sourceId": "J21-HASH",
+    "query": "hashmap",
+    "scenario": "상품 키 분산이 좋지 않은 집계와 정상 분산 집계를 비교한다.",
+    "expected": "충돌에도 올바른 키별 개수는 유지되지만 성능은 달라질 수 있다.",
+    "check": "같은 해시 키를 넣어 결과를 검증한 후 동일 환경에서 충분한 반복 측정을 한다. 항상 O(1)이라는 단정은 금지한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "advanced-strategy",
+    "sourceId": "UNIT-advanced-strategy",
+    "query": "전략 패턴",
+    "scenario": "동일한 10,000원 주문에 고정 1,000원 할인과 10% 할인 전략을 교체한다. 최소 결제액 정책은 공통이다.",
+    "expected": "두 정책 모두 9,000원이며 할인 결과가 음수가 되는 입력은 공통 경계에서 거부 또는 제한한다.",
+    "check": "정책을 인터페이스로 교체하고 0원·상한 초과·반올림 경계를 공통 계약 테스트에 넣는다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "advanced-functional",
+    "sourceId": "UNIT-advanced-functional",
+    "query": "predicate",
+    "scenario": "활성 상품만 재고 검사를 수행하도록 Predicate.and로 조합한다.",
+    "expected": "비활성 상품에서는 두 번째 조건이 호출되지 않아야 한다.",
+    "check": "호출 카운터로 단락 평가를 확인한다. 공유 가변 목록을 캡처할 때는 병렬 안전성을 별도 검토한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "advanced-stream",
+    "sourceId": "J21-STREAM",
+    "query": "stream 지연 실행",
+    "scenario": "순차 스트림 [1,2,3,4]에서 짝수를 필터링하고 첫 결과만 수집한다.",
+    "expected": "최종 연산 전 조건 평가 0회, 이후 결과 [2]. 이 고정 파이프라인에서 2회 평가한다.",
+    "check": "평가 횟수와 결과를 확인하고 병렬 reduce는 결합 법칙을 만족하는 연산으로 별도 비교한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "advanced-concurrency",
+    "sourceId": "J21-JMM",
+    "query": "volatile count++",
+    "scenario": "두 요청이 같은 카운터 값 5를 읽고 각각 1 증가시킨다.",
+    "expected": "두 증가가 모두 반영되면 7이다. 분리된 읽기/쓰기가 겹치면 6이 될 수 있다.",
+    "check": "두 작업의 읽기를 장벽으로 조정해 유실 갱신을 재현한다. AtomicInteger와 다중 서버 DB 갱신은 별도 범위다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "advanced-executor",
+    "sourceId": "J21-POOL",
+    "query": "threadpoolexecutor",
+    "scenario": "외부 API 동시 처리 한도가 2이고 대기 큐 용량이 1인 실행기를 구성한다.",
+    "expected": "두 실행 작업과 한 대기 작업이 찬 경우 다음 제출은 선택한 거부 정책에 따라 처리한다.",
+    "check": "작업을 래치로 보류하여 큐 포화를 재현하고 거부·취소·종료 후 작업 누락 정책을 확인한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "advanced-future",
+    "sourceId": "J21-FUTURE",
+    "query": "thencombine",
+    "scenario": "가격 조회 2, 배송비 조회 3이 서로 독립이며 둘 중 하나가 실패할 수 있다.",
+    "expected": "둘 다 정상 완료되면 합계 5. 한 쪽 실패 시 정상 합계로 간주하지 않는다.",
+    "check": "두 Future의 완료 순서를 제어하고 한 쪽을 예외 완료해 결과 및 오류 전파를 확인한다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "advanced-virtual",
+    "sourceId": "J21-VTHREAD",
+    "query": "가상 스레드",
+    "scenario": "1000개 I/O 작업에서 DB 연결 사용 한도는 20이다.",
+    "expected": "가상 스레드 수와 무관하게 동시에 DB 구간에 진입하는 작업은 최대 20개로 제한한다.",
+    "check": "Semaphore 획득·finally 해제와 최대 동시 진입 수를 확인한다. CPU 성능 향상은 별도 측정 대상이다."
+  },
+  {
+    "domain": "JAVA",
+    "id": "advanced-testing",
+    "sourceId": "UNIT-advanced-testing",
+    "query": "테스트 설계",
+    "scenario": "수량 1~1000을 허용하는 검증 함수와 항상 true인 결함 구현을 비교한다.",
+    "expected": "0,1001은 거부하고 1,1000은 허용해야 하며 결함 구현은 이 테스트에서 실패해야 한다.",
+    "check": "정상 구현과 결함 구현에 동일 입력을 적용한다. 커버리지와 결함 검출 여부를 구분한다."
+  },
+  {
+    "domain": "SPRING",
+    "id": "ioc",
+    "sourceId": "S62-DI",
+    "query": "생성자 주입",
+    "scenario": "주문 서비스에 실제 결제 구현과 타임아웃을 반환하는 대역 구현을 번갈아 주입한다.",
+    "expected": "서비스 계약은 동일하고 외부 결제 네트워크 없이 실패 경로를 시험할 수 있다.",
+    "check": "생성자 주입으로 대역을 전달하고 실패 후 주문 상태 및 결제 호출 횟수를 검증한다."
+  },
+  {
+    "domain": "SPRING",
+    "id": "boot",
+    "sourceId": "UNIT-s-boot",
+    "query": "외부 설정",
+    "scenario": "기본 페이지 제한 20, 실행 인자에서 동일 설정을 5로 지정한다.",
+    "expected": "해당 설정의 실제 바인딩 값과 조회 한도가 5로 바뀌어야 한다.",
+    "check": "실행 환경별 설정 우선순위와 실제 응답 크기를 확인한다. 운영 DB 주소를 테스트 기본값에 넣지 않는다."
+  },
+  {
+    "domain": "SPRING",
+    "id": "mvc",
+    "sourceId": "S62-MVC",
+    "query": "dispatcherservlet",
+    "scenario": "GET /items/abc와 GET /items/999에서 ID는 long이고 999번 상품은 존재하지 않는다.",
+    "expected": "형식 변환 오류와 존재하지 않는 자원 오류를 분리한다. 일반적으로 400과 404 계약을 검토한다.",
+    "check": "MockMvc로 상태·JSON 오류 코드·서비스 호출 여부를 검증한다. 실제 오류 매핑 설정을 확인한다."
+  },
+  {
+    "domain": "SPRING",
+    "id": "layers",
+    "sourceId": "S62-MVC",
+    "query": "mvc",
+    "scenario": "HTTP 요청과 배치 작업에서 모두 동일한 재고 예약 서비스를 사용한다.",
+    "expected": "두 진입점에서 재고 부족 시 같은 업무 규칙이 적용된다. Controller에만 규칙을 두면 배치가 우회할 수 있다.",
+    "check": "서비스 직접 호출 및 HTTP 계약 테스트에서 실패 후 재고 상태를 확인한다."
+  },
+  {
+    "domain": "SPRING",
+    "id": "jpa",
+    "sourceId": "S35-JPA-SAVE",
+    "query": "persist merge",
+    "scenario": "분리된 엔티티를 save한 뒤 반환된 관리 객체와 기존 객체를 각각 변경한다.",
+    "expected": "merge 경로에서 반환된 관리 객체의 상태와 원본 분리 객체의 상태를 구분해야 한다.",
+    "check": "실제 영속 상태와 트랜잭션 종료 후 새 조회를 비교한다. 새 엔티티 판정 설정도 확인한다."
+  },
+  {
+    "domain": "SPRING",
+    "id": "transaction",
+    "sourceId": "S62-TX",
+    "query": "롤백",
+    "scenario": "재고 5에서 2개 차감 후 예약 INSERT가 런타임 예외로 실패한다. 같은 DB 트랜잭션이다.",
+    "expected": "기본 롤백 규칙이 적용되면 재고 5, 예약 0건이다.",
+    "check": "프록시 경유 및 예외 전파를 확인한 뒤 별도 DB 조회로 재고와 예약을 모두 확인한다."
+  },
+  {
+    "domain": "SPRING",
+    "id": "security",
+    "sourceId": "UNIT-s-security",
+    "query": "인가",
+    "scenario": "사용자 A가 사용자 B의 주문 취소 API를 요청하고 정상 로그인은 되어 있다.",
+    "expected": "객체 소유권 정책에 따라 거부되어야 하며 B의 주문은 변경되지 않는다.",
+    "check": "미인증·권한 부족·다른 소유자·정상 소유자 요청을 분리해 검증한다. 실제 CSRF 정책도 별도 확인한다."
+  },
+  {
+    "domain": "SPRING",
+    "id": "validation",
+    "sourceId": "S62-VALID",
+    "query": "입력 검증",
+    "scenario": "수량 필드가 누락된 요청, 0인 요청, 정상 1이지만 재고 0인 요청을 보낸다.",
+    "expected": "필수 값과 양수 검증 실패, 업무 재고 충돌을 구분한다. 세 요청 모두 예약을 만들지 않는다.",
+    "check": "@NotNull과 @Positive의 역할을 확인하고 요청별 오류 응답 및 DB 상태를 검증한다."
+  },
+  {
+    "domain": "SPRING",
+    "id": "testing",
+    "sourceId": "UNIT-s-testing",
+    "query": "springboottest",
+    "scenario": "예약 API는 201을 반환하지만 실제 DB에 예약이 저장되지 않는 결함이 있다.",
+    "expected": "HTTP 상태만 확인하는 테스트는 결함을 놓칠 수 있다.",
+    "check": "통합 테스트에서 요청 후 별도 트랜잭션으로 예약을 조회한다. 테스트 자체의 트랜잭션이 서비스 경계를 가리지 않게 한다."
+  },
+  {
+    "domain": "SPRING",
+    "id": "performance",
+    "sourceId": "UNIT-s-performance",
+    "query": "pageable",
+    "scenario": "같은 createdAt을 가진 주문 3건을 페이지 크기 2로 조회한다.",
+    "expected": "시간만 정렬하면 동률 순서가 보장되지 않는다. 고유 ID 보조 정렬을 계약으로 둔다.",
+    "check": "같은 데이터에서 두 페이지의 중복·누락과 SQL 수를 확인한다. 동시 삽입 환경의 일관성은 별도 설계한다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "select",
+    "sourceId": "UNIT-m-select",
+    "query": "order by",
+    "scenario": "상품 (id,stock)이 (1,0),(2,NULL),(3,2)일 때 재고 0만 찾는다.",
+    "expected": "stock=0이면 ID 1만 남는다. 미확인은 IS NULL로 별도 조회한다.",
+    "check": "NULL 허용 임시 테이블에서 두 조건을 실행하고 ORDER BY id를 명시한다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "join",
+    "sourceId": "M84-JOIN",
+    "query": "left join",
+    "scenario": "상품 A,B 중 A에만 PAID 주문 2건, B에 PENDING 주문 1건이 있다.",
+    "expected": "PAID 조건을 ON에 두고 COUNT(주문 ID)를 사용하면 A=2, B=0을 얻는다.",
+    "check": "WHERE에 PAID 조건을 둔 변형과 결과를 비교해 B가 사라지는지 확인한다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "aggregate",
+    "sourceId": "M84-COUNT",
+    "query": "count null",
+    "scenario": "부서 A에 급여 100과 NULL인 두 행, 부서 B에 급여 0인 한 행이 있다.",
+    "expected": "A의 COUNT(*)=2, COUNT(salary)=1, SUM=100. B는 1,1,0이다.",
+    "check": "세 집계를 함께 실행하고 NULL과 0의 업무 의미를 구분한다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "subquery",
+    "sourceId": "UNIT-m-subquery",
+    "query": "not exists",
+    "scenario": "상품 ID 1,2와 참조 값 1,NULL이 있는 임시 테이블에서 주문 없는 상품을 찾는다.",
+    "expected": "상관 NOT EXISTS는 ID 2를 반환할 수 있지만 NOT IN은 NULL 때문에 UNKNOWN이 되어 누락될 수 있다.",
+    "check": "같은 데이터에서 NOT IN과 NOT EXISTS 결과를 직접 비교한다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "cte",
+    "sourceId": "M84-CTE",
+    "query": "cte",
+    "scenario": "상품 A의 결제 라인 2개와 배송 라인 3개를 상품 키로 바로 조인한다.",
+    "expected": "직접 조인은 최대 6개 조합으로 집계가 증폭될 수 있다. 각 집합을 상품별로 먼저 집계하면 한 행씩 결합할 수 있다.",
+    "check": "CTE마다 키별 행 수와 최종 합계를 검증하고 실행 계획에서 물리화 여부는 별도로 확인한다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "window",
+    "sourceId": "M84-WINDOW",
+    "query": "row_number",
+    "scenario": "점수 100,100,80인 세 행에 순위를 부여한다.",
+    "expected": "점수 내림차순 기준 RANK는 1,1,3, DENSE_RANK는 1,1,2이다. ROW_NUMBER는 고유 번호를 부여한다.",
+    "check": "동률 및 유일한 보조 키를 넣고 순위 함수의 ORDER BY와 출력 정렬을 구분한다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "design",
+    "sourceId": "M84-UNIQUE",
+    "query": "unique index",
+    "scenario": "요청 키 UNIQUE 열에 NULL 두 번과 동일한 비NULL 키 K 두 번을 입력한다.",
+    "expected": "nullable UNIQUE이면 NULL 두 건은 허용될 수 있고 두 번째 K는 거부된다. 필수 멱등 키에는 NOT NULL도 필요하다.",
+    "check": "독립 MySQL 스키마에서 중복 오류 및 최종 행 수를 확인하고 복합 키 범위도 검토한다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "dml",
+    "sourceId": "UNIT-m-dml",
+    "query": "update",
+    "scenario": "재고 5인 상품에 수량 3 요청을 두 번 보내 조건부 UPDATE를 수행한다.",
+    "expected": "첫 성공 후 재고 2, 두 번째는 조건 불충족으로 0행 갱신되고 재고 2 유지.",
+    "check": "두 연결의 영향 행 수와 커밋 후 수량을 확인한다. 다른 상품 행은 바뀌지 않아야 한다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "index",
+    "sourceId": "M84-INDEX",
+    "query": "복합 인덱스",
+    "scenario": "(category,qty) 복합 인덱스에서 category='A' AND qty>=1과 qty>=1만 있는 조회를 비교한다.",
+    "expected": "선두 열 조건 여부에 따라 접근 후보가 달라질 수 있다. 실제 선택은 데이터·옵티마이저에 따라 확인한다.",
+    "check": "SHOW INDEX로 열 순서를 확인하고 EXPLAIN의 possible_keys,key,rows를 비교한다. rows는 추정값이다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "transaction",
+    "sourceId": "M84-MVCC",
+    "query": "repeatable read read committed",
+    "scenario": "A가 재고 5를 읽은 후 B가 4로 변경해 커밋한다. A가 같은 트랜잭션에서 다시 일반 SELECT한다.",
+    "expected": "REPEATABLE READ에서는 기존 스냅샷 5, READ COMMITTED에서는 새 스냅샷 4를 관찰하는 고정 사례다.",
+    "check": "두 연결의 격리 수준과 autocommit을 명시하고 일반 SELECT와 잠금 읽기를 혼동하지 않는다."
+  },
+  {
+    "domain": "MYSQL",
+    "id": "locking",
+    "sourceId": "M84-TX",
+    "query": "lock wait timeout",
+    "scenario": "A가 id=1을 잠그고 B가 id=2를 먼저 갱신한 뒤 id=1 갱신에 실패한다.",
+    "expected": "기본 잠금 대기 시간 초과에서는 B의 이전 갱신이 남을 수 있다. 교착 피해자는 전체 트랜잭션 롤백이 적용된다.",
+    "check": "오류 1205와 1213을 구분하고 이전 갱신 및 최종 커밋/롤백 상태를 별도 세션에서 검증한다."
+  },
+  {
+    "domain": "H2",
+    "id": "sql-group",
+    "sourceId": "UNIT-sql-group",
+    "query": "그룹 집계",
+    "scenario": "부서 A,A,B인 직원 3명 중 A의 한 급여가 NULL이다.",
+    "expected": "COUNT(*) 기준 A=2,B=1이며 COUNT(salary)는 A에서 1이다(나머지 급여가 비NULL일 때).",
+    "check": "H2 실습에서 두 집계와 ORDER BY department를 확인한다. MySQL 실행 계획에 일반화하지 않는다."
+  },
+  {
+    "domain": "H2",
+    "id": "sql-having",
+    "sourceId": "UNIT-sql-having",
+    "query": "그룹 조건",
+    "scenario": "부서 A의 급여 5000,3000과 B의 급여 6000,7000에서 5000 이상 직원이 2명 이상인 부서를 찾는다.",
+    "expected": "WHERE salary>=5000 후 GROUP BY, HAVING COUNT(*)>=2를 적용하면 B만 남는다.",
+    "check": "WHERE를 생략한 변형과 결과를 비교한다. H2 기준의 행·그룹 조건 차이만 검증한다."
+  }
+]
