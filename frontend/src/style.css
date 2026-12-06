@@ -592,3 +592,5 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 @media(max-width:1100px){.project-workspace{grid-template-columns:1fr}}
 
 .spring-project .lesson-card[aria-current=page]{border-color:#5261bc;background:#f2f4ff}.project-cases .task-row{padding:9px 0;border-bottom:1px solid #e5e7eb}.project-cases small{display:block;color:#526176}.spring-project select{max-width:100%}
+
+.java-depth{margin:24px 0}.java-depth .depth-question{border-top:1px solid #e0e6f0;margin-top:16px;padding-top:12px}.java-depth .depth-question h4{margin:0 0 6px}.java-depth textarea{display:block;margin:6px 0 10px}.java-depth pre{overflow:auto;white-space:pre;max-width:100%}

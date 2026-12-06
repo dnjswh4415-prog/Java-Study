@@ -21,6 +21,7 @@ import { CodeCoach } from "./CodeCoach";
 import { LearningInsights } from "./LearningInsights";
 import { SpringCourse } from "./SpringCourse";
 import { SpringProject } from "./SpringProject";
+import { JavaDepth } from "./JavaDepth";
 import { MysqlCourse } from "./MysqlCourse";
 import { UnifiedReviews } from "./UnifiedReviews";
 import { MysqlPlayground } from "./MysqlPlayground";
@@ -481,6 +482,7 @@ function Reader({
         </ul>
       </section>
       <ConceptBody lesson={l} />
+      {l.topic==="JAVA"&&<JavaDepth key={l.id} lessonId={l.id} sourceUrl={l.sourceUrl}/> }
       {l.id.startsWith("deep-") && <p><a href={"/java-course.html#" + l.id.slice(5)}>심화 학습실에서 디버깅·응용 문제와 AI 질문 열기 ↗</a></p>}
       <section className="card">
         <h2>스스로 설명해 보기</h2>
