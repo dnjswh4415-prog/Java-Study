@@ -25,3 +25,11 @@ with tempfile.TemporaryDirectory() as folder:
             raise AssertionError(f"{u['id']}: {actual!r} != {u['expected']!r}")
         print(f"PASS {u['id']}")
 print(f"{len(units)} Java 21 depth examples passed; {sum(len(u['questions']) for u in units)} self-check prompts are editorial, not auto-scored.")
+
+backend = json.loads((root / "frontend/src/backend-depth.json").read_text(encoding="utf-8"))
+spring = json.loads((root / "src/main/resources/spring-course/catalog.json").read_text(encoding="utf-8"))
+mysql = json.loads((root / "src/main/resources/mysql-course/catalog.json").read_text(encoding="utf-8"))
+expected_backend = {("SPRING", u["id"]) for u in spring} | {("MYSQL",u["id"]) for u in mysql} | {("H2",u["id"]) for u in catalog["lessons"] if u["id"] in ("sql-group","sql-having")}
+assert len(backend) == len(expected_backend) and {(u["domain"],u["id"]) for u in backend} == expected_backend
+assert all(len(u["questions"]) == 3 and len({q["prompt"] for q in u["questions"]}) == 3 and u["experiment"] for u in backend)
+print(f"{len(backend)} backend depth units, {sum(len(u['questions']) for u in backend)} self-check prompts mapped to existing labs; mapping audit only, not independent factual certification.")
