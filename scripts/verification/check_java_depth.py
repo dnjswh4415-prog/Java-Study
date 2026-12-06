@@ -33,3 +33,17 @@ expected_backend = {("SPRING", u["id"]) for u in spring} | {("MYSQL",u["id"]) fo
 assert len(backend) == len(expected_backend) and {(u["domain"],u["id"]) for u in backend} == expected_backend
 assert all(len(u["questions"]) == 3 and len({q["prompt"] for q in u["questions"]}) == 3 and u["experiment"] for u in backend)
 print(f"{len(backend)} backend depth units, {sum(len(u['questions']) for u in backend)} self-check prompts mapped to existing labs; mapping audit only, not independent factual certification.")
+
+
+# Verify editorial cases cover the exact existing curriculum and point to same-domain evidence.
+transfer = json.loads((root / "frontend/src/lesson-transfer-cases.json").read_text(encoding="utf-8"))
+cards = {c["id"]: c for c in json.loads((root / "src/main/resources/grounded-learning/cards.json").read_text(encoding="utf-8"))}
+expected_transfer = {("JAVA", i) for i in expected_ids} | expected_backend
+assert len(transfer) == len(expected_transfer) == 49
+assert {(c["domain"], c["id"]) for c in transfer} == expected_transfer
+for c in transfer:
+    assert all(isinstance(c[k], str) and c[k].strip() for k in ("scenario","expected","check","query","sourceId")), c["id"]
+    assert cards[c["sourceId"]]["domain"] == c["domain"], c["id"]
+assert len({c["scenario"] for c in transfer}) == len(transfer)
+assert len({c["check"] for c in transfer}) == len(transfer)
+print("49 transfer scenarios: curriculum coverage, distinct text and source-domain mapping checked; editorial outcomes are not execution certificates.")
