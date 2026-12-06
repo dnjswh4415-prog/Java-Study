@@ -1,0 +1,326 @@
+[
+  {
+    "id": "ce-d225c53d",
+    "sourceId": "J21-JMM",
+    "domain": "JAVA",
+    "question": "volatile count++ 원자성",
+    "claim": "volatile만으로 count++ 전체가 원자적이다.",
+    "expected": "CONTRADICTED",
+    "reason": "읽기·수정·쓰기는 복합 연산이며 volatile만으로 원자성을 보장하지 않는다."
+  },
+  {
+    "id": "ce-ee72d08e",
+    "sourceId": "J21-JMM",
+    "domain": "JAVA",
+    "question": "volatile count++ 원자성",
+    "claim": "volatile 쓰기는 이후 같은 필드 읽기보다 happens-before 관계에 있다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "같은 volatile 필드의 쓰기와 이후 읽기에 대한 근거 요약의 범위다."
+  },
+  {
+    "id": "ce-1bc6c46d",
+    "sourceId": "J21-JMM",
+    "domain": "JAVA",
+    "question": "volatile count++ 원자성",
+    "claim": "volatile을 적용하면 이 서비스의 처리량이 30% 증가한다.",
+    "expected": "UNCERTAIN",
+    "reason": "처리량은 요약만으로 알 수 없고 실제 측정이 필요하다."
+  },
+  {
+    "id": "ce-cc06bf29",
+    "sourceId": "J21-EQUALS",
+    "domain": "JAVA",
+    "question": "equals hashCode 계약",
+    "claim": "hashCode가 같은 두 객체는 반드시 equals도 참이다.",
+    "expected": "CONTRADICTED",
+    "reason": "해시 충돌은 서로 다른 객체에서도 가능하다."
+  },
+  {
+    "id": "ce-8d25d8cf",
+    "sourceId": "J21-EQUALS",
+    "domain": "JAVA",
+    "question": "equals hashCode 계약",
+    "claim": "equals가 참인 두 객체는 같은 hashCode를 반환해야 한다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "동등성에서 해시값 일치로 이어지는 방향의 계약이다."
+  },
+  {
+    "id": "ce-181f2ee6",
+    "sourceId": "J21-EQUALS",
+    "domain": "JAVA",
+    "question": "equals hashCode 계약",
+    "claim": "이 애플리케이션의 키에서 해시 충돌은 하루에 정확히 5번 발생한다.",
+    "expected": "UNCERTAIN",
+    "reason": "실제 입력 분포와 실행 관찰 없이 횟수를 알 수 없다."
+  },
+  {
+    "id": "ce-743e3b9f",
+    "sourceId": "J21-VTHREAD",
+    "domain": "JAVA",
+    "question": "가상 스레드 CPU",
+    "claim": "가상 스레드는 CPU 계산 속도 자체를 높인다.",
+    "expected": "CONTRADICTED",
+    "reason": "가상 스레드의 주된 이점은 블로킹 작업의 동시성이며 CPU 자체를 빠르게 하지 않는다."
+  },
+  {
+    "id": "ce-266b6cf5",
+    "sourceId": "J21-VTHREAD",
+    "domain": "JAVA",
+    "question": "가상 스레드 CPU",
+    "claim": "제한된 자원에는 가상 스레드를 사용해도 별도 동시 접근 제한이 필요하다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "DB 연결 등 제한된 자원에는 별도 제어가 필요하다는 범위다."
+  },
+  {
+    "id": "ce-d664e0ae",
+    "sourceId": "J21-VTHREAD",
+    "domain": "JAVA",
+    "question": "가상 스레드 CPU",
+    "claim": "이 서버에서 가상 스레드의 최대 처리량은 초당 8천 건이다.",
+    "expected": "UNCERTAIN",
+    "reason": "하드웨어와 작업 부하를 측정하지 않아 수치를 판단할 수 없다."
+  },
+  {
+    "id": "ce-3ed83081",
+    "sourceId": "J21-LIST",
+    "domain": "JAVA",
+    "question": "List.copyOf 불변 목록",
+    "claim": "List.copyOf를 사용하면 가변 요소의 내부 상태까지 반드시 불변이다.",
+    "expected": "CONTRADICTED",
+    "reason": "목록 구조의 변경 불가와 요소의 상태 불변은 별개다."
+  },
+  {
+    "id": "ce-0c962f53",
+    "sourceId": "J21-LIST",
+    "domain": "JAVA",
+    "question": "List.copyOf 불변 목록",
+    "claim": "List.copyOf는 수정 불가능한 목록을 반환한다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "목록 자체의 수정 불가를 설명한다."
+  },
+  {
+    "id": "ce-47ae7f5e",
+    "sourceId": "J21-LIST",
+    "domain": "JAVA",
+    "question": "List.copyOf 불변 목록",
+    "claim": "이 프로젝트에서는 List.copyOf를 사용한 곳이 정확히 12곳이다.",
+    "expected": "UNCERTAIN",
+    "reason": "프로젝트 소스 집계는 이 API 요약의 범위 밖이다."
+  },
+  {
+    "id": "ce-99000670",
+    "sourceId": "S62-TX",
+    "domain": "SPRING",
+    "question": "checked exception 롤백",
+    "claim": "기본 롤백 규칙에서는 일반적인 checked exception도 항상 자동 롤백한다.",
+    "expected": "CONTRADICTED",
+    "reason": "일반적인 검사 예외는 기본 자동 롤백 대상이 아니다. 설정으로 변경할 수 있다."
+  },
+  {
+    "id": "ce-6a47b7d4",
+    "sourceId": "S62-TX",
+    "domain": "SPRING",
+    "question": "checked exception 롤백",
+    "claim": "기본 롤백 규칙은 전파된 RuntimeException과 Error에 적용된다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "기본 규칙과 전파된 예외라는 조건이 일치한다."
+  },
+  {
+    "id": "ce-ca9a53d1",
+    "sourceId": "S62-TX",
+    "domain": "SPRING",
+    "question": "checked exception 롤백",
+    "claim": "이 서비스의 모든 메서드는 rollbackFor를 별도로 설정했다.",
+    "expected": "UNCERTAIN",
+    "reason": "실제 애플리케이션 설정과 코드를 확인해야 한다."
+  },
+  {
+    "id": "ce-80ad1928",
+    "sourceId": "S62-PROXY",
+    "domain": "SPRING",
+    "question": "self-invocation 자기 호출 프록시",
+    "claim": "기본 프록시 모드에서 같은 대상 객체 내부의 자기 호출도 항상 프록시 처리를 거친다.",
+    "expected": "CONTRADICTED",
+    "reason": "같은 대상의 자기 호출은 프록시 처리를 우회할 수 있다."
+  },
+  {
+    "id": "ce-eee021e6",
+    "sourceId": "S62-PROXY",
+    "domain": "SPRING",
+    "question": "self-invocation 자기 호출 프록시",
+    "claim": "기본 프록시 모드는 프록시를 통과한 외부 호출을 가로챈다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "기본 프록시 방식의 동작 범위에 해당한다."
+  },
+  {
+    "id": "ce-f9a61ff7",
+    "sourceId": "S62-PROXY",
+    "domain": "SPRING",
+    "question": "self-invocation 자기 호출 프록시",
+    "claim": "이 프로젝트의 모든 트랜잭션 빈은 클래스 기반 프록시를 사용한다.",
+    "expected": "UNCERTAIN",
+    "reason": "실제 빈 설정과 프록시 종류는 요약만으로 판단할 수 없다."
+  },
+  {
+    "id": "ce-49c9c874",
+    "sourceId": "M84-UNIQUE",
+    "domain": "MYSQL",
+    "question": "UNIQUE INDEX NULL",
+    "claim": "NULL을 허용하는 UNIQUE 열도 NULL을 한 개만 허용한다.",
+    "expected": "CONTRADICTED",
+    "reason": "nullable UNIQUE는 여러 NULL 값을 허용할 수 있다."
+  },
+  {
+    "id": "ce-7eccf8d9",
+    "sourceId": "M84-UNIQUE",
+    "domain": "MYSQL",
+    "question": "UNIQUE INDEX NULL",
+    "claim": "NULL을 허용하는 UNIQUE 열에는 여러 NULL 값이 존재할 수 있다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "NULL 허용 여부를 명시한 조건부 설명이다."
+  },
+  {
+    "id": "ce-8af1d14a",
+    "sourceId": "M84-UNIQUE",
+    "domain": "MYSQL",
+    "question": "UNIQUE INDEX NULL",
+    "claim": "이 서비스의 주문 요청 키는 모두 NOT NULL로 선언되어 있다.",
+    "expected": "UNCERTAIN",
+    "reason": "실제 스키마를 확인해야 한다."
+  },
+  {
+    "id": "ce-7f3239d2",
+    "sourceId": "M84-EXPLAIN",
+    "domain": "MYSQL",
+    "question": "EXPLAIN possible_keys rows",
+    "claim": "일반 EXPLAIN의 rows는 실제 검사한 행 수를 나타낸다.",
+    "expected": "CONTRADICTED",
+    "reason": "일반 EXPLAIN의 rows는 실제 실행 관찰이 아니라 추정값이다."
+  },
+  {
+    "id": "ce-98a606c9",
+    "sourceId": "M84-EXPLAIN",
+    "domain": "MYSQL",
+    "question": "EXPLAIN possible_keys rows",
+    "claim": "일반 EXPLAIN의 rows는 검사할 행 수의 추정값이다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "근거 요약에 직접 명시된 의미다."
+  },
+  {
+    "id": "ce-e9561207",
+    "sourceId": "M84-EXPLAIN",
+    "domain": "MYSQL",
+    "question": "EXPLAIN possible_keys rows",
+    "claim": "이 운영 쿼리의 rows 추정값은 정확히 1000이다.",
+    "expected": "UNCERTAIN",
+    "reason": "특정 쿼리의 실행 계획을 확인하지 않았다."
+  },
+  {
+    "id": "ce-f5fe7705",
+    "sourceId": "M84-TX",
+    "domain": "MYSQL",
+    "question": "lock wait timeout 1205 1213 rollback",
+    "claim": "기본 설정에서 잠금 대기 시간 초과와 교착 상태는 항상 같은 범위로 전체 트랜잭션을 롤백한다.",
+    "expected": "CONTRADICTED",
+    "reason": "기본 잠금 대기 시간 초과와 교착 상태의 롤백 범위를 구분해야 한다."
+  },
+  {
+    "id": "ce-45d6e183",
+    "sourceId": "M84-TX",
+    "domain": "MYSQL",
+    "question": "lock wait timeout 1205 1213 rollback",
+    "claim": "InnoDB는 교착 상태에서 피해 트랜잭션 전체를 롤백한다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "교착 상태에서 전체 트랜잭션을 롤백한다는 요약과 일치한다."
+  },
+  {
+    "id": "ce-91e49ddc",
+    "sourceId": "M84-TX",
+    "domain": "MYSQL",
+    "question": "lock wait timeout 1205 1213 rollback",
+    "claim": "이 운영 서버의 잠금 대기 시간은 3초로 설정되어 있다.",
+    "expected": "UNCERTAIN",
+    "reason": "실제 서버 설정을 조회해야 한다."
+  },
+  {
+    "id": "ce-5b0a1049",
+    "sourceId": "M84-MVCC",
+    "domain": "MYSQL",
+    "question": "MVCC REPEATABLE READ READ COMMITTED",
+    "claim": "READ COMMITTED의 일반 일관 읽기는 항상 첫 읽기의 스냅샷을 재사용한다.",
+    "expected": "CONTRADICTED",
+    "reason": "READ COMMITTED의 일반 일관 읽기는 읽기마다 새 스냅샷을 얻는다."
+  },
+  {
+    "id": "ce-d925e43f",
+    "sourceId": "M84-MVCC",
+    "domain": "MYSQL",
+    "question": "MVCC REPEATABLE READ READ COMMITTED",
+    "claim": "READ COMMITTED에서는 일반 일관 읽기마다 새 스냅샷을 얻는다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "일반 일관 읽기라는 조건에서 근거에 부합한다."
+  },
+  {
+    "id": "ce-c0465cba",
+    "sourceId": "M84-MVCC",
+    "domain": "MYSQL",
+    "question": "MVCC REPEATABLE READ READ COMMITTED",
+    "claim": "이 서비스의 모든 연결은 READ COMMITTED로 설정되어 있다.",
+    "expected": "UNCERTAIN",
+    "reason": "연결별 실제 설정을 알 수 없다."
+  },
+  {
+    "id": "ce-8f13e46b",
+    "sourceId": "J21-STREAM",
+    "domain": "JAVA",
+    "question": "stream 지연 실행 최종 연산",
+    "claim": "Stream 중간 연산은 선언 즉시 모든 원소를 반드시 소비한다.",
+    "expected": "CONTRADICTED",
+    "reason": "중간 연산은 지연 실행된다."
+  },
+  {
+    "id": "ce-a8bc7962",
+    "sourceId": "J21-STREAM",
+    "domain": "JAVA",
+    "question": "stream 지연 실행 최종 연산",
+    "claim": "단락 연산은 전체 원소를 소비하지 않을 수 있다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "단락 연산의 소비 범위에 대한 근거와 일치한다."
+  },
+  {
+    "id": "ce-c6665f08",
+    "sourceId": "J21-STREAM",
+    "domain": "JAVA",
+    "question": "stream 지연 실행 최종 연산",
+    "claim": "이 서비스의 stream 처리 시간은 평균 4ms이다.",
+    "expected": "UNCERTAIN",
+    "reason": "실행 환경과 입력을 측정하지 않았다."
+  },
+  {
+    "id": "ce-bcefab11",
+    "sourceId": "J21-OPTIONAL",
+    "domain": "JAVA",
+    "question": "Optional orElseGet",
+    "claim": "orElseGet은 값이 존재해도 반드시 공급자를 호출한다.",
+    "expected": "CONTRADICTED",
+    "reason": "orElseGet은 값이 없을 때만 공급자를 호출한다."
+  },
+  {
+    "id": "ce-a720c553",
+    "sourceId": "J21-OPTIONAL",
+    "domain": "JAVA",
+    "question": "Optional orElseGet",
+    "claim": "orElseGet은 값이 없을 때 공급자를 호출한다.",
+    "expected": "SUPPORTED_BY_SUMMARY",
+    "reason": "공급자 호출 조건에 대한 근거와 일치한다."
+  },
+  {
+    "id": "ce-9485b044",
+    "sourceId": "J21-OPTIONAL",
+    "domain": "JAVA",
+    "question": "Optional orElseGet",
+    "claim": "이 서비스에서 Optional이 비어 있는 비율은 20%이다.",
+    "expected": "UNCERTAIN",
+    "reason": "실제 데이터 분포를 확인하지 않았다."
+  }
+]
