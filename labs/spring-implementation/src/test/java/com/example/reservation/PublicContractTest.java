@@ -14,7 +14,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @SpringBootTest @AutoConfigureMockMvc
 class PublicContractTest{
  @Autowired MockMvc mvc;@Autowired ProductRepository products;@Autowired ReservationRepository reservations;@Autowired AuditProbe audit;@Autowired ObjectMapper mapper;
- @BeforeEach void reset(){audit.reset();reservations.deleteAll();products.deleteAll();}
+ @Autowired javax.sql.DataSource dataSource;
+ @BeforeEach void reset()throws Exception{EngineVerification.require(dataSource);audit.reset();reservations.deleteAll();products.deleteAll();}
  String payload(long id,int quantity,String key)throws Exception{return mapper.writeValueAsString(Map.of("productId",id,"quantity",quantity,"requestKey",key));}
  @Test void createsAndPersistsReservation()throws Exception{
   long id=products.save(new Product(7)).getId();mvc.perform(post("/api/reservations").contentType(MediaType.APPLICATION_JSON).content(payload(id,3,"public-1"))).andExpect(status().isCreated()).andExpect(jsonPath("$.productId").value(id)).andExpect(jsonPath("$.quantity").value(3)).andExpect(jsonPath("$.requestKey").value("public-1"));

@@ -31,6 +31,7 @@ Map.entry("seat-cancellation",List.of(new Check("bookingPersists","예약 생성
   try{
    var command=new ArrayList<>(List.of("docker","run","-i","--rm","--pull=never","--name="+name,"--read-only","--cap-drop=ALL","--security-opt=no-new-privileges","--pids-limit=192","--memory=1200m","--memory-swap=1200m","--cpus=2","--user=65534:65534","--tmpfs=/tmp:rw,nosuid,nodev,size=256m"));
    if(engine==Engine.MYSQL){mysql=SpringProjectMysql.start();command.addAll(mysql.arguments());}else command.add("--network=none");
+   command.add("--env=SPRINGLAB_EXPECTED_ENGINE="+engine.name());
    command.addAll(List.of(IMAGE,mode.name(),challenge));
    child=new ProcessBuilder(command).redirectErrorStream(true).start();final Process process=child;
    var input=new FutureTask<Void>(()->{try(var stream=process.getOutputStream()){stream.write(encode(files));}return null;});

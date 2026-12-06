@@ -14,7 +14,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @SpringBootTest @AutoConfigureMockMvc
 class FullContractTest{
  @Autowired MockMvc mvc;@Autowired ProductRepository products;@Autowired ReservationRepository reservations;@Autowired ReservationService service;@Autowired AuditProbe audit;@Autowired ObjectMapper mapper;
- @BeforeEach void reset(){audit.reset();reservations.deleteAll();products.deleteAll();}
+ @Autowired javax.sql.DataSource dataSource;
+ @BeforeEach void reset()throws Exception{EngineVerification.require(dataSource);audit.reset();reservations.deleteAll();products.deleteAll();}
  @Test void missingAndInvalidFieldsAreRejected()throws Exception{
   long id=products.save(new Product(50)).getId();
   for(String json:List.of("{}", "{\"productId\":"+id+",\"quantity\":1,\"requestKey\":\"bad key\"}", "{\"productId\":"+id+",\"quantity\":1001,\"requestKey\":\"x\"}"))

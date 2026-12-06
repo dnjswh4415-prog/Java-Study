@@ -15,7 +15,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 class CouponPublicTest{
  static final String PATH="/api/coupons/claims";
  @Autowired MockMvc mvc;@Autowired ProductRepository products;@Autowired ReservationRepository reservations;@Autowired AuditProbe audit;@Autowired ObjectMapper mapper;
- @BeforeEach void reset(){audit.reset();reservations.deleteAll();products.deleteAll();}
+ @Autowired javax.sql.DataSource dataSource;
+ @BeforeEach void reset()throws Exception{EngineVerification.require(dataSource);audit.reset();reservations.deleteAll();products.deleteAll();}
  long stock(int n){return products.save(new Product(n)).getId();}
  int remaining(long id){return products.findById(id).orElseThrow().getStock();}
  org.springframework.test.web.servlet.ResultActions claim(long id,int n,String key)throws Exception{return mvc.perform(post(PATH).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(Map.of("productId",id,"quantity",n,"requestKey",key))));}
