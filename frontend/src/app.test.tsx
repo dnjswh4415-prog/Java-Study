@@ -380,3 +380,29 @@ it("independent Spring transfer exam hides hints and only submits to chosen engi
 it("Java depth requires an attempted response before revealing a worked explanation",async()=>{location.hash="#/books/string-value";mockApi();render(<App/>);expect(await screen.findByRole("heading",{name:"동작 원리부터 새로운 요구사항까지"})).toBeInTheDocument();const input=screen.getAllByLabelText("내 답변 (임시)")[0];const button=screen.getAllByRole("button",{name:"내 답변과 참고 설명 비교"})[0];expect(button).toBeDisabled();expect(screen.queryByText("new는 별도 객체를 만들고 참조 동일성이 다르다.")).not.toBeInTheDocument();fireEvent.change(input,{target:{value:"두 객체가 다르다"}});fireEvent.click(button);expect(screen.getByText("new는 별도 객체를 만들고 참조 동일성이 다르다.")).toBeInTheDocument();});
 
 it("Spring depth questions connect to a registered experiment and require a written response",async()=>{location.hash="#/spring/transaction";const unit={id:"transaction",title:"트랜잭션",whyLearn:"필요",whyUse:"대안",mechanism:"원리",code:"@Transactional",application:"실무",aiEra:"AI",pitfall:"주의",prompt:"예측",options:["1","2"],exercise:"롤백 확인",verify:"RollbackLabTest",sourceUrl:"https://docs.spring.io/",revision:"1",read:false,latest:null};vi.stubGlobal("fetch",vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/spring-course")?[unit]:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]))));render(<App/>);expect(await screen.findByRole("heading",{name:"실무 판단과 반례 검증"})).toBeInTheDocument();expect(screen.getByText(/기존 Spring 실습: RollbackLabTest/)).toBeInTheDocument();const btn=screen.getAllByRole("button",{name:"내 답변과 참고 설명 비교"})[0];expect(btn).toBeDisabled();fireEvent.change(screen.getAllByLabelText("내 답변 (임시)")[0],{target:{value:"롤백 가능"}});fireEvent.click(btn);expect(screen.getByText("flush 후에도 동일 트랜잭션이 롤백되면 커밋되지 않는다.")).toBeInTheDocument();});
+
+
+it("runs fixed evidence experiments only on demand and clears stale observations",async()=>{
+ location.hash="#/grounded";
+ const card={id:"J21-STREAM",domain:"JAVA",version:"Java 21",title:"스트림 실험 근거",url:"https://docs.oracle.com/",evidence:"지연 실행",practice:"고정 입력",checkedOn:"2026-12-05"};
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(
+ url.endsWith("/grounded/experiments")?["J21-STREAM"]:
+ url.endsWith("/grounded/experiment/J21-STREAM")?{sourceId:card.id,javaVersion:21,status:"PASS",expected:"before=0",actual:"before=0",limits:"고정 입력만"}:
+ url.endsWith("/grounded/status")?{enabled:false}:
+ url.includes("/grounded/search?")?{corpusVersion:"grounded-v4",status:"MATCH",sources:[card],notice:"검색 결과"}:
+ url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(input,{target:{value:"stream"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ const button=await screen.findByRole("button",{name:"실제 동작 검증"});
+ expect(fetcher.mock.calls.filter(([url])=>url.includes("/grounded/experiment/"))).toHaveLength(0);
+ fireEvent.click(button);
+ expect(await screen.findByText("Java 21 · 예상과 일치")).toBeInTheDocument();
+ expect(screen.getByText("관찰: before=0")).toBeInTheDocument();
+ expect(screen.getByText("범위: 고정 입력만")).toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/experiment/J21-STREAM"))[0][1]?.method).toBe("POST");
+ expect(fetcher.mock.calls.filter(([url])=>/\/grounded\/(explain|check-claims|hybrid\/search)$/.test(url))).toHaveLength(0);
+ fireEvent.change(input,{target:{value:"optional"}});
+ expect(screen.queryByText("관찰: before=0")).not.toBeInTheDocument();
+});
