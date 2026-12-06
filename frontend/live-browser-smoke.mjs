@@ -7,7 +7,7 @@ const root=path.resolve("..");
 const output=path.join(root,"target","live-browser-check");
 await mkdir(output,{recursive:true});
 const jar=path.join(root,"target","java-study-coach-0.8.0.jar");
-const server=spawn("java",["-jar",jar,"--server.address=127.0.0.1","--server.port=18081","--spring.datasource.url=jdbc:h2:mem:live-browser;DB_CLOSE_DELAY=-1","--coach.local-ai.enabled=false","--coach.semantic-search.enabled=false","--coach.grader.enabled=false","--coach.mysql-course.enabled=false","--coach.mysql-playground.enabled=false","--coach.ai.global-local-limit=0","--coach.ai.global-cloud-limit=0","--coach.ai.global-embedding-limit=0","--coach.ai.openai.api-key=","--coach.ai.anthropic.api-key="],{cwd:root,stdio:["ignore","pipe","pipe"]});
+const server=spawn("java",["-jar",jar,"--server.address=127.0.0.1","--server.port=18081","--spring.datasource.url=jdbc:h2:mem:live-browser;DB_CLOSE_DELAY=-1","--coach.local-ai.enabled=false","--coach.semantic-search.enabled=false","--coach.grader.enabled=false","--coach.spring-project.enabled=false","--coach.mysql-course.enabled=false","--coach.mysql-playground.enabled=false","--coach.ai.global-local-limit=0","--coach.ai.global-cloud-limit=0","--coach.ai.global-embedding-limit=0","--coach.ai.openai.api-key=","--coach.ai.anthropic.api-key="],{cwd:root,stdio:["ignore","pipe","pipe"]});
 let log="";for(const stream of [server.stdout,server.stderr])stream.on("data",d=>{log=(log+d.toString()).slice(-100000)});
 const base="http://127.0.0.1:18081";
 let browser,page;
@@ -59,7 +59,13 @@ try{
  await page.getByRole("navigation",{name:"주 메뉴"}).getByRole("link",{name:"개인 맞춤 기술 면접"}).click();
  await page.getByRole("heading",{name:"개인 맞춤 기술 면접",exact:true}).waitFor();
  await page.getByRole("button",{name:"학습 메뉴 열기"}).waitFor();
- for(const route of ["home","insights","books","spring","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
+ await page.goto(base+"/learn/#/spring-project");
+ const projectEditor=page.getByRole("textbox",{name:"ReservationController.java 코드"});await projectEditor.waitFor();
+ await projectEditor.fill("// learner draft");await page.getByRole("button",{name:"ReservationService.java",exact:true}).click();await page.getByRole("button",{name:"ReservationController.java",exact:true}).click();
+ if(await projectEditor.inputValue()!=="// learner draft")throw Error("Multi-file draft lost");
+ if(!await page.getByRole("button",{name:"전체 계약 제출 (10)"}).isDisabled())throw Error("Disabled Spring runner allows submission");
+ await page.reload();await projectEditor.waitFor();if(await projectEditor.inputValue()!=="// learner draft")throw Error("Spring draft recovery failed");
+ for(const route of ["home","insights","books","spring","spring-project","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
   await page.goto(base+"/learn/#/"+route);
   await page.locator('nav a[aria-current="page"][href="#/'+route+'"]').waitFor({state:"attached"});
   await page.locator("main").getByRole("heading").first().waitFor();
