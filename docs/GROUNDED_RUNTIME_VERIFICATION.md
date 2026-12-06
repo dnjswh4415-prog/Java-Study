@@ -40,3 +40,16 @@ PASS는 이 입력의 예상/관찰 일치만 뜻한다. FAIL은 불일치, UNVE
 실제 실행 검증: `MYSQL_PLAYGROUND_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=GroundedMysqlExperimentTest test` (Bash). Windows PowerShell은 `$env:MYSQL_PLAYGROUND_SMOKE='true'` 후 Maven 명령을 실행한다. CI의 기존 Docker SQL 실습 단계에 추가했다. 실험 미활성화, 실행 실패, 지원 버전 외 환경에서는 성공을 표시하지 않는다. MySQL 기동/정리에는 Docker 환경이 필요하다. 정리 실패 시 남아 있는 `spring-project-db-` 컨테이너를 직접 확인한다. H2 결과를 MySQL 근거로 쓰지 않는다.
 
 ## 남은 범위 고정 실험은 일반화, 성능, 모든 예외 및 사용자 환경 검증을 대신하지 않는다. 실제 로컬 모델 정확도, 49개 단원 내용의 독립 검토, 장기 학습 효과는 별도 과제다.
+
+
+## AI 오답 구별 훈련 및 로컬 검토 모델 평가
+- 편집된 고정 사례 36개(개념 12개 × 3개 판정). JAVA 18, SPRING 6, MYSQL 12. 실제 모델 생성 로그가 아니다.
+- 판정: SUPPORTED_BY_SUMMARY(제공 요약에 부합), CONTRADICTED(모순), UNCERTAIN(요약만으로 판단 불가).
+- 학습 화면은 선택 분야의 사례 순서를 섞고, 제출 후 정답·근거·실습을 제공한다. 학습 점수는 화면 세션의 연습 결과이며 DB 숙련도에 합산하거나 독립 시험으로 인증하지 않는다.
+- GET /api/workbench/grounded/counterexamples?domain=JAVA, POST /api/workbench/grounded/counterexamples/grade. 임의 AI 답변의 자동 의미 판정 API가 아니다.
+- 정답 라벨·해설은 로컬 모델에게 전송하지 않는다. 기존 /check-claims API를 호출해 실제 검색 근거와 세 주장만 보낸다.
+- 실제 검토 모델 평가 (서버와 로컬 Ollama를 사용자가 먼저 활성화):
+  `python scripts/verification/check_claim_review_local.py --domain JAVA --max-calls 2 --ack-local-transfer --out target/claim-review-java`
+- 분야별 최대 1~6회 검토 요청(기본 2회, 한 번에 세 주장), 별도 검색은 모델 호출 없음. 자동 재시도 없음. 429에서는 중단하며 미채점 사례는 분모에서 누락하지 않는다. 기존 서버 AI 예산도 유지된다.
+- observations.json에는 실제 응답 라벨/이유, HTTP 결과를 남기며 summary.json은 일치율, 평가 커버리지, 오답 또는 근거 부족에 대한 잘못된 지지 건수, 혼동 행렬을 구분한다. 실제 PC의 모델 정확도나 임의의 새 주장에 대한 보편적 검증을 보장하지 않는다.
+- 테스트: Java GroundedCounterexampleTest, React 상호작용, Python test_claim_review_local. CI에서는 실제 모델을 호출하지 않는다.
