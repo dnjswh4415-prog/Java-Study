@@ -22,6 +22,9 @@ class AdaptiveInterviewTest{
   assertEquals(LocalDate.now().plusDays(1),db.queryForObject("SELECT due_date FROM adaptive_interview_reviews WHERE case_id='project-payment'",LocalDate.class));
   assertTrue(reviews.reviews().stream().anyMatch(e->e.type().equals("INTERVIEW")&&e.id().equals("project-payment")));
  }
+ @Test void generatedQuestionOnlyReplacesUnansweredFollowup(){
+  var s=service.start("JAVA","deep-numbers");assertFalse(service.replaceFollowup(s.id(),"new","ref"));service.answer(s.id(),"설명","HIGH");assertTrue(service.replaceFollowup(s.id(),"새 질문","새 참고"));assertEquals("새 질문",service.session(s.id()).followup());assertNull(service.session(s.id()).followupReference());service.followup(s.id(),"답");assertFalse(service.replaceFollowup(s.id(),"late","late"));assertEquals("새 참고",service.session(s.id()).followupReference());
+ }
  @Test void followupAdaptsToConfidenceAndEarlySuccessDoesNotDelay(){
   var a=service.start("JAVA","deep-numbers");var b=service.start("JAVA","deep-numbers");
   assertNotEquals(service.answer(a.id(),"모름","LOW").followup(),service.answer(b.id(),"설명","HIGH").followup());

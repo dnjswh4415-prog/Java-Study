@@ -14,3 +14,9 @@ CREATE TABLE IF NOT EXISTS adaptive_interview_ai(
  session_id VARCHAR(36) PRIMARY KEY REFERENCES adaptive_interviews(id), status VARCHAR(20) NOT NULL,
  model VARCHAR(80), feedback_json CLOB, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS adaptive_followup_attempts(
+ session_id VARCHAR(36) PRIMARY KEY REFERENCES adaptive_interviews(id), status VARCHAR(20) NOT NULL,
+ model VARCHAR(80), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+ALTER TABLE adaptive_interviews ADD COLUMN IF NOT EXISTS followup_origin VARCHAR(20) DEFAULT 'PREPARED' NOT NULL;

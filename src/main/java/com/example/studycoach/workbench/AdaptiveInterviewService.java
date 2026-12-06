@@ -53,6 +53,10 @@ public class AdaptiveInterviewService {
   db.update("UPDATE adaptive_interviews SET answer=?,confidence=?,followup=?,followup_reference=?,status='FOLLOWUP' WHERE id=?",answer.strip(),confidence,low?c.foundation():c.followup(),low?c.foundationReference():c.followupReference(),id);
   return session(id);
  }
+ @Transactional public boolean replaceFollowup(String id,String question,String reference){
+  var r=row(id,true);if(!r.status().equals("FOLLOWUP")||r.followupAnswer()!=null)return false;
+  return db.update("UPDATE adaptive_interviews SET followup=?,followup_reference=?,followup_origin='AI' WHERE id=? AND status='FOLLOWUP'",question,reference,id)==1;
+ }
  @Transactional public Session followup(String id,String answer){
   if(answer==null||answer.isBlank()||answer.length()>3000)throw bad();
   if(!row(id,true).status().equals("FOLLOWUP"))throw conflict();
