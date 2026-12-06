@@ -36,10 +36,10 @@ async function objective() {
     clear('objective');
     el('objective-summary').textContent = `객관식 누적 풀이 ${progress.total}회 · 정답 ${progress.correct}회 · 기한 복습 ${progress.due}개 (인출 제외)`;
     for (const item of plan.items.slice(0,5)) {
-      linkRow('objective-plan', `${item.category === 'REVIEW' ? '복습' : '새 문제'} · ${item.topicTitle} · ${item.prompt} — ${item.why}`, `/?practice=${encodeURIComponent(item.questionId)}`);
+      linkRow('objective-plan', `${item.category === 'REVIEW' ? '복습' : '새 문제'} · ${item.topicTitle} · ${item.prompt} — ${item.why}`, `/index.html?practice=${encodeURIComponent(item.questionId)}`);
     }
     for (const item of activity.attempts.slice(0,5)) {
-      linkRow('objective-history', `${item.createdAt} · ${item.topicTitle} · ${item.prompt} · ${item.correct ? '정답' : '오답'}`, `/?practice=${encodeURIComponent(item.questionId)}`);
+      linkRow('objective-history', `${item.createdAt} · ${item.topicTitle} · ${item.prompt} · ${item.correct ? '정답' : '오답'}`, `/index.html?practice=${encodeURIComponent(item.questionId)}`);
     }
     empty('objective-plan','지금 추천할 새 문제나 기한 복습이 없습니다.');
     empty('objective-history','아직 객관식 풀이 기록이 없습니다.');

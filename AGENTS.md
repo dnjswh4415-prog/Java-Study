@@ -1,7 +1,2 @@
-## 이 앱
-
-Java Study Coach는 사용자 한 명이 자신의 컴퓨터에서 Java·Spring·DB를 공부하는 앱이다. 인증이 없으므로 인터넷에 공개하지 않는다.
-홈의 기존 목표·진단·오답·인출 복습은 그대로다. Java 심화 학습실은 Java 21의 12개 단원, 단원당 구현·오류 수정·응용 3문제, 재고 예약 미니 프로젝트로 연결된다.
-단원 완료 표시와 연습 초안은 현재 브라우저에만 남는다. 새 연습은 코드를 실행하거나 자동 채점하지 않는다.
-미리 작성한 심화 답변 24개와 관련 답변 찾기는 모델을 사용하지 않는다. 자유 질문은 사용자가 버튼을 눌렀을 때만 같은 컴퓨터의 Ollama로 보내며, 외부 AI로 자동 전환하지 않는다.
-새 `java_course_tutor_messages` 표에는 이 학습실의 성공한 로컬 AI 질문과 구조화된 답변만 저장된다. 기존 질문 기록과 학습 기록은 변경하지 않는다.
+# Java Study Coach
+Local single-user study app. Do not expose it publicly; no main-app authentication. Maintain learner evidence, distinguish reading/self-rating from objective test results. Prefer deterministic learning paths and official sources before opt-in model calls. Keep real external requests separate from mocked CI. Never store credentials or backups in Git. Preserve DB records; validate migrations and recovery. Java 21 / Maven / React. New development should pass CI and be reviewed for learning value, not simply add features. Preview uses an in-memory DB and disables optional model and lab features; loopback by default.

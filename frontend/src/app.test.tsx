@@ -1,0 +1,374 @@
+import React from "react";
+import { it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { App } from "./main";
+vi.mock("@uiw/react-codemirror", () => ({
+  default: ({
+    value,
+    onChange,
+    editable,
+  }: {
+    value: string;
+    onChange: (s: string) => void;
+    editable: boolean;
+  }) => (
+    <textarea
+      aria-label="코드 입력"
+      value={value}
+      disabled={!editable}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  ),
+}));
+const lesson = {
+  id: "string-value",
+  topic: "JAVA",
+  title: "문자열 비교",
+  summary: "값을 비교합니다.",
+  goals: ["equals 사용"],
+  sections: [{ title: "개념", body: "학습 내용" }],
+  example: "example",
+  output: "true",
+  pitfall: "참조 주의",
+  checkQuestion: "같을까요?",
+  checkAnswer: "내용을 비교합니다.",
+  sourceUrl: "https://docs.oracle.com",
+  sourceLabel: "Java 21",
+  taskId: 1101,
+  revision: "1",
+};
+const task = {
+  id: 1101,
+  lessonId: "string-value",
+  language: "JAVA",
+  title: "문자열 코딩",
+  description: "두 줄 비교",
+  starter: "public class Main {}",
+  samples: [{ fixture: "", input: "a\na", expected: "SAME" }],
+  hints: ["첫 힌트", "둘째 힌트"],
+  totalTests: 2,
+  revision: "1",
+};
+function mockApi(failProgress = false) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.endsWith("/progress") && failProgress)
+        return new Response("", { status: 500 });
+      const data = url.endsWith("/daily-learning") ? {day:"2026-12-06",plan:null,marks:[],targets:[],dueReviews:0,focusStats:{completedToday:0,plannedFocusMinutesToday:0,completedLast7Days:0,plannedFocusMinutesLast7Days:0},focusSession:null,budgets:[],activity:[],notice:"자기 기록"} : url.endsWith("/catalog")
+        ? { lessons: [lesson], tasks: [task] }
+        : url.includes("/drafts/")
+          ? { code: "public class Main {}", revision: 0 }
+          : url.endsWith("/status")
+            ? { enabled: false }
+            : [];
+      return new Response(JSON.stringify(data), { status: 200 });
+    }),
+  );
+}
+afterEach(() => {
+  location.hash = "";
+  vi.unstubAllGlobals();
+});
+it("shows actual empty state and linked learning route", async () => {
+  location.hash = "#/home";
+  mockApi();
+  render(<App />);
+  expect(
+    await screen.findByRole("heading", { name: "개념과 실습을 함께" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("link", { name: "개념부터 시작하기 →" }),
+  ).toHaveAttribute("href", "#/books/string-value");
+});
+it("shows reader and connected coding route", async () => {
+  location.hash = "#/books/string-value";
+  mockApi();
+  render(<App />);
+  expect(
+    await screen.findByRole("heading", { name: "문자열 비교" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("link", { name: "직접 코딩해 보기 →" }),
+  ).toHaveAttribute("href", "#/practice/1101");
+});
+it("allows editing but disables execution when grading is off", async () => {
+  location.hash = "#/practice/1101";
+  mockApi();
+  render(<App />);
+  const editor = await screen.findByRole("textbox", { name: "코드 입력" });
+  expect(editor).toBeEnabled();
+  expect(screen.getByRole("button", { name: "예제 실행" })).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "전체 테스트 제출" }),
+  ).toBeDisabled();
+  fireEvent.change(editor, { target: { value: "unfinished" } });
+  expect(localStorage.getItem("java-study:workbench:draft:1101")).toContain(
+    "unfinished",
+  );
+});
+it("reports failed progress instead of inventing counts", async () => {
+  location.hash = "#/home";
+  mockApi(true);
+  render(<App />);
+  await waitFor(() =>
+    expect(screen.getByRole("alert")).toHaveTextContent("개념 읽기 기록"),
+  );
+});
+it("does not open a wrong task for unknown routes", async () => {
+  location.hash = "#/practice/999";
+  mockApi();
+  render(<App />);
+  expect(
+    await screen.findByRole("heading", { name: "자료를 찾을 수 없습니다." }),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+});
+it("keeps code while reading concepts and revealing staged help", async () => {
+  location.hash = "#/practice/1101";
+  mockApi();
+  render(<App />);
+  const editor = await screen.findByRole("textbox", { name: "코드 입력" });
+  fireEvent.change(editor, { target: { value: "keep my code" } });
+  fireEvent.click(screen.getByRole("button", { name: "개념 다시 읽기" }));
+  expect(screen.getByText("학습 내용")).toBeInTheDocument();
+  expect(editor).toHaveValue("keep my code");
+  fireEvent.click(screen.getByRole("button", { name: "막혔어요" }));
+  expect(screen.queryByText("첫 힌트")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "다음 힌트 보기" }));
+  expect(screen.getByText("첫 힌트")).toBeInTheDocument();
+  expect(screen.queryByText("둘째 힌트")).not.toBeInTheDocument();
+  expect(editor).toHaveValue("keep my code");
+});
+it("searches lesson body and handles zero matches", async () => {
+  location.hash = "#/books";
+  mockApi();
+  render(<App />);
+  const search = await screen.findByRole("searchbox");
+  fireEvent.change(search, { target: { value: "no-match" } });
+  expect(screen.getByRole("status")).toHaveTextContent("검색 결과가 없습니다");
+  fireEvent.change(search, { target: { value: "학습 내용" } });
+  expect(
+    screen.getByRole("heading", { name: "문자열 비교" }),
+  ).toBeInTheDocument();
+});
+
+it("requires a deliberate local AI request, preserves code, and clears stale explanation on edit", async () => {
+  location.hash = "#/practice/1101";
+  const calls = vi.fn(async (url: string, init?: RequestInit) => {
+    const answer = { observation: "정적 관찰", reason: "비교 원리", whyLearn: "개념 학습 목적", whyUse: "선택 이유",
+      backend: "상품 코드 비교", aiEra: "AI 코드의 반례를 검사", nextStep: "다시 실행",
+      transferQuestion: "null이면?", limits: "실행하지 않음" };
+    const data = url.endsWith("/coach/status") ? { enabled: true }
+      : url.endsWith("/coach/review") ? { model: "qwen3:4b", serverObservation: null,
+        sourceLabel: "Java 21", sourceUrl: "https://docs.oracle.com", answer }
+      : url.endsWith("/catalog") ? { lessons: [lesson], tasks: [task] }
+      : url.includes("/drafts/") ? { code: "public class Main {}", revision: 0 }
+      : url.endsWith("/status") ? { enabled: false } : [];
+    return new Response(JSON.stringify(data), { status: 200 });
+  });
+  vi.stubGlobal("fetch", calls);
+  render(<App />);
+  const editor = await screen.findByRole("textbox", { name: "코드 입력" });
+  fireEvent.change(editor, { target: { value: "my own code" } });
+  fireEvent.click(screen.getByRole("button", { name: "AI 코드 코치 열기" }));
+  const ask = screen.getByRole("button", { name: "내 코드 분석 요청" });
+  expect(ask).toBeDisabled();
+  expect(calls.mock.calls.filter(([url]) => url.endsWith("/coach/review"))).toHaveLength(0);
+  fireEvent.click(screen.getByRole("checkbox", { name: /내 PC의 Ollama/ }));
+  await waitFor(() => expect(ask).toBeEnabled());
+  fireEvent.click(ask);
+  expect(await screen.findByText("AI 코드의 반례를 검사")).toBeInTheDocument();
+  const posts = calls.mock.calls.filter(([url]) => url.endsWith("/coach/review"));
+  expect(posts).toHaveLength(1);
+  expect(JSON.parse(String(posts[0][1]?.body))).toMatchObject({ code: "my own code", taskId: 1101, consentToLocalAI: true, mode: "hint" });
+  expect(editor).toHaveValue("my own code");
+  fireEvent.change(editor, { target: { value: "revised code" } });
+  expect(screen.queryByText("AI 코드의 반례를 검사")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "AI 코드 코치 열기" })).toBeInTheDocument();
+});
+
+it("shows learning evidence without invented scores and filters by domain", async ()=>{
+  location.hash="#/insights";
+  const next={label:"직접 구현",href:"#/practice/1101",reason:"코딩 미통과 신호"};
+  const javaConcept={key:"JAVA_EQUALS",domain:"JAVA",title:"문자열 근거",read:false,olderSubmissions:0,modes:[{mode:"CODING",label:"코딩 제출",events:2,distinctItems:1,unresolvedItems:1,unknownItems:0,due:false,latestOutcome:"NOT_PASS",latestAt:"2026-12-05T10:00:00"}],status:"REVISIT",priority:0,next,whyLearn:"값 비교",application:"상품 비교",aiEra:"AI 코드 검증"};
+  const dbConcept={...javaConcept,key:"DB_HAVING",domain:"DB",title:"집계 근거",modes:[],status:"UNOBSERVED",priority:3};
+  const counts={practiceAttempts:0,diagnosticItems:0,recallAssessments:0,codingSubmissions:2,readingMarks:0,conceptAiQuestions:0,courseAiQuestions:0,attemptAiExplanations:0,legacyCodingSubmissions:0};
+  vi.stubGlobal("fetch",vi.fn(async(url:string)=>{
+    const data=url.endsWith("/insights")?{asOf:"2026-12-05T10:00:00",counts,concepts:[javaConcept,dbConcept],recommendations:[javaConcept]}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[];
+    return new Response(JSON.stringify(data),{status:200});
+  }));
+  render(<App/>);
+  expect(await screen.findByText("집계 근거")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("학습 분야"),{target:{value:"JAVA"}});
+  expect(screen.queryByText("집계 근거")).not.toBeInTheDocument();
+  expect(screen.getAllByText("문자열 근거").length).toBe(2);
+  expect(screen.getAllByRole("link",{name:/직접 구현/})[0]).toHaveAttribute("href","#/practice/1101");
+  expect(screen.getByText(/기록 2건 · 최근 항목 1개/)).toBeInTheDocument();
+});
+it("does not replace a failed insights request with an empty learner profile",async()=>{
+  location.hash="#/insights";
+  vi.stubGlobal("fetch",vi.fn(async(url:string)=>url.endsWith("/insights")?new Response("",{status:503}):new Response(JSON.stringify(url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]),{status:200})));
+  render(<App/>);
+  expect(await screen.findByText(/학습 기록을 불러오지 못했습니다/)).toBeInTheDocument();
+  expect(screen.queryByText("학습 활동 기록")).not.toBeInTheDocument();
+});
+
+it("opens Spring lesson, predicts before checking and keeps reading separate",async()=>{
+ location.hash="#/spring/ioc";
+ const u={id:"ioc",title:"IoC 실습",whyLearn:"학습 이유",whyUse:"선택 이유",mechanism:"동작 원리",code:"new Service(fake)",application:"실무",aiEra:"AI 코드 검증",pitfall:"주의",prompt:"결과는?",options:["A","B","C"],exercise:"실습",verify:"PlainJavaLabTest",sourceUrl:"https://docs.spring.io/",revision:"v1",read:false,latest:null};
+ const fetcher=vi.fn(async(url:string,init?:RequestInit)=>{
+ if(url.endsWith("/spring-course/ioc/answer"))return new Response(JSON.stringify({choice:1,correct:true,attempts:1,explanation:"근거 해설"}));
+ if(url.endsWith("/spring-course/ioc/read"))return new Response(null,{status:204});
+ return new Response(JSON.stringify(url.endsWith("/spring-course")?[u]:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]));
+ });
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ expect(await screen.findByRole("heading",{name:"IoC 실습"})).toBeInTheDocument();
+ const submit=screen.getByRole("button",{name:"예측 제출 및 해설 보기"});
+ expect(submit).toBeDisabled();expect(screen.queryByText("근거 해설")).not.toBeInTheDocument();
+ fireEvent.click(screen.getByRole("radio",{name:"B"}));fireEvent.click(submit);
+ expect(await screen.findByText("근거 해설")).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"읽었다고 표시"})).toBeEnabled();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/spring-course/ioc/answer"))).toHaveLength(1);
+ fireEvent.click(screen.getByRole("button",{name:"읽었다고 표시"}));
+ expect(await screen.findByRole("button",{name:"읽기 표시 완료"})).toBeDisabled();
+});
+
+it("uses MySQL execution only on deliberate click and clears previous result after editing",async()=>{
+ location.hash="#/mysql/select";
+ const u={id:"select",title:"MySQL SELECT 실습",whyLearn:"목적",whyUse:"선택",mechanism:"원리",code:"SELECT name FROM products",application:"실무",aiEra:"AI 검증",pitfall:"주의",exercise:"SQL 작성",starter:"SELECT id FROM products",sourceUrl:"https://dev.mysql.com/",verify:"select",revision:"v1"};
+ const fetcher=vi.fn(async(url:string,init?:RequestInit)=>{
+ if(url.endsWith("/mysql-course/select/run"))return new Response(JSON.stringify({passed:1,total:1,saved:false,actual:[["1"]],expected:[["1"]],feedback:"공개 데이터 통과"}));
+ return new Response(JSON.stringify(url.endsWith("/mysql-course")?{enabled:true,units:[{unit:u,read:false,latest:null,gradable:true}]}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]));
+ });
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const sql=await screen.findByRole("textbox",{name:"SQL 작성"});
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/run"))).toHaveLength(0);
+ fireEvent.change(sql,{target:{value:"SELECT 1"}});
+ fireEvent.click(screen.getByRole("button",{name:"공개 데이터 실행"}));
+ expect(await screen.findByText("1/1 · 공개 데이터 통과")).toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/run"))).toHaveLength(1);
+ fireEvent.change(sql,{target:{value:"SELECT 2"}});
+ expect(screen.queryByText("1/1 · 공개 데이터 통과")).not.toBeInTheDocument();
+});
+
+it("loads unified review records and filters by assessment type",async()=>{
+ location.hash="#/reviews-all";
+ const list=[{type:"MYSQL",id:"select",title:"MySQL 복습 예시",href:"#/mysql/select",dueAt:"2026-12-05T00:00:00",due:true,attempts:2,note:"최근 통과"},{type:"SPRING",id:"ioc",title:"Spring 복습 예시",href:"#/spring/ioc",dueAt:"2026-12-07T00:00:00",due:false,attempts:1,note:"최근 정답"}];
+ vi.stubGlobal("fetch",vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/unified-reviews")?list:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]))));
+ render(<App/>);expect(await screen.findByText("MySQL 복습 예시")).toBeInTheDocument();
+ fireEvent.click(screen.getByRole("checkbox",{name:"기한 도래만"}));expect(screen.queryByText("Spring 복습 예시")).not.toBeInTheDocument();
+ expect(screen.getByRole("link",{name:/MySQL 복습 예시/})).toHaveAttribute("href","#/mysql/select");
+});
+
+it("searches versioned evidence without automatically invoking AI",async()=>{
+ location.hash="#/grounded";
+ const card={id:"M84-EXPLAIN",domain:"MYSQL",version:"MySQL 8.4",title:"실제 근거",url:"https://dev.mysql.com/doc/refman/8.4/en/explain-output.html",evidence:"예상 행 수",practice:"검증 실습",checkedOn:"2026-12-05"};
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/grounded/status")?{enabled:true}:url.includes("/grounded/search?")?{corpusVersion:"grounded-v1",status:"MATCH",sources:[card],notice:"검색 결과"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"MYSQL"}});
+ fireEvent.change(input,{target:{value:"EXPLAIN"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ expect(await screen.findByText("실제 근거")).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"근거 기반 설명 요청"})).toBeDisabled();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/explain"))).toHaveLength(0);
+ fireEvent.change(input,{target:{value:"MVCC"}});
+ expect(screen.queryByText("실제 근거")).not.toBeInTheDocument();
+});
+
+it("allows explicit EXPLAIN for SELECT and sends actual plan opt-in only on submit",async()=>{
+ const {MysqlCoach}=await import("./MysqlCoach");
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/status")?{enabled:true}:{model:"test",sourceUrl:"https://dev.mysql.com/",answer:{observation:"계획 확인"},plan:{dataset:"course_a",version:"8.4.6",rows:[{key:"PRIMARY"}]}})));
+ vi.stubGlobal("fetch",fetcher);
+ render(<MysqlCoach unitId="select" revision="mysql84-v1" sql=" SELECT id FROM products"/>);
+ await waitFor(()=>expect(screen.queryByText("로컬 Ollama 설정을 확인하세요. 기본 학습은 계속 가능합니다.")).not.toBeInTheDocument());
+ const plan=screen.getByRole("checkbox",{name:/실제 MySQL EXPLAIN 포함/});
+ expect(plan).toBeEnabled();fireEvent.click(plan);
+ fireEvent.click(screen.getByRole("checkbox",{name:/로컬 전용 Ollama/}));
+ fireEvent.click(screen.getByRole("button",{name:"MySQL 코드 분석 요청"}));
+ expect(await screen.findByText(/서버에서 받은 실제 EXPLAIN/)).toBeInTheDocument();
+ const request=fetcher.mock.calls.find(([url])=>url.endsWith("/review"));
+ expect(JSON.parse(String(request?.[1]?.body)).includeExplain).toBe(true);
+});
+it("requires disposable SQL consent and clears observations on edit",async()=>{
+ location.hash="#/mysql-lab";
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/mysql-playground/status")?{enabled:true}:url.endsWith("/mysql-playground/run")?{success:true,timedOut:false,truncated:false,output:"quantity\\n5"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"자유 SQL 스크립트"});const run=screen.getByRole("button",{name:"새 환경에서 SQL 실행"});
+ expect(run).toBeDisabled();fireEvent.click(screen.getByRole("checkbox",{name:/폐기되는 새 MySQL/}));
+ await waitFor(()=>expect(run).toBeEnabled());fireEvent.click(run);expect(await screen.findByText("실행 성공")).toBeInTheDocument();
+ fireEvent.change(input,{target:{value:"SELECT 1;"}});
+ expect(screen.queryByText("실행 성공")).not.toBeInTheDocument();
+});
+
+it("calculates a prerequisite path only on click and exposes linked evidence",async()=>{
+ location.hash="#/adaptive-path";
+ const t={id:"s-ioc",domain:"SPRING",title:"IoC 목표",status:"UNOBSERVED",priority:3};
+ const step={...t,distance:0,why:"학습 이유",application:"실무",aiEra:"AI 검증",href:"#/spring/ioc",next:{label:"개념 학습",href:"#/spring/ioc",reason:"미평가"},requiredBy:[],prerequisites:[],modes:[],sources:[{id:"S62-DI",title:"생성자 주입",version:"Spring 6.2",evidence:"생성자 근거",practice:"실습",url:"https://docs.spring.io/"}],sourceUrl:"https://docs.spring.io/"};
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/adaptive-path")?{targets:[t],recommended:[t],edgeCount:1,asOf:"2026-12-05T12:00:00"}:url.includes("/adaptive-path/s-ioc?")?{asOf:"2026-12-05T12:00:00",target:"s-ioc",depth:4,discovered:1,steps:[step],skipped:[],beyondDepth:[]}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const calculate=await screen.findByRole("button",{name:"학습 경로 계산"});
+ expect(fetcher.mock.calls.filter(([url])=>url.includes("/adaptive-path/s-ioc?"))).toHaveLength(0);
+ fireEvent.click(calculate);
+ expect(await screen.findByText("나에게 필요한 학습 순서")).toBeInTheDocument();
+ expect(screen.getByRole("link",{name:"개념 학습 →"})).toHaveAttribute("href","#/spring/ioc");
+ expect(screen.getByText("관련 공식 근거 1개 (AI 호출 없음)")).toBeInTheDocument();
+});
+
+it("requires separate embedding consent and leaves semantic candidates outside AI generation",async()=>{
+ location.hash="#/grounded";
+ const card={id:"J21-VTHREAD",domain:"JAVA",version:"Java 21",title:"가상 스레드 근거",url:"https://docs.oracle.com/",evidence:"모의 벡터로 찾은 근거",practice:"직접 실습",checkedOn:"2026-12-05"};
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/grounded/hybrid/status")?{enabled:true}:url.endsWith("/grounded/status")?{enabled:true}:url.endsWith("/grounded/hybrid/search")?{status:"CANDIDATES",method:"HYBRID",matches:[{card,similarity:.81,keyword:false}],notice:"의미 후보"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(input,{target:{value:"다른 표현으로 질문"}});
+ const btn=screen.getByRole("button",{name:"혼합 의미 검색"});expect(btn).toBeDisabled();
+ fireEvent.click(screen.getByRole("checkbox",{name:/의미 검색을 위해 로컬/}));
+ await waitFor(()=>expect(btn).toBeEnabled());fireEvent.click(btn);
+ expect(await screen.findByText("가상 스레드 근거")).toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"근거 기반 설명 요청"})).not.toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/explain"))).toHaveLength(0);
+ fireEvent.change(input,{target:{value:"다른 질문"}});expect(screen.queryByText("가상 스레드 근거")).not.toBeInTheDocument();
+});
+
+it("keeps retention reference hidden until the written answer is submitted",async()=>{
+ location.hash="#/retention";
+ const item={position:0,cardId:"x",nodeId:"s-ioc",domain:"SPRING",title:"IoC",kind:"RECALL",prompt:"설명해 보세요",answer:null,reference:null,rubric:null,rating:null};
+ const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/retention/history")?[]:url.endsWith("/retention")?{total:98,due:0,fresh:98,attempts:0,cards:[]}:url.endsWith("/retention/sessions")?{id:"test",status:"OPEN",items:[item]}:url.endsWith("/answer")?{id:"test",status:"OPEN",items:[{...item,answer:"내 답",reference:"참고 설명",rubric:"핵심 확인"}]}:url.endsWith("/rate")?{id:"test",status:"DONE",items:[{...item,answer:"내 답",reference:"참고 설명",rubric:"핵심 확인",rating:"GOOD"}]}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.click(await screen.findByRole("button",{name:"인출 시험 시작"}));
+ const answer=await screen.findByRole("textbox",{name:"자료 없이 답안 작성"});expect(screen.queryByText("참고 설명")).not.toBeInTheDocument();
+ fireEvent.change(answer,{target:{value:"내 답"}});fireEvent.click(screen.getByRole("button",{name:"답안 제출 후 해설 보기"}));
+ expect(await screen.findByText("참고 설명")).toBeInTheDocument();fireEvent.click(screen.getByRole("button",{name:"자료 없이 설명 가능"}));expect(await screen.findByRole("heading",{name:"시험 완료"})).toBeInTheDocument();
+});
+
+it("blank coding begins empty and only sends authored source on submit",async()=>{
+ location.hash="#/blank-exam";const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/blank-exam")?{enabled:true,tasks:[{id:"stock",title:"백지 재고",nodeId:"deep-invariants",description:"전체 클래스 작성",sampleInput:"5",sampleOutput:"5",total:5}]}:url.endsWith("/submit")?{id:"a",passed:5,total:5,feedback:"통과"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const editor=await screen.findByRole("textbox",{name:"백지 코드"});expect(editor).toHaveValue("");
+ const btn=screen.getByRole("button",{name:"전체 시험 제출"});expect(btn).toBeDisabled();fireEvent.change(editor,{target:{value:"public class Main {}"}});fireEvent.click(btn);
+ expect(await screen.findByText(/5\/5 통과/)).toBeInTheDocument();
+ const req=fetcher.mock.calls.find(([u])=>u.endsWith("/submit"));expect(JSON.parse(String(req?.[1]?.body)).code).toBe("public class Main {}");
+});
+
+it("shows project contract learning guide without running local commands",async()=>{
+ location.hash="#/project-lab";mockApi();render(<App/>);
+ expect(await screen.findByRole("heading",{name:"실무 프로젝트 검증 · Commerce API"})).toBeInTheDocument();
+ expect(screen.getByText("모의 결제와 트랜잭션 실패")).toBeInTheDocument();
+ expect(screen.getByLabelText("프로젝트 검증 JSON")).toBeInTheDocument();
+});
+
+it("expert planning is explicit and does not start a model call",async()=>{location.hash="#/experts";mockApi();render(<App/>);expect(await screen.findByRole("heading",{name:"전문가 협력 학습실"})).toBeInTheDocument();expect(screen.getByRole("button",{name:"AI 없이 근거 및 회의 계획 확인"})).toBeDisabled();expect(screen.queryByRole("button",{name:"전문가 회의 실행"})).not.toBeInTheDocument();});
+
+it("adaptive interview hides references until both answers are submitted",async()=>{
+ location.hash="#/interview";const item={id:"i",caseId:"deep-numbers",nodeId:"deep-numbers",domain:"JAVA",title:"정수 범위",status:"QUESTION",question:"첫 질문",answer:null,followup:null,followupAnswer:null,reference:null,sources:[]};
+ const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/adaptive-interviews/ai-status")?{localReady:true,cloudReady:false,remaining:3}:url.endsWith("/ai-review")?{status:"NONE",model:null,stages:[],notice:"선택형"}:url.endsWith("/adaptive-interviews")?opts?.method==="POST"?item:{options:[],history:[],notice:"추천"}:url.endsWith("/answer")?{...item,status:"FOLLOWUP",answer:"첫 답",followup:"꼬리 질문"}:url.endsWith("/followup")?{...item,status:"REVIEW",answer:"첫 답",followup:"꼬리 질문",followupAnswer:"두 번째 답",reference:"숨겨진 참고 답안",followupReference:"꼬리 해설"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);fireEvent.click(await screen.findByRole("button",{name:"기술 면접 시작"}));
+ fireEvent.change(await screen.findByRole("textbox",{name:"면접 답변"}),{target:{value:"첫 답"}});fireEvent.click(screen.getByRole("button",{name:"답변 제출 · 꼬리 질문"}));
+ const follow=await screen.findByRole("textbox",{name:"꼬리 질문 답변"});expect(screen.queryByText("숨겨진 참고 답안")).not.toBeInTheDocument();fireEvent.change(follow,{target:{value:"두 번째 답"}});fireEvent.click(screen.getByRole("button",{name:"꼬리 답변 제출 · 해설"}));expect(await screen.findByText("숨겨진 참고 답안")).toBeInTheDocument();expect(await screen.findByRole("button",{name:"AI 면접 답변 검토"})).toBeDisabled();
+});
+
+it("home offers a model-free daily study plan and requires backup consent",async()=>{location.hash="#/home";mockApi();render(<App/>);expect(await screen.findByRole("button",{name:"오늘의 계획 만들기"})).toBeEnabled();expect(screen.getByRole("button",{name:"학습 DB 백업"})).toBeDisabled();});
+
+it("groups all learning navigation and preserves current route",async()=>{location.hash="#/home";mockApi();render(<App/>);const nav=screen.getByRole("navigation",{name:"주 메뉴"});expect(nav.querySelectorAll(".nav-group")).toHaveLength(5);expect(nav.querySelectorAll('a[href^="#/"]')).toHaveLength(19);expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent("오늘의 학습");});

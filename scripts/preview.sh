@@ -36,7 +36,9 @@ if ! command -v mvn >/dev/null; then
     export PATH=$cache/$maven/bin:$PATH
 fi
 
-export SERVER_ADDRESS=0.0.0.0 SERVER_PORT=5173
+export SERVER_ADDRESS=127.0.0.1 SERVER_PORT=5173
+# A sandbox host may explicitly provide an isolated preview network; never use this for public deployment.
+if [[ ${ISOLATED_PREVIEW_NETWORK:-false} == true ]]; then export SERVER_ADDRESS=0.0.0.0; fi
 export SPRING_DATASOURCE_URL='jdbc:h2:mem:preview-study;DB_CLOSE_DELAY=-1'
-export LOCAL_AI_ENABLED=false GRADER_ENABLED=false OPENAI_API_KEY= ANTHROPIC_API_KEY=
+export LOCAL_AI_ENABLED=false GRADER_ENABLED=false OPENAI_API_KEY= ANTHROPIC_API_KEY= RAG_EMBED_ENABLED=false MYSQL_COURSE_ENABLED=false MYSQL_PLAYGROUND_ENABLED=false AI_LOCAL_DAILY_LIMIT=0 AI_CLOUD_DAILY_LIMIT=0 AI_EMBED_DAILY_LIMIT=0
 exec mvn -B -Dspring-boot.run.addResources=true spring-boot:run

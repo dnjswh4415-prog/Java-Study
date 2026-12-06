@@ -156,6 +156,10 @@ function practice(body, lesson, exerciseKey) {
   practiceCard.append(el('h3', isProject ? '예약기의 성공과 실패 조건' : problem.title), prose(problem.task));
   if (problem.starter) practiceCard.append(codeBox(isProject ? '시작 코드' : '문제가 있는 코드', problem.starter));
   practiceCard.append(el('h4', '확인할 입력과 결과'), list(problem.cases));
+  if (!isProject && index === 0) {
+    const taskId = 3101 + catalog.lessons.findIndex(item => item.id === lesson.id);
+    practiceCard.append(link('워크벤치에서 구현 문제 자동 채점하기 ↗', '/learn/#/practice/' + taskId, 'button'));
+  }
   const label = el('label', '내 풀이 초안', { class: 'draft-label', for: 'draft' });
   const draft = el('textarea', null, {
     id: 'draft', name: 'draft', class: 'draft-area', maxlength: String(maxDraft), autocomplete: 'off',

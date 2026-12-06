@@ -1,3 +1,29 @@
+# Java Study Coach — 통합 로컬 학습실
+
+Java 21 · Spring Boot 3.5.12 · React · H2 기록 DB · 별도 MySQL 8.4 실습. **단일 사용자 로컬 앱이며 인증이 없습니다. 인터넷 또는 공용 터널에 공개하지 마세요.** 15차 기능 구현과 #36 전체 CI 통과는 실제 사용자 PC·외부 공급자 검증을 의미하지 않습니다.
+
+## 처음 실행
+1. Java 21, Maven 3.9+, Git 설치. Docker/Ollama는 선택.
+2. 기존 파일 DB가 있으면 실행 중인 앱을 종료하고 백업을 먼저 보관.
+3. `mvn -B test` 후 `mvn spring-boot:run`.
+4. http://127.0.0.1:8080/learn/ 에서 오늘의 학습 계획 시작. 기본 설정으로 AI와 Docker를 호출하지 않습니다.
+
+[최신 15차 기능·백업 복구](docs/DAILY_LEARNING_FINALIZATION.md) · [실제 PC 검증](docs/RELEASE_VALIDATION.md) · [기존 상세 체크리스트](docs/PC_CHECKLIST.md)
+
+| 학습 영역 | 현재 기능 |
+|---|---|
+| 학습 콘텐츠 | Java 26, Spring 10, MySQL 11, H2 2개 단원 |
+| 직접 실습 | Java/H2 Docker 채점, 별도 MySQL, Spring 계약 테스트, JVM/동시성 |
+| 장기 학습 | 기록 기반 추천·BFS, 인출·백지 시험, 기술 면접 및 통합 복습 |
+| AI | 공식 근거·로컬 임베딩, 동의형 코드 코치·전문가 회의·면접, 공통 일일 예산 |
+| 실무 | 독립 Commerce 프로젝트, JWT 회전, 재고·멱등성·테스트 PG 승인/취소 |
+| 보호 | 로컬 집중 타이머, 선택형 확장 프로그램, H2 백업 및 새 폴더 복구 |
+
+## 상세 문서
+[개념/코딩](docs/INTEGRATED_LEARNING_COURSE.md) · [Spring](docs/SPRING_BOOT_COURSE.md) · [MySQL](docs/MYSQL_COURSE.md) · [공식 근거](docs/GROUNDED_LEARNING.md) · [학습 경로](docs/ADAPTIVE_LEARNING_PATH.md) · [인출](docs/RETENTION_LAB.md) · [전문가](docs/EXPERT_COUNCIL.md) · [면접](docs/ADAPTIVE_INTERVIEW.md) · [Commerce 실습](labs/commerce-api/README.md). 과거 V1~V8 안내는 역사적 기준이며 최신 통합 앱의 범위와 다릅니다.
+
+<details><summary>기존 V1~V8 시제품 상세 기록 (역사 자료)</summary>
+
 # Java Study Coach — 로컬 학습 시제품
 
 > **V3 corpus v2 변경 안내** — PR #20의 `c991830` 기준으로 원문을 8건/12개로 확대했습니다. 코드 검증 상태는 해당 PR의 Java 21 CI와 병합 기록을 별도로 확인하세요. 실제 PC/Ollama 검증 완료를 뜻하지 않습니다. [변경·평가 한계](docs/V3_RETRIEVAL_EVALUATION.md)와 [V3 이후 진행 기준](docs/NEXT_STAGES_GATES.md)을 먼저 확인하세요. PR #19/#20의 4건/5개 안내는 당시 corpus v1 기록입니다.
@@ -64,3 +90,5 @@ RAM 32GB·RTX 4060 사용자를 기준으로 기본은 OFF, 기본 모델은 `qw
 - `/coach.html`(V8): 규칙 기반 전략 집계와 선택적 GPT 질문→Claude 피드백. 면접 시작 하루 3회 제한(학습 회의 5회와 별도). 면접 답과 모델 피드백은 로컬 H2에 저장되고, 사용자 동의가 있을 때만 선택 카드/질문/답변을 외부 전송합니다. 풀이 이유와 제출한 Java/SQL 코드는 면접 외부 API에 보내지 않습니다.
 
 **검증 경계:** Java 21 CI의 모의 Ollama/GPT/Claude 응답 및 선택적 Docker 스모크는 사용자 PC의 Ollama·Docker·Chrome 작동이나 실 API 품질을 대신하지 않습니다. 앱은 루프백에 묶여 있지만 같은 PC의 다른 프로그램에서 로컬 API에 접근할 수 있습니다. 기존 DB는 업그레이드 전 앱을 종료하고 백업하세요.
+
+</details>

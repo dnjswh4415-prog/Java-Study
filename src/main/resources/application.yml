@@ -9,19 +9,28 @@ spring:
   sql:
     init:
       mode: always
-      schema-locations: ["classpath:schema.sql", "classpath:schema-curriculum.sql", "classpath:schema-v1.sql", "classpath:schema-v1-concepts.sql", "classpath:schema-v1-variants.sql", "classpath:schema-v1-targeted-practice.sql", "classpath:schema-v2-recall.sql", "classpath:schema-v2-recall-variants.sql", "classpath:schema-java-course.sql"]
+      schema-locations: ["classpath:schema.sql", "classpath:schema-curriculum.sql", "classpath:schema-v1.sql", "classpath:schema-v1-concepts.sql", "classpath:schema-v1-variants.sql", "classpath:schema-v1-targeted-practice.sql", "classpath:schema-v2-recall.sql", "classpath:schema-v2-recall-variants.sql", "classpath:schema-workbench.sql", "classpath:schema-java-course.sql", "classpath:schema-spring-course.sql", "classpath:schema-mysql-course.sql", "classpath:schema-retention.sql", "classpath:schema-blank-exam.sql", "classpath:schema-expert-council.sql", "classpath:schema-adaptive-interview.sql", "classpath:schema-global-ai.sql", "classpath:schema-daily-learning.sql"]
       data-locations: ["classpath:data-v1-practice-link-backfill.sql", "classpath:data.sql", "classpath:data-curriculum.sql", "classpath:data-v1.sql", "classpath:data-v1-concepts.sql", "classpath:data-v1-variants.sql", "classpath:data-v1-targeted-practice.sql", "classpath:data-v2-recall.sql", "classpath:data-v2-recall-variants.sql", "classpath:data-v2-recall-coverage.sql"]
   h2:
     console:
       enabled: false
 coach:
+  semantic-search:
+    enabled: ${RAG_EMBED_ENABLED:false}
   local-ai:
     enabled: ${LOCAL_AI_ENABLED:false}
     model: ${OLLAMA_MODEL:qwen3:4b}
+  mysql-playground:
+    enabled: ${MYSQL_PLAYGROUND_ENABLED:false}
+  mysql-course:
+    enabled: ${MYSQL_COURSE_ENABLED:false}
   grader:
     enabled: ${GRADER_ENABLED:false}
   ai:
     daily-limit: 5
+    global-local-limit: ${AI_LOCAL_DAILY_LIMIT:60}
+    global-cloud-limit: ${AI_CLOUD_DAILY_LIMIT:12}
+    global-embedding-limit: ${AI_EMBED_DAILY_LIMIT:60}
     openai:
       api-key: ${OPENAI_API_KEY:}
       model: ${OPENAI_MODEL:}

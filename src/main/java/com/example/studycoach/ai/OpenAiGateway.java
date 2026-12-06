@@ -16,6 +16,8 @@ import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 @Component
 public class OpenAiGateway implements AgentGateway {
     private final RestClient client;
+    private GlobalAiBudget budget;
+    @org.springframework.beans.factory.annotation.Autowired void setBudget(GlobalAiBudget budget){this.budget=budget;}
     private final String apiKey;
     private final String model;
 
@@ -32,20 +34,23 @@ public class OpenAiGateway implements AgentGateway {
 
     @Override public boolean ready() { return !apiKey.isBlank() && !model.isBlank(); }
 
-    @Override public String respond(String instructions, String prompt) {
+    @Override public String respond(String instructions, String prompt) {return respondWithUsage(instructions,prompt).text();}
+    public ModelReply respondWithUsage(String instructions,String prompt){
         if (!ready()) throw new ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
                 "GPT 설정이 완료되지 않았습니다.");
+        String ticket=null;ModelReply measured=null;
         try {
+            if(budget!=null)ticket=budget.reserve("GPT","CLOUD");
             JsonNode response = client.post().uri("/v1/responses")
                     .header("Authorization", "Bearer " + apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(request(model, instructions, prompt))
                     .retrieve().body(JsonNode.class);
-            return parseResponse(response);
+            measured=ModelReply.cloud(parseResponse(response),response);return measured;
         } catch (RestClientException ex) {
             // Do not propagate HTTP bodies, provider errors, or credentials to the UI/log.
             throw new ResponseStatusException(BAD_GATEWAY, "GPT 요청에 실패했습니다. 설정과 모델 사용 권한을 확인해 주세요.");
-        }
+        } finally {if(budget!=null)budget.finish(ticket,measured);}
     }
 
     static Map<String, Object> request(String model, String instructions, String prompt) {

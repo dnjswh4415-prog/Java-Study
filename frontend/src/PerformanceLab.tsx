@@ -1,0 +1,22 @@
+import React,{useState} from "react";
+type Gc={collectors:string[];allocatedBytes:number;heapBeforeBytes:number;heapAfterBytes:number;collections:number;collectionTimeMs:number;elapsedMs:number};
+type Load={mode:string;tasks:number;completed:number;maxActive:number;elapsedMs:number;p50Micros:number;p95Micros:number;p99Micros:number};
+type JavaReport={schema:"performance-lab-v1";java:string;processors:number;heapMaxBytes:number;gc:Gc;load:Load[]};
+type MysqlReport={schema:"mysql-stock-load-v1";workers:number;attempts:number;success:number;rejected:number;finalStock:number;elapsedMs:number;p50Micros:number;p95Micros:number;p99Micros:number};
+export function PerformanceLab(){
+ const [report,setReport]=useState<JavaReport|MysqlReport|null>(null),[error,setError]=useState("");
+ async function read(file?:File){setReport(null);setError("");if(!file)return;
+ try{if(file.size>16384)throw Error();const v=JSON.parse(await file.text());const n=(x:unknown)=>typeof x==="number"&&Number.isFinite(x)&&x>=0;
+ const times=(x:any)=>["elapsedMs","p50Micros","p95Micros","p99Micros"].every(k=>n(x[k]))&&x.p50Micros<=x.p95Micros&&x.p95Micros<=x.p99Micros;
+ if(v.schema==="performance-lab-v1"){if(typeof v.java!=="string"||!n(v.processors)||!n(v.heapMaxBytes)||!v.gc||!Array.isArray(v.gc.collectors)||!v.gc.collectors.every((s:unknown)=>typeof s==="string")||!["allocatedBytes","heapBeforeBytes","heapAfterBytes","elapsedMs"].every(k=>n(v.gc[k]))||!["collections","collectionTimeMs"].every(k=>n(v.gc[k])||v.gc[k]===-1)||!Array.isArray(v.load)||v.load.length!==2||!v.load.every((x:any)=>["virtual","platform"].includes(x.mode)&&["tasks","completed","maxActive"].every(k=>n(x[k]))&&times(x)))throw Error();}
+ else if(v.schema==="mysql-stock-load-v1"){if(!["workers","attempts","success","rejected","finalStock"].every(k=>n(v[k]))||!times(v))throw Error();}
+ else throw Error();setReport(v);
+ }catch{setError("지원하는 실험 JSON 형식이 아닙니다.");}}
+ return <div className="spring-course"><h1>JVM·동시성 성능 실험실</h1><p>AI가 제안하는 성능 개선을 수치로 검증합니다. 아래 명령은 별도 JVM과 전용 DB에서 고정된 실험을 실행합니다. 결과는 실행한 PC/CI 환경에서만 유효합니다.</p>
+ <section className="card"><h2>GC 측정</h2><p>64MB 힙에서 객체를 할당하고 실제 MXBean의 수집 횟수·누적 시간과 GC 로그를 비교합니다. 강제 GC나 처리량 향상을 가정하지 않습니다.</p><pre>{'New-Item -ItemType Directory -Force target/performance\njava -Xms64m -Xmx64m -XX:+UseG1GC -Xlog:gc:file=target/performance/g1.log labs/performance/PerformanceLab.java 5000 | Set-Content -Encoding utf8 target/performance/g1.json\njava -Xms64m -Xmx64m -XX:+UseSerialGC -Xlog:gc:file=target/performance/serial.log labs/performance/PerformanceLab.java 5000 | Set-Content -Encoding utf8 target/performance/serial.json'}</pre></section>
+ <section className="card"><h2>동시성 실험</h2><p>플랫폼/가상 스레드로 5,000개 모의 I/O 작업을 처리하고 대기 포함 p50/p95/p99를 비교합니다. 동시 자원 한도는 32로 동일합니다. 실제 MySQL에서는 16개 연결로 1,600회 재고 갱신을 수행하고 재고 불변식을 확인합니다.</p><pre>{'docker compose -f labs/mysql-course/compose.yml up -d --wait\n$env:MYSQL_SMOKE="true"\nmvn -Dskip.frontend=true -Dtest=MysqlLoadRealTest test'}</pre><p>구버전 실습 DB에는 load_stock이 없을 수 있습니다. 실습 데이터 백업 후 compose down -v / up -d --wait로 재생성하세요. 운영 DB는 사용하지 않습니다.</p></section>
+ <section className="card"><h2>측정 결과 열기</h2><p>직접 생성한 JSON만 읽습니다. 업로드나 DB 저장은 하지 않으며 파일의 출처·수치 정확성 자체를 인증하지는 않습니다.</p><input aria-label="측정 JSON 선택" type="file" accept=".json,application/json" onChange={e=>read(e.target.files?.[0])}/>{error&&<p role="alert">{error}</p>}
+ {report?.schema==="performance-lab-v1"&&<><h3>{report.java} · CPU {report.processors}</h3><p>GC {report.gc.collectors.join(", ")} · 할당 {Math.round(report.gc.allocatedBytes/1048576)} MiB · 수집 {report.gc.collections<0?"미지원":report.gc.collections}회 · 누적 {report.gc.collectionTimeMs<0?"미지원":report.gc.collectionTimeMs+" ms"}</p><p>힙 사용 전 {Math.round(report.gc.heapBeforeBytes/1048576)} MiB / 후 {Math.round(report.gc.heapAfterBytes/1048576)} MiB</p>{report.load.map(x=><section key={x.mode}><h4>{x.mode}</h4><p>완료 {x.completed}/{x.tasks} · 최대 동시 {x.maxActive} · {x.elapsedMs} ms · p50/p95/p99 {x.p50Micros}/{x.p95Micros}/{x.p99Micros} µs</p></section>)}</>}
+ {report?.schema==="mysql-stock-load-v1"&&<p>작업 {report.attempts} · 성공 {report.success} · 재고 부족 {report.rejected} · 남은 재고 {report.finalStock} · {report.elapsedMs} ms · p50/p95/p99 {report.p50Micros}/{report.p95Micros}/{report.p99Micros} µs</p>}
+ <p>왜 사용하는지: 동시성은 자원 한도와 함께 평가해야 합니다. AI에게 결과의 원인 가설을 제안하도록 한 후 동일 조건의 반복 실험과 다른 데이터로 검증하세요. 단일 실험은 운영 성능이나 GC 정지 시간의 보장이 아닙니다.</p></section></div>;
+}
