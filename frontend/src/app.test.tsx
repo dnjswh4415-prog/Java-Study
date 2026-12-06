@@ -436,3 +436,47 @@ it("keeps an AI claim unverified even after its associated Spring experiment mat
  expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/explain"))).toHaveLength(1);
  expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/check-claims"))).toHaveLength(0);
 });
+
+
+it("does not present disabled MySQL experiments or confuse infrastructure failure with AI",async()=>{
+ location.hash="#/grounded";
+ const card={id:"M84-MVCC",domain:"MYSQL",version:"MySQL 8.4",title:"스냅샷 실험 근거",url:"https://dev.mysql.com/doc/refman/8.4/",evidence:"격리 수준별 스냅샷",practice:"두 연결",checkedOn:"2026-12-05"};
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(
+ url.endsWith("/grounded/experiments")?[]:
+ url.endsWith("/grounded/status")?{enabled:false}:
+ url.includes("/grounded/search?")?{corpusVersion:"grounded-v4",status:"MATCH",sources:[card],notice:"검색 결과"}:
+ url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"MYSQL"}});
+ fireEvent.change(input,{target:{value:"MVCC"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ expect(await screen.findByText("스냅샷 실험 근거")).toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"실제 동작 검증"})).not.toBeInTheDocument();
+ expect(screen.getByText(/GROUNDED_MYSQL_ENABLED=true/)).toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>url.includes("/grounded/experiment/"))).toHaveLength(0);
+});
+it("displays observed MySQL results and keeps a failed rerun from displaying a stale pass",async()=>{
+ location.hash="#/grounded";
+ const card={id:"M84-MVCC",domain:"MYSQL",version:"MySQL 8.4",title:"스냅샷 실험 근거",url:"https://dev.mysql.com/doc/refman/8.4/",evidence:"격리 수준별 스냅샷",practice:"두 연결",checkedOn:"2026-12-05"};
+ let attempts=0;
+ const fetcher=vi.fn(async(url:string)=>{
+ if(url.endsWith("/grounded/experiment/M84-MVCC")){
+  if(++attempts>1)return new Response("",{status:503});
+  return new Response(JSON.stringify({sourceId:card.id,javaVersion:21,status:"PASS",expected:"RR=5,5; RC=4,2",actual:"RR=5,5; RC=4,2",limits:"MySQL 8.4.6 / 격리 InnoDB"}));
+ }
+ return new Response(JSON.stringify(url.endsWith("/grounded/experiments")?[card.id]:url.endsWith("/grounded/status")?{enabled:false}:url.includes("/grounded/search?")?{corpusVersion:"grounded-v4",status:"MATCH",sources:[card],notice:"검색 결과"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]));
+ });
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"MYSQL"}});
+ fireEvent.change(input,{target:{value:"MVCC"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ const btn=await screen.findByRole("button",{name:"실제 동작 검증"});fireEvent.click(btn);
+ expect(await screen.findByText("MySQL 실행 · 예상과 일치")).toBeInTheDocument();
+ expect(screen.getByText("관찰: RR=5,5; RC=4,2")).toBeInTheDocument();
+ fireEvent.click(btn);
+ expect(await screen.findByRole("alert")).toHaveTextContent("GROUNDED_MYSQL_ENABLED");
+ expect(screen.queryByText("MySQL 실행 · 예상과 일치")).not.toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>/\/grounded\/(explain|check-claims|hybrid\/search)$/.test(url))).toHaveLength(0);
+});
