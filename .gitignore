@@ -6,3 +6,5 @@ target/
 .env
 frontend/node_modules/
 frontend/.vite/
+
+study-backups/

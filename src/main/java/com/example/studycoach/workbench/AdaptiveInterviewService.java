@@ -44,7 +44,7 @@ public class AdaptiveInterviewService {
  }
  @Transactional(readOnly=true) public Session session(String id){
   var r=row(id,false);var c=r.c();boolean revealed=Set.of("REVIEW","DONE").contains(r.status());
-  return new Session(r.id(),c.id(),c.nodeId(),c.domain(),c.title(),r.status(),c.question(),r.answer(),r.confidence(),r.followup(),r.followupAnswer(),revealed?c.reference():null,revealed?r.followupReference():null,revealed?c.why():null,revealed?c.application():null,revealed?c.aiEra():null,revealed?c.sourceIds().stream().map(x->evidence.card(x).orElseThrow()).toList():List.of(),r.accuracy(),r.reasoning(),r.applicationScore(),r.verification(),r.rating());
+  return new Session(r.id(),c.id(),c.nodeId(),c.domain(),c.title(),r.status(),c.question(),r.answer(),r.confidence(),r.followup(),r.followupAnswer(),revealed?c.reference():null,revealed?r.followupReference():null,revealed?c.why():null,revealed?c.application():null,revealed?c.aiEra():null,revealed?c.sourceIds().stream().map(x->evidence.card(x).orElseThrow()).toList():List.of(),r.accuracy(),r.reasoning(),r.applicationScore(),r.verification(),r.rating(),db.queryForObject("SELECT followup_origin FROM adaptive_interviews WHERE id=?",String.class,id));
  }
  @Transactional public Session answer(String id,String answer,String confidence){
   if(answer==null||answer.isBlank()||answer.length()>3000||!Set.of("LOW","HIGH").contains(confidence))throw bad();
@@ -84,5 +84,5 @@ public class AdaptiveInterviewService {
  public record Option(String id,String nodeId,String title,String domain,String learningStatus,int priority,String dueDate,boolean due){}
  public record Catalog(List<Option> options,List<History> history,String notice){}
  public record History(String id,String caseId,String nodeId,String title,String domain,String status,String createdAt,String rating){}
- public record Session(String id,String caseId,String nodeId,String domain,String title,String status,String question,String answer,String confidence,String followup,String followupAnswer,String reference,String followupReference,String why,String application,String aiEra,List<GroundedLearningSearch.Card> sources,Integer accuracy,Integer reasoning,Integer applicationScore,Integer verification,String rating){}
+ public record Session(String id,String caseId,String nodeId,String domain,String title,String status,String question,String answer,String confidence,String followup,String followupAnswer,String reference,String followupReference,String why,String application,String aiEra,List<GroundedLearningSearch.Card> sources,Integer accuracy,Integer reasoning,Integer applicationScore,Integer verification,String rating,String followupOrigin){}
 }
