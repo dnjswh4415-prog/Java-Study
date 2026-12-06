@@ -8,6 +8,15 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named="SPRING_PROJECT_SMOKE",matches="true")
 class SpringProjectDockerTest{
  private final SpringProjectRunner runner=new SpringProjectRunner(true);
+ @Test void allThreeReferenceProjectsOnBothEngines()throws Exception{
+  for(String id:List.of("reservation-api","coupon-claim","seat-cancellation")){
+   var files=new LinkedHashMap<String,String>();String dir=id.equals("reservation-api")?"src/main/java/com/example/reservation":"variants/"+id;
+   for(String name:SpringProjectRunner.FILES)files.put(name,Files.readString(Path.of("labs/spring-implementation",dir,name)));
+   for(var engine:SpringProjectRunner.Engine.values()){
+    var result=runner.run(id,engine,SpringProjectRunner.Mode.FULL,files);assertEquals("PASS",result.status(),id+" "+engine+" "+result.feedback()+" "+result.cases());assertEquals(id.equals("coupon-claim")?8:10,result.passed());assertEquals(result.total(),result.cases().size());
+   }
+  }
+ }
  @Test void actualReferenceStarterAndCompilerAreDistinguished()throws Exception{
   var files=new LinkedHashMap<String,String>();
   for(String name:SpringProjectRunner.FILES)files.put(name,Files.readString(Path.of("labs/spring-implementation/src/main/java/com/example/reservation",name)));
