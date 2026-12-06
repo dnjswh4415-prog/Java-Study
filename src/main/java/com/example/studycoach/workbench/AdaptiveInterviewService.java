@@ -49,7 +49,7 @@ public class AdaptiveInterviewService {
  @Transactional public Session answer(String id,String answer,String confidence){
   if(answer==null||answer.isBlank()||answer.length()>3000||!Set.of("LOW","HIGH").contains(confidence))throw bad();
   var r=row(id,true);if(!r.status().equals("QUESTION"))throw conflict();
-  var c=r.c();boolean low=confidence.equals("LOW");
+  var c=r.c();boolean low=confidence.equals("LOW")||Set.of("모름","모르겠습니다","잘 모르겠습니다","모르겠어요","모르겠음").contains(answer.strip().replaceAll("[.!?。]+$",""));
   db.update("UPDATE adaptive_interviews SET answer=?,confidence=?,followup=?,followup_reference=?,status='FOLLOWUP' WHERE id=?",answer.strip(),confidence,low?c.foundation():c.followup(),low?c.foundationReference():c.followupReference(),id);
   return session(id);
  }
