@@ -5,3 +5,6 @@ CREATE TABLE IF NOT EXISTS spring_project_attempts(
  CHECK(passed>=0 AND passed<=total AND total>0)
 );
 CREATE INDEX IF NOT EXISTS idx_spring_project_attempts ON spring_project_attempts(challenge_id,created_at);
+
+ALTER TABLE spring_project_attempts ADD COLUMN IF NOT EXISTS engine VARCHAR(10) DEFAULT 'H2' NOT NULL;
+ALTER TABLE spring_project_attempts ADD COLUMN IF NOT EXISTS case_json CLOB;

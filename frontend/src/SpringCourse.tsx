@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {api} from "./api";
+import {BackendDepth} from "./BackendDepth";
 type Attempt={choice:number;correct:boolean;attempts:number;explanation:string};
 type Unit={id:string;title:string;whyLearn:string;whyUse:string;mechanism:string;code:string;application:string;aiEra:string;pitfall:string;prompt:string;options:string[];exercise:string;verify:string;sourceUrl:string;revision:string;read:boolean;latest:Attempt|null};
 export function SpringCourse({unitId}:{unitId?:string}){
@@ -31,6 +32,7 @@ export function SpringCourse({unitId}:{unitId?:string}){
  <h2>코드로 이해하기</h2><pre>{unit.code}</pre>
  <h2>실무 백엔드에서는?</h2><p>{unit.application}</p><h2>AI 시대에는 어떻게 응용하고 검증하나요?</h2><p>{unit.aiEra}</p>
  <div className="notice warm"><strong>주의할 점</strong><p>{unit.pitfall}</p></div>
+ <BackendDepth key={unit.id} domain="SPRING" unitId={unit.id} sourceUrl={unit.sourceUrl} verifyText={"기존 Spring 실습: "+unit.verify}/>
  <section className="card"><h2>결과를 먼저 예측해 보세요</h2><p>{unit.prompt}</p><fieldset disabled={busy}><legend>하나를 선택하세요</legend>{unit.options.map((v,i)=><label key={i}><input type="radio" name="spring-prediction" checked={choice===i} onChange={()=>setChoice(i)}/> {v}</label>)}</fieldset>
  <button disabled={choice===null||busy} onClick={answer}>예측 제출 및 해설 보기</button>
  {unit.latest&&<div className="notice" aria-live="polite"><strong>{unit.latest.correct?"최근 예측 정답":"최근 예측 다시 확인"} · {unit.latest.attempts}회 시도</strong><p>최근 선택: {unit.options[unit.latest.choice]}</p><p>{unit.latest.explanation}</p><small>같은 질문을 다시 맞히는 것은 숙련도 증명이 아닙니다.</small></div>}</section>

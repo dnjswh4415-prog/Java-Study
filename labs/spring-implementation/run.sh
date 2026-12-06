@@ -4,7 +4,14 @@ export HOME=/tmp
 export MAVEN_CONFIG=/tmp/.m2
 export MAVEN_OPTS="-Xmx256m -XX:ActiveProcessorCount=2 -Duser.home=/tmp"
 mode="${1:-}"
-case "$mode" in PUBLIC) suite=PublicContractTest; expected=4;; FULL) suite=PublicContractTest,FullContractTest; expected=10;; *) exit 125;; esac
+challenge="${2:-reservation-api}"
+case "$challenge" in
+ reservation-api) public=PublicContractTest; full=FullContractTest; all=10;;
+ coupon-claim) public=CouponPublicTest; full=CouponFullTest; all=8;;
+ seat-cancellation) public=CancelPublicTest; full=CancelFullTest; all=10;;
+ *) exit 125;;
+esac
+case "$mode" in PUBLIC) suite="$public"; expected=4;; FULL) suite="$public,$full"; expected=$all;; *) exit 125;; esac
 mkdir -p /tmp/lab
 cp /opt/lab/pom.xml /tmp/lab/
 cp -r /opt/lab/src /tmp/lab/
@@ -39,4 +46,5 @@ if [ "$total" -ne "$expected" ] || [ "$skipped" -ne 0 ] || [ "$failed" -gt "$tot
 passed=$((total-failed))
 if [ "$rc" -eq 0 ] && [ "$failed" -eq 0 ]; then printf 'RESULT|PASS|%s|%s\n' "$passed" "$total"
 elif [ "$rc" -ne 0 ] && [ "$failed" -gt 0 ]; then printf 'RESULT|FAIL|%s|%s\n' "$passed" "$total"
-else printf 'RESULT|EXECUTION_ERROR|0|0\n'; fi
+else printf 'RESULT|EXECUTION_ERROR|0|0\n'; exit 0; fi
+java -Xmx64m -cp /opt CaseReport "$suite"

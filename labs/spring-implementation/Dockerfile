@@ -2,7 +2,9 @@ FROM maven:3.9.11-eclipse-temurin-21
 WORKDIR /opt/lab
 COPY pom.xml .
 COPY src src
-RUN mvn -B -ntp -Dmaven.repo.local=/opt/m2 test && rm -rf target && rm src/main/java/com/example/reservation/ReservationController.java src/main/java/com/example/reservation/ReservationService.java src/main/java/com/example/reservation/ProductRepository.java && chmod -R a+rX /opt/lab /opt/m2
+RUN mvn -B -ntp -Dmaven.repo.local=/opt/m2 -Dtest=PublicContractTest,FullContractTest test && rm -rf target && rm src/main/java/com/example/reservation/ReservationController.java src/main/java/com/example/reservation/ReservationService.java src/main/java/com/example/reservation/ProductRepository.java && chmod -R a+rX /opt/lab /opt/m2
+COPY CaseReport.java /opt/CaseReport.java
+RUN javac -d /opt /opt/CaseReport.java
 COPY run.sh /opt/run.sh
 RUN chmod 755 /opt/run.sh
 USER 65534:65534

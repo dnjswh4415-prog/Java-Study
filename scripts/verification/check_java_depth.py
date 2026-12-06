@@ -1,0 +1,35 @@
+"""Compile and run the exact Java examples shown in the depth reader with Java 21."""
+import json
+import pathlib
+import subprocess
+import tempfile
+
+root = pathlib.Path(__file__).resolve().parents[2]
+units = json.loads((root / "frontend/src/java-depth.json").read_text(encoding="utf-8"))
+catalog = json.loads((root / "src/main/resources/workbench/catalog.json").read_text(encoding="utf-8"))
+expected_ids = {l["id"] for l in catalog["lessons"] if l["topic"] == "JAVA"}
+assert len(units) == len(expected_ids) and {u["id"] for u in units} == expected_ids
+assert all(len(u["questions"]) == 3 and len({q["prompt"] for q in u["questions"]}) == 3 for u in units)
+imports = "import java.util.*;import java.util.concurrent.*;import java.util.concurrent.atomic.*;import java.util.function.*;import java.math.*;import java.io.*;"
+with tempfile.TemporaryDirectory() as folder:
+    path = pathlib.Path(folder)
+    src = path / "DepthExamples.java"
+    methods = "\n".join(f"static void u{i}() throws Exception {{\n{u['code']}\n}}" for i,u in enumerate(units))
+    cases = "\n".join(f"case {i}: u{i}(); break;" for i in range(len(units)))
+    src.write_text(imports + "\npublic class DepthExamples {\n"+ methods + "\npublic static void main(String[] args) throws Exception {switch(Integer.parseInt(args[0])) {\n"+cases+"\ndefault:throw new IllegalArgumentException();}}}", encoding="utf-8")
+    subprocess.run(["javac","--release","21",str(src)],check=True,timeout=60)
+    for i,u in enumerate(units):
+        p = subprocess.run(["java","-cp",folder,"DepthExamples",str(i)],capture_output=True,text=True,encoding="utf-8",check=True,timeout=15)
+        actual = p.stdout.strip()
+        if actual != u["expected"]:
+            raise AssertionError(f"{u['id']}: {actual!r} != {u['expected']!r}")
+        print(f"PASS {u['id']}")
+print(f"{len(units)} Java 21 depth examples passed; {sum(len(u['questions']) for u in units)} self-check prompts are editorial, not auto-scored.")
+
+backend = json.loads((root / "frontend/src/backend-depth.json").read_text(encoding="utf-8"))
+spring = json.loads((root / "src/main/resources/spring-course/catalog.json").read_text(encoding="utf-8"))
+mysql = json.loads((root / "src/main/resources/mysql-course/catalog.json").read_text(encoding="utf-8"))
+expected_backend = {("SPRING", u["id"]) for u in spring} | {("MYSQL",u["id"]) for u in mysql} | {("H2",u["id"]) for u in catalog["lessons"] if u["id"] in ("sql-group","sql-having")}
+assert len(backend) == len(expected_backend) and {(u["domain"],u["id"]) for u in backend} == expected_backend
+assert all(len(u["questions"]) == 3 and len({q["prompt"] for q in u["questions"]}) == 3 and u["experiment"] for u in backend)
+print(f"{len(backend)} backend depth units, {sum(len(u['questions']) for u in backend)} self-check prompts mapped to existing labs; mapping audit only, not independent factual certification.")

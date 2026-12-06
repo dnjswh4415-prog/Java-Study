@@ -21,14 +21,14 @@ class SpringProjectTest{
  Map<String,String> files(){var m=new LinkedHashMap<String,String>();for(String f:SpringProjectRunner.FILES)m.put(f,"class Example {}");return m;}
  String request(String mode,String revision,Map<String,String> files)throws Exception{return mapper.writeValueAsString(Map.of("mode",mode,"revision",revision,"files",files));}
  @Test void publicRunsAndBuildErrorsDoNotCreateEvidenceButFullResultPersists()throws Exception{
-  when(runner.run(eq(SpringProjectRunner.Mode.PUBLIC),anyMap())).thenReturn(new SpringProjectRunner.Run("PASS",4,4,"ok"));
-  when(runner.run(eq(SpringProjectRunner.Mode.FULL),anyMap())).thenReturn(new SpringProjectRunner.Run("BUILD_ERROR",0,0,"compile"),new SpringProjectRunner.Run("FAIL",6,10,"retry"));
+  when(runner.run(eq("reservation-api"),eq(SpringProjectRunner.Engine.H2),eq(SpringProjectRunner.Mode.PUBLIC),anyMap())).thenReturn(new SpringProjectRunner.Run("PASS",4,4,"ok"));
+  when(runner.run(eq("reservation-api"),eq(SpringProjectRunner.Engine.H2),eq(SpringProjectRunner.Mode.FULL),anyMap())).thenReturn(new SpringProjectRunner.Run("BUILD_ERROR",0,0,"compile"),new SpringProjectRunner.Run("FAIL",6,10,"retry"));
   mvc.perform(get("/api/workbench/spring-project")).andExpect(status().isOk()).andExpect(jsonPath("$.challenge.files.length()").value(3)).andExpect(jsonPath("$.challenge.fullTests").value(10)).andExpect(jsonPath("$.challenge.solution").doesNotExist());
   mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(request("PUBLIC","spring-project-v1",files()))).andExpect(status().isOk()).andExpect(jsonPath("$.saved").value(false));
   mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(request("FULL","spring-project-v1",files()))).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("BUILD_ERROR")).andExpect(jsonPath("$.saved").value(false));
   assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM spring_project_attempts",Integer.class));
   mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(request("FULL","spring-project-v1",files()))).andExpect(status().isOk()).andExpect(jsonPath("$.saved").value(true)).andExpect(jsonPath("$.passed").value(6));
-  var h=controller.history().getFirst();assertEquals(files(),controller.detail(h.id()).files());assertEquals("spring-project-v1",h.revision());assertTrue(reviews.reviews().stream().anyMatch(e->e.type().equals("SPRING_PROJECT")&&e.href().equals("#/spring-project")));
+  var h=controller.history().getFirst();assertEquals(files(),controller.detail(h.id()).files());assertEquals("spring-project-v1",h.revision());assertTrue(reviews.reviews().stream().anyMatch(e->e.type().equals("SPRING_PROJECT")&&e.href().equals("#/spring-project/reservation-api/H2")));
  }
  @Test void arbitraryPathsStaleRevisionAndOversizeRejectedBeforeRunner()throws Exception{
   var m=files();m.remove(SpringProjectRunner.FILES.getFirst());m.put("../../pom.xml","x");
@@ -37,6 +37,20 @@ class SpringProjectTest{
   m=files();m.put(SpringProjectRunner.FILES.getFirst(),"가".repeat(2700));
   mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(request("FULL","spring-project-v1",m))).andExpect(status().isBadRequest());
   verifyNoInteractions(runner);
+ }
+ @Test void variantsAndEngineAreIndependentAndExamDisablesPublicRun()throws Exception{
+  mvc.perform(get("/api/workbench/spring-project").param("challengeId","coupon-claim")).andExpect(status().isOk()).andExpect(jsonPath("$.challenge.fullTests").value(8)).andExpect(jsonPath("$.options.length()").value(3));
+  String exam=mapper.writeValueAsString(Map.of("mode","PUBLIC","revision","seat-v1","challengeId","seat-cancellation","engine","MYSQL","files",files()));
+  mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(exam)).andExpect(status().isBadRequest());verify(runner,never()).run(anyString(),any(),any(),anyMap());
+  when(runner.run(eq("coupon-claim"),eq(SpringProjectRunner.Engine.MYSQL),eq(SpringProjectRunner.Mode.FULL),anyMap())).thenReturn(new SpringProjectRunner.Run("PASS",8,8,"ok"));
+  var req=mapper.writeValueAsString(Map.of("mode","FULL","revision","coupon-v1","challengeId","coupon-claim","engine","MYSQL","files",files()));
+  mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(req)).andExpect(status().isOk()).andExpect(jsonPath("$.engine").value("MYSQL"));
+  assertTrue(reviews.reviews().stream().anyMatch(e->e.id().equals("coupon-claim:MYSQL")&&e.href().endsWith("/MYSQL")));
+ }
+ @Test void perCaseProtocolRejectsUnknownDuplicatesAndInconsistentCounts(){
+  var checks=SpringProjectRunner.CHECKS.get("coupon-claim").subList(0,4);StringBuilder text=new StringBuilder("RESULT|FAIL|3|4\\n".replace("\\n","\n"));for(int i=0;i<4;i++)text.append("CASE|").append(checks.get(i).id()).append("|").append(i==0?"FAIL":"PASS").append("\n");
+  var raw=text.toString();var ok=SpringProjectRunner.parse("coupon-claim",SpringProjectRunner.Mode.PUBLIC,raw);assertEquals(4,ok.cases().size());assertEquals("정상 발급",ok.cases().getFirst().label());
+  for(String invalid:List.of(raw.replace(checks.getFirst().id(),"unknown"),raw.replace(checks.get(1).id(),checks.getFirst().id()),raw.replace("3|4","2|4")))assertThrows(org.springframework.web.server.ResponseStatusException.class,()->SpringProjectRunner.parse("coupon-claim",SpringProjectRunner.Mode.PUBLIC,invalid));
  }
  @Test void protocolRejectsImpossibleOrIncompleteReports(){
   assertEquals(10,SpringProjectRunner.parse(SpringProjectRunner.Mode.FULL,"RESULT|PASS|10|10\n").passed());
