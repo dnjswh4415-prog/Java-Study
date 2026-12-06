@@ -71,7 +71,7 @@ export async function api<T>(
       body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!response.ok && (path.startsWith("/adaptive-interviews") || path.startsWith("/daily-learning") || path.startsWith("/experts/") || path.startsWith("/study-backup"))) {
+  if (!response.ok && (path.startsWith("/adaptive-interviews") || path.startsWith("/daily-learning") || path.startsWith("/experts/") || path.startsWith("/study-backup") || path.startsWith("/spring-project"))) {
     const errors:Record<number,string>={400:"요청 내용과 동의를 확인하세요.",409:"현재 학습 단계 또는 질문이 바뀌었습니다. 기록을 다시 열어 주세요.",429:"요청이 진행 중이거나 일일 AI 예산을 모두 사용했습니다.",503:"선택한 기능의 실행 환경이나 모델 설정을 확인하세요."};
     throw new Error(errors[response.status] || `학습 요청 실패 (${response.status})`);
   }

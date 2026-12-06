@@ -582,3 +582,11 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 .daily-learning button,.spring-course button{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:1100px){.sidebar{width:205px}.daily-steps{grid-template-columns:1fr}}
 @media(max-width:700px){.sidebar{height:auto;width:100%;padding:14px 18px;overflow:visible;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.nav-toggle{display:block;font-size:12px;min-height:40px}.sidebar nav{display:none;grid-column:1/-1;max-height:60vh;overflow-y:auto;margin-top:5px;padding:6px 0;border-top:1px solid var(--line)}.sidebar nav.is-open{display:grid}.mobile-focus-link{display:block}.sidebar-bottom{display:none}.sidebar .brand{padding:0}.daily-steps{grid-template-columns:1fr}.daily-learning,.spring-course>.card{padding:16px}header .badge{white-space:nowrap}header strong{min-width:0;overflow-wrap:anywhere}}
+
+.project-workspace{display:grid;grid-template-columns:minmax(200px,.75fr) minmax(0,1.6fr);gap:16px;margin:16px 0;align-items:start}
+.project-files button{display:block;width:100%;margin:6px 0;text-align:left;font-size:12px;overflow-wrap:anywhere}
+.project-files button[aria-pressed=true]{background:#eaedff;color:#414fa5;border-color:#a4afe1}
+.project-files details button{width:auto}
+.project-editor textarea{font:13px/1.65 ui-monospace,Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}
+.project-editor h2{overflow-wrap:anywhere}.spring-project li{margin:6px 0}
+@media(max-width:1100px){.project-workspace{grid-template-columns:1fr}}
