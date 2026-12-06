@@ -406,3 +406,33 @@ it("runs fixed evidence experiments only on demand and clears stale observations
  fireEvent.change(input,{target:{value:"optional"}});
  expect(screen.queryByText("관찰: before=0")).not.toBeInTheDocument();
 });
+
+
+it("keeps an AI claim unverified even after its associated Spring experiment matches",async()=>{
+ location.hash="#/grounded";
+ const card={id:"S62-TX",domain:"SPRING",version:"Spring 6.2",title:"롤백 실험 근거",url:"https://docs.spring.io/",evidence:"런타임 예외와 검사 예외는 기본 롤백 규칙이 다릅니다.",practice:"예외 주입",checkedOn:"2026-12-05"};
+ const reply={model:"mock",answer:{status:"ANSWERED",claims:[{text:"AI의 설명은 별도 판단 대상입니다.",sourceId:card.id,support:card.evidence}],whyLearn:"이유",practice:"검증 제안",limits:"한계"},sources:[card],verificationNotice:"근거 연결만 확인"};
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(
+ url.endsWith("/grounded/experiments")?[card.id]:
+ url.endsWith("/grounded/experiment/S62-TX")?{sourceId:card.id,javaVersion:21,status:"PASS",expected:"runtimeRows=0",actual:"runtimeRows=0",limits:"임시 H2 사례"}:
+ url.endsWith("/grounded/status")?{enabled:true}:
+ url.endsWith("/grounded/explain")?reply:
+ url.includes("/grounded/search?")?{corpusVersion:"grounded-v4",status:"MATCH",sources:[card],notice:"검색 결과"}:
+ url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"SPRING"}});
+ fireEvent.change(input,{target:{value:"트랜잭션 롤백"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ const consent=await screen.findByRole("checkbox",{name:/질문과 검색된 요약을 로컬/});
+ fireEvent.click(consent);
+ const explain=screen.getByRole("button",{name:"근거 기반 설명 요청"});
+ await waitFor(()=>expect(explain).toBeEnabled());fireEvent.click(explain);
+ const button=await screen.findByRole("button",{name:"주장 관련 실험 실행"});
+ expect(screen.getByText("검증 상태: AI 해석의 의미적 정확성은 미검증입니다.")).toBeInTheDocument();
+ fireEvent.click(button);
+ await waitFor(()=>expect(screen.getAllByText("관찰: runtimeRows=0")).toHaveLength(2));
+ expect(screen.getByText("검증 상태: AI 해석의 의미적 정확성은 미검증입니다.")).toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/explain"))).toHaveLength(1);
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/check-claims"))).toHaveLength(0);
+});
