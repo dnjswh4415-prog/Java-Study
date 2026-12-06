@@ -49,4 +49,4 @@ passed=$((total-failed))
 if [ "$rc" -eq 0 ] && [ "$failed" -eq 0 ]; then printf 'RESULT|PASS|%s|%s\n' "$passed" "$total"
 elif [ "$rc" -ne 0 ] && [ "$failed" -gt 0 ]; then printf 'RESULT|FAIL|%s|%s\n' "$passed" "$total"
 else printf 'RESULT|EXECUTION_ERROR|0|0\n'; exit 0; fi
-printf "%b\n" "$details" | sed '/^$/d'
+java -Xmx64m -cp /opt CaseReport "$suite"
