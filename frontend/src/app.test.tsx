@@ -360,3 +360,11 @@ it("shows project contract learning guide without running local commands",async(
 });
 
 it("expert planning is explicit and does not start a model call",async()=>{location.hash="#/experts";mockApi();render(<App/>);expect(await screen.findByRole("heading",{name:"전문가 협력 학습실"})).toBeInTheDocument();expect(screen.getByRole("button",{name:"AI 없이 근거 및 회의 계획 확인"})).toBeDisabled();expect(screen.queryByRole("button",{name:"전문가 회의 실행"})).not.toBeInTheDocument();});
+
+it("adaptive interview hides references until both answers are submitted",async()=>{
+ location.hash="#/interview";const item={id:"i",caseId:"deep-numbers",nodeId:"deep-numbers",domain:"JAVA",title:"정수 범위",status:"QUESTION",question:"첫 질문",answer:null,followup:null,followupAnswer:null,reference:null,sources:[]};
+ const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/adaptive-interviews/ai-status")?{localReady:true,cloudReady:false,remaining:3}:url.endsWith("/ai-review")?{status:"NONE",model:null,stages:[],notice:"선택형"}:url.endsWith("/adaptive-interviews")?opts?.method==="POST"?item:{options:[],history:[],notice:"추천"}:url.endsWith("/answer")?{...item,status:"FOLLOWUP",answer:"첫 답",followup:"꼬리 질문"}:url.endsWith("/followup")?{...item,status:"REVIEW",answer:"첫 답",followup:"꼬리 질문",followupAnswer:"두 번째 답",reference:"숨겨진 참고 답안",followupReference:"꼬리 해설"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);fireEvent.click(await screen.findByRole("button",{name:"기술 면접 시작"}));
+ fireEvent.change(await screen.findByRole("textbox",{name:"면접 답변"}),{target:{value:"첫 답"}});fireEvent.click(screen.getByRole("button",{name:"답변 제출 · 꼬리 질문"}));
+ const follow=await screen.findByRole("textbox",{name:"꼬리 질문 답변"});expect(screen.queryByText("숨겨진 참고 답안")).not.toBeInTheDocument();fireEvent.change(follow,{target:{value:"두 번째 답"}});fireEvent.click(screen.getByRole("button",{name:"꼬리 답변 제출 · 해설"}));expect(await screen.findByText("숨겨진 참고 답안")).toBeInTheDocument();expect(await screen.findByRole("button",{name:"AI 면접 답변 검토"})).toBeDisabled();
+});

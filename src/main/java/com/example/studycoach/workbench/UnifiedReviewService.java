@@ -62,6 +62,7 @@ public class UnifiedReviewService {
   }
   var schedules=retention.schedules();
   for(var c:retention.cards()){var s=schedules.get(c.id());if(s!=null){var due=s.due().atStartOfDay();rows.add(new Entry("RETENTION",c.id(),c.title()+" · "+c.kind(),"#/retention/"+c.nodeId(),due.toString(),!due.isAfter(now),s.attempts(),"장기 인출 자기평가"));}}
+  jdbc.query("SELECT * FROM adaptive_interview_reviews",rs->{var due=rs.getDate("due_date").toLocalDate().atStartOfDay();rows.add(new Entry("INTERVIEW",rs.getString("case_id"),rs.getString("title"),"#/interview/"+rs.getString("case_id"),due.toString(),!due.isAfter(now),rs.getInt("attempts"),"기술 면접 자기평가 · "+rs.getString("rating")));});
   return rows.stream().sorted(Comparator.comparing(Entry::due).reversed().thenComparing(Entry::dueAt).thenComparing(Entry::type).thenComparing(Entry::id)).toList();
  }
  private static class State{
