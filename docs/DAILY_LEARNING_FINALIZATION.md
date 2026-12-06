@@ -5,3 +5,5 @@
 - H2 파일 DB 백업: 홈에서 동의 후 H2 BACKUP TO로 서버 로컬 study-backups/snapshot-*/에 ZIP과 SHA-256 생성. Git 제외. Python 3.11+로 `python scripts/verification/restore_study_backup.py --backup study-backups/snapshot-... --destination restored-study` 실행하면 새 폴더에만 복구한다. 원본 DB와 백업 삭제/덮어쓰기 없음. 실행 중인 DB 파일을 직접 복사하지 않는다. 복구본 검증 후 서버 종료, 원본 보존 상태에서 SPRING_DATASOURCE_URL=jdbc:h2:file:./restored-study/study-coach-db 설정 후 실행 가능. 브라우저 임시 초안/확장 설정, MySQL 실습 데이터 및 외부 키는 백업 대상 아님. 해시는 우발적 손상 검사이며 공격자 서명 검증은 아님. 백업 파일에 개인정보 포함 가능.
 - 학교 Multi AI: 한경국립대 공식 공지에서 플랫폼·크레딧 확인, 학생용 외부 API 주소/키/권한은 미확인. 학교 안내에 따른 공식 API 계약 확인 전 연결하지 않는다. 실제 PC의 Ollama/bge-m3 및 GPT/Claude/PG 네트워크 호출은 별도 검증 필요.
 - PG 전액 테스트 취소·조회·관리자 웹훅 재현 추가. 외부 공개 웹훅, 실결제, 부분 취소, 자동 재고 보상, 운영 보안은 범위 밖.
+
+- 꼬리 답변에 화면에 보이는 질문을 함께 전달하고 DB의 현재 질문과 비교합니다. 다른 탭에서 AI 질문이 변경된 경우 이전 질문에 대한 제출을 거부합니다.

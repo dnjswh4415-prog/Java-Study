@@ -57,9 +57,9 @@ public class AdaptiveInterviewService {
   var r=row(id,true);if(!r.status().equals("FOLLOWUP")||r.followupAnswer()!=null)return false;
   return db.update("UPDATE adaptive_interviews SET followup=?,followup_reference=?,followup_origin='AI' WHERE id=? AND status='FOLLOWUP'",question,reference,id)==1;
  }
- @Transactional public Session followup(String id,String answer){
+ @Transactional public Session followup(String id,String answer,String expectedQuestion){
   if(answer==null||answer.isBlank()||answer.length()>3000)throw bad();
-  if(!row(id,true).status().equals("FOLLOWUP"))throw conflict();
+  var r=row(id,true);if(!r.status().equals("FOLLOWUP")||!Objects.equals(r.followup(),expectedQuestion))throw conflict();
   db.update("UPDATE adaptive_interviews SET followup_answer=?,status='REVIEW' WHERE id=?",answer.strip(),id);return session(id);
  }
  @Transactional public Session assess(String id,int accuracy,int reasoning,int application,int verification){
