@@ -22,12 +22,13 @@ class CommerceContractTest{
  @MockitoBean PaymentEvents events;
  @MockitoBean TossTestGateway pg;
  @Autowired PgPaymentService pgService;
+ @Autowired PgRefundService refunds;
  @BeforeEach void reset()throws Exception{
   try(var c=source.getConnection()){
    String url=c.getMetaData().getURL();
    if(!(url.startsWith("jdbc:h2:mem:commerce-contract")||url.startsWith("jdbc:mysql://127.0.0.1:33316/course_commerce")&&"course_commerce".equals(c.getCatalog())))throw new IllegalStateException("Refuse to reset non-lab database: "+url);
   }
-  db.update("DELETE FROM lab_pg_intents");db.update("DELETE FROM lab_payments");db.update("DELETE FROM lab_orders");db.update("DELETE FROM lab_products");db.update("DELETE FROM lab_consumed_refresh");db.update("DELETE FROM lab_auth_sessions");db.update("DELETE FROM lab_members");
+  db.update("DELETE FROM lab_pg_refunds");db.update("DELETE FROM lab_pg_intents");db.update("DELETE FROM lab_payments");db.update("DELETE FROM lab_orders");db.update("DELETE FROM lab_products");db.update("DELETE FROM lab_consumed_refresh");db.update("DELETE FROM lab_auth_sessions");db.update("DELETE FROM lab_members");
   db.update("INSERT INTO lab_members(username,password_hash,display_name,role) VALUES('lab_admin',?,'Admin','ADMIN')",encoder.encode("admin-pass-123"));
  }
  String register(String user)throws Exception{
@@ -141,6 +142,23 @@ class CommerceContractTest{
   when(pg.lookup("pay-key")).thenReturn(new TossTestGateway.Approval(prepared.orderId(),"pay-key",2000,"DONE"));
   assertEquals("DONE",pgService.reconcile(member,order).state());assertEquals("DONE",pgService.reconcile(member,order).state());
   assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM lab_payments",Integer.class));assertEquals("PAID",db.queryForObject("SELECT status FROM lab_orders WHERE id=?",String.class,order));
+ }
+ @Test void fullRefundAndWebhookReplayUseProviderLookup()throws Exception{
+  when(pg.enabled()).thenReturn(true);var user=register("alice");String admin=login("lab_admin","admin-pass-123");long product=product(admin,5);long order=place(user,product,2,"refund-order");
+  long member=db.queryForObject("SELECT id FROM lab_members WHERE username='alice'",Long.class);
+  var intent=pgService.prepare(member,order);
+  when(pg.confirm(intent.orderId(),"refund-key",2000)).thenReturn(new TossTestGateway.Approval(intent.orderId(),"refund-key",2000,"DONE"));
+  pgService.confirm(member,order,intent.orderId(),"refund-key",2000);
+  when(pg.cancel("refund-key",intent.orderId(),"test")).thenThrow(TossTestGateway.unknown());
+  assertThrows(org.springframework.web.server.ResponseStatusException.class,()->refunds.cancel(member,order,"test"));assertEquals("PENDING",refunds.state(member,order).refundState());
+  String payload=mapper.writeValueAsString(Map.of("orderId",intent.orderId(),"paymentKey","refund-key"));
+  mvc.perform(post("/api/admin/pg-webhook-rehearsal").header("Authorization",user).contentType("application/json").content(payload)).andExpect(status().isForbidden());
+  when(pg.lookup("refund-key")).thenReturn(new TossTestGateway.Approval(intent.orderId(),"refund-key",2000,"PARTIAL_CANCELED"));
+  mvc.perform(post("/api/admin/pg-webhook-rehearsal").header("Authorization",admin).contentType("application/json").content(payload)).andExpect(status().isOk()).andExpect(jsonPath("$.refundState").value("PENDING"));
+  when(pg.lookup("refund-key")).thenReturn(new TossTestGateway.Approval(intent.orderId(),"refund-key",2000,"CANCELED"));
+  mvc.perform(post("/api/admin/pg-webhook-rehearsal").header("Authorization",admin).contentType("application/json").content(payload)).andExpect(status().isOk()).andExpect(jsonPath("$.refundState").value("DONE"));
+  assertEquals("DONE",refunds.cancel(member,order,"test").refundState());verify(pg,times(1)).cancel("refund-key",intent.orderId(),"test");
+  assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM lab_pg_refunds",Integer.class));assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM lab_payments",Integer.class));assertEquals(3,db.queryForObject("SELECT stock FROM lab_products WHERE id=?",Integer.class,product));
  }
  @Test void databaseConstraintsAreReal(){
   var check=assertThrows(org.springframework.dao.DataAccessException.class,()->db.update("INSERT INTO lab_products(sku,name,price,stock,active) VALUES('bad','bad',1,-1,TRUE)"));

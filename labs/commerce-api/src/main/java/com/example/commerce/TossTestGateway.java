@@ -30,6 +30,13 @@ public class TossTestGateway {
    return parse(data);
   }catch(RestClientException e){throw unknown();}
  }
+ public Approval cancel(String key,String providerOrder,String reason){
+  check();try{
+   return parse(client.post().uri("/v1/payments/{key}/cancel",key).headers(h->h.setBasicAuth(secret,""))
+    .header("Idempotency-Key","refund-"+providerOrder).contentType(MediaType.APPLICATION_JSON)
+    .body(Map.of("cancelReason",reason)).retrieve().body(JsonNode.class));
+  }catch(RestClientException e){throw unknown();}
+ }
  public Approval lookup(String key){
   check();try{return parse(client.get().uri("/v1/payments/{key}",key).headers(h->h.setBasicAuth(secret,"")).retrieve().body(JsonNode.class));}
   catch(RestClientException e){throw unknown();}
