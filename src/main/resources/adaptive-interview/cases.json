@@ -1,0 +1,1080 @@
+[
+  {
+    "id": "string-value",
+    "nodeId": "string-value",
+    "domain": "JAVA",
+    "title": "문자열: 같은 객체와 같은 값",
+    "question": "new String(\"a\")로 만든 두 객체의 ==와 equals() 결과는? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "==는 false이고 equals()는 true입니다. 객체는 다르지만 내용은 같습니다. 사용 이유: ==와 equals()를 구분하고 문자열 입력을 비교합니다.",
+    "followup": "서로 다른 new String(\"x\") 두 객체를 Map 키와 비교 연산에 사용하면 ==와 equals가 각각 무엇을 의미하나요?",
+    "followupReference": "==는 참조 동일성을, equals는 내용 동등성을 검사한다. 두 객체는 == false, equals true이다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "==는 false이고 equals()는 true입니다. 객체는 다르지만 내용은 같습니다. 적용: 두 줄의 입력을 각각 읽은 뒤 첫 문자열의 equals()에 두 번째 문자열을 전달합니다. 이번 문제는 입력 줄이 항상 존재하므로 readLine()의 null은 다루지 않습니다. 대소문자와 공백은 값의 일부입니다.",
+    "why": "==와 equals()를 구분하고 문자열 입력을 비교합니다.",
+    "application": "두 줄의 입력을 각각 읽은 뒤 첫 문자열의 equals()에 두 번째 문자열을 전달합니다. 이번 문제는 입력 줄이 항상 존재하므로 readLine()의 null은 다루지 않습니다. 대소문자와 공백은 값의 일부입니다.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceIds": [
+      "J21-EQUALS",
+      "UNIT-string-value"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "null-safe",
+    "nodeId": "null-safe",
+    "domain": "JAVA",
+    "title": "null을 고려한 동등성 비교",
+    "question": "Objects.equals(null, \"null\")은 true일까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "false입니다. null 참조와 문자 네 개로 된 문자열은 다릅니다. 사용 이유: null의 의미와 Objects.equals()의 동작을 배웁니다.",
+    "followup": "첫 문자열이 null이고 둘째가 \"x\"일 때 a.equals(b)와 Objects.equals(a,b)의 차이는?",
+    "followupReference": "첫 호출은 NullPointerException, Objects.equals는 false. 둘 다 null이면 Objects.equals는 true.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "false입니다. null 참조와 문자 네 개로 된 문자열은 다릅니다. 적용: a.equals(b)는 a가 null일 때 안전하지 않습니다. 또한 <null>은 이번 문제만의 입력 약속입니다.",
+    "why": "null의 의미와 Objects.equals()의 동작을 배웁니다.",
+    "application": "a.equals(b)는 a가 null일 때 안전하지 않습니다. 또한 <null>은 이번 문제만의 입력 약속입니다.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceIds": [
+      "J21-EQUALS",
+      "UNIT-null-safe",
+      "J21-OPTIONAL"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "list-filter",
+    "nodeId": "list-filter",
+    "domain": "JAVA",
+    "title": "List: 순서와 중복을 보존하며 걸러내기",
+    "question": "[2, -1, 2]에서 양수만 남기면 [2]일까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "아니요. 중복을 보존하므로 [2, 2]입니다. 사용 이유: 입력 리스트를 순회하고 조건에 맞는 값을 새 리스트로 모읍니다.",
+    "followup": "입력 [3,2,3,4]에서 3 이상만 남기되 순서와 중복을 보존하면? Set을 사용하면 무엇이 달라지나요?",
+    "followupReference": "[3,3,4]. Set은 중복을 제거하고 구현에 따라 순서 보장이 다르다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "아니요. 중복을 보존하므로 [2, 2]입니다. 적용: Set을 사용하거나 정렬하면 문제에서 요구한 중복·순서가 달라질 수 있습니다.",
+    "why": "입력 리스트를 순회하고 조건에 맞는 값을 새 리스트로 모읍니다.",
+    "application": "Set을 사용하거나 정렬하면 문제에서 요구한 중복·순서가 달라질 수 있습니다.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceIds": [
+      "UNIT-list-filter"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "parse-exception",
+    "nodeId": "parse-exception",
+    "domain": "JAVA",
+    "title": "예외: 숫자 변환 실패를 다루기",
+    "question": "\"2147483648\"을 Integer.parseInt()에 전달하면? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "int 최댓값을 넘어서므로 NumberFormatException이 발생합니다. 사용 이유: 정상 결과와 예상 가능한 입력 오류를 분리합니다.",
+    "followup": "수량 입력이 \"2147483648\"이라면 Integer.parseInt 결과는? 실패를 0으로 처리하는 설계의 문제는?",
+    "followupReference": "int 범위를 넘어 NumberFormatException. 0이라는 유효 업무 값과 실패를 혼동할 수 있다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "int 최댓값을 넘어서므로 NumberFormatException이 발생합니다. 적용: int 범위를 벗어난 수와 앞뒤 공백도 실패합니다. Long.parseLong()으로 바꾸면 요구사항과 달라집니다.",
+    "why": "정상 결과와 예상 가능한 입력 오류를 분리합니다.",
+    "application": "int 범위를 벗어난 수와 앞뒤 공백도 실패합니다. Long.parseLong()으로 바꾸면 요구사항과 달라집니다.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceIds": [
+      "UNIT-parse-exception"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "sql-group",
+    "nodeId": "sql-group",
+    "domain": "H2",
+    "title": "SQL: 행을 그룹으로 묶어 집계하기",
+    "question": "salary가 null인 직원도 인원 수에 포함하려면? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "COUNT(*)를 사용합니다. COUNT(salary)는 null을 제외합니다. 사용 이유: GROUP BY와 COUNT(*)로 부서별 인원을 셉니다.",
+    "followup": "H2에서 부서 A,A,B,NULL의 행을 GROUP BY 부서로 묶어 COUNT(*)와 COUNT(부서)를 계산하면 NULL 그룹은?",
+    "followupReference": "NULL 그룹도 존재하며 COUNT(*)는 1, COUNT(부서)는 0.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "COUNT(*)를 사용합니다. COUNT(salary)는 null을 제외합니다. 적용: 이 앱의 SQL 실행 엔진은 H2입니다. 참고 문서가 PostgreSQL이라고 해서 모든 동작이 같다고 가정하지 마세요.",
+    "why": "GROUP BY와 COUNT(*)로 부서별 인원을 셉니다.",
+    "application": "이 앱의 SQL 실행 엔진은 H2입니다. 참고 문서가 PostgreSQL이라고 해서 모든 동작이 같다고 가정하지 마세요.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceIds": [
+      "UNIT-sql-group"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "sql-having",
+    "nodeId": "sql-having",
+    "domain": "H2",
+    "title": "SQL: WHERE와 HAVING의 역할 나누기",
+    "question": "직원 수가 2명 이상인 부서 조건은 어디에 쓸까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "GROUP BY department 뒤의 HAVING COUNT(*) >= 2에 씁니다. 사용 이유: 개별 행 조건과 집계된 그룹 조건을 구분합니다.",
+    "followup": "H2에서 직원 3명 이상인 부서만 조회하면서 비활성 직원을 집계에서 제외하려면 WHERE와 HAVING을 어떻게 나누나요?",
+    "followupReference": "WHERE에서 비활성 제외, GROUP BY 부서, HAVING COUNT(*)>=3.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "GROUP BY department 뒤의 HAVING COUNT(*) >= 2에 씁니다. 적용: COUNT(*) 조건을 WHERE에 쓰지 마세요. 예시 결과를 하드코딩하지 말고 다른 데이터에서도 동작하는 쿼리를 작성하세요.",
+    "why": "개별 행 조건과 집계된 그룹 조건을 구분합니다.",
+    "application": "COUNT(*) 조건을 WHERE에 쓰지 마세요. 예시 결과를 하드코딩하지 말고 다른 데이터에서도 동작하는 쿼리를 작성하세요.",
+    "aiEra": "AI 코드의 전제와 반례를 직접 검증하세요.",
+    "sourceIds": [
+      "UNIT-sql-having"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-references",
+    "nodeId": "deep-references",
+    "domain": "JAVA",
+    "title": "값, 참조, 복사",
+    "question": "마지막 줄은 1, 2, 99 중 무엇일까요? 메서드 안에서 두 줄이 각각 무엇을 바꾸는지 구분해 보세요. 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "호출 직후 caller와 p는 같은 Counter를 가리켜 2가 보여요. p를 새 Counter로 바꾼 뒤의 99는 caller의 객체에 쓴 값이 아니에요. 사용 이유: 객체를 넘겼는데 왜 어떤 변경은 호출자에게 보이고, 어떤 변경은 보이지 않을까요?",
+    "followup": "List a의 참조를 b에 대입하고 b.clear() 하면 a는? 방어 복사와 차이는?",
+    "followupReference": "동일 객체이면 a도 비워진다. 별도 구조 복사는 변경을 분리하지만 가변 요소까지 복제하지는 않는다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "호출 직후 caller와 p는 같은 Counter를 가리켜 2가 보여요. p를 새 Counter로 바꾼 뒤의 99는 caller의 객체에 쓴 값이 아니에요. 적용: 주문 승인 시 현재 장바구니와 차후 수정되는 원본을 분리하고 싶다면 리스트뿐 아니라 변경 가능한 항목까지 값으로 복사해요.\n캐시가 보관한 설정을 여러 요청에서 읽기만 한다면 불변 설정을 공유하는 편이 단순해요. 변경이 필요할 때는 복사 비용과 공유 상태의 위험을 비교해요.",
+    "why": "객체를 넘겼는데 왜 어떤 변경은 호출자에게 보이고, 어떤 변경은 보이지 않을까요?",
+    "application": "주문 승인 시 현재 장바구니와 차후 수정되는 원본을 분리하고 싶다면 리스트뿐 아니라 변경 가능한 항목까지 값으로 복사해요.\n캐시가 보관한 설정을 여러 요청에서 읽기만 한다면 불변 설정을 공유하는 편이 단순해요. 변경이 필요할 때는 복사 비용과 공유 상태의 위험을 비교해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "J21-LIST",
+      "UNIT-deep-references"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-numbers",
+    "nodeId": "deep-numbers",
+    "domain": "JAVA",
+    "title": "정수, 소수, 계산의 경계",
+    "question": "두 곱셈의 결과와 평균 두 값이 왜 다른지, 대입 전의 타입부터 적어 보세요. 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "첫 곱셈은 int 범위를 넘은 값이 그대로 long에 넓혀져요. 둘째 곱셈은 처음부터 long이에요. 아래의 /는 문자열 연결 +보다 먼저 적용돼요. 사용 이유: 결과를 long에 담아도 왜 잘못된 금액이 나올까요? 연산의 타입과 저장의 타입을 구분해요.",
+    "followup": "int a=50000,b=50000; long n=a*b; 와 long n=(long)a*b; 결과가 왜 다르나요?",
+    "followupReference": "첫 식은 int 곱셈에서 오버플로(-1794967296). 둘째는 long으로 승격되어 2500000000.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "첫 곱셈은 int 범위를 넘은 값이 그대로 long에 넓혀져요. 둘째 곱셈은 처음부터 long이에요. 아래의 /는 문자열 연결 +보다 먼저 적용돼요. 적용: 원 단위 장바구니 합계는 정수 long으로 계산하고, 입력과 중간 합계가 범위 내인지 검증해요.\n환율이나 비율 할인을 적용하면 어느 단계에서 몇 자리로 반올림할지가 정책이에요. 계산과 표시의 반올림을 섞으면 합계가 어긋날 수 있어요.",
+    "why": "결과를 long에 담아도 왜 잘못된 금액이 나올까요? 연산의 타입과 저장의 타입을 구분해요.",
+    "application": "원 단위 장바구니 합계는 정수 long으로 계산하고, 입력과 중간 합계가 범위 내인지 검증해요.\n환율이나 비율 할인을 적용하면 어느 단계에서 몇 자리로 반올림할지가 정책이에요. 계산과 표시의 반올림을 섞으면 합계가 어긋날 수 있어요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "UNIT-deep-numbers",
+      "J21-MATH"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-flow",
+    "nodeId": "deep-flow",
+    "domain": "JAVA",
+    "title": "조건, 반복, 경계 테스트",
+    "question": "빈 배열도 이 메서드에 넣을 수 있나요? 첫 값이 음수일 때 길이를 세는지 확인해 보세요. 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "처리 구간은 [0, i), 합계는 그 구간에 있는 양수들의 합이에요. 빈 입력은 반복을 한 번도 하지 않으므로 초기값 0이 곧 결과예요. 예제는 합계가 int 범위 안이라는 전제예요. 사용 이유: 반복문은 예제 하나를 맞혔다고 끝나지 않아요. 0개와 1개도 같은 규칙으로 설명할 수 있어야 해요.",
+    "followup": "길이가 0인 배열에서 i<=arr.length 조건으로 접근하면? 마지막 인덱스 검증은?",
+    "followupReference": "첫 접근부터 범위 초과. i<arr.length 조건과 빈 배열·길이 1 테스트가 필요.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "처리 구간은 [0, i), 합계는 그 구간에 있는 양수들의 합이에요. 빈 입력은 반복을 한 번도 하지 않으므로 초기값 0이 곧 결과예요. 예제는 합계가 int 범위 안이라는 전제예요. 적용: 빈 검색 결과를 정상 응답으로 보내고, 입력 누락은 오류로 구분하면 호출자가 후속 행동을 결정할 수 있어요.\n배치에서 ‘처리가 끝난 위치’와 ‘다음에 읽을 위치’를 섞지 않도록 끝 제외 경계를 쓰면 페이지 사이 중복과 누락을 줄일 수 있어요.",
+    "why": "반복문은 예제 하나를 맞혔다고 끝나지 않아요. 0개와 1개도 같은 규칙으로 설명할 수 있어야 해요.",
+    "application": "빈 검색 결과를 정상 응답으로 보내고, 입력 누락은 오류로 구분하면 호출자가 후속 행동을 결정할 수 있어요.\n배치에서 ‘처리가 끝난 위치’와 ‘다음에 읽을 위치’를 섞지 않도록 끝 제외 경계를 쓰면 페이지 사이 중복과 누락을 줄일 수 있어요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "UNIT-deep-flow"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-invariants",
+    "nodeId": "deep-invariants",
+    "domain": "JAVA",
+    "title": "캡슐화와 객체의 불변식",
+    "question": "2개를 예약한 뒤 남은 수량에서 다시 4개를 요청하면, 실패 후 재고는 얼마일까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "첫 요청은 5 → 3이에요. 둘째 요청은 검사에서 false를 반환하므로 대입문이 실행되지 않아요. 0 이하 요청은 계약 위반이라 별도로 예외를 사용해요. 사용 이유: 필드를 private으로 만들었는데도 재고가 음수가 된다면, 무엇을 숨기지 못한 걸까요?",
+    "followup": "private 재고 필드에 setter가 음수를 허용하면 캡슐화만으로 안전한가요?",
+    "followupReference": "아니다. 생성자와 변경 메서드가 불변식 quantity>=0을 검증해야 한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "첫 요청은 5 → 3이에요. 둘째 요청은 검사에서 false를 반환하므로 대입문이 실행되지 않아요. 0 이하 요청은 계약 위반이라 별도로 예외를 사용해요. 적용: 배송이 시작된 주문은 취소할 수 없다는 규칙을 Order.cancel에 두면 웹 요청과 일괄 처리 모두 같은 규칙을 써요.\n작고 값에 가까운 객체는 불변으로 만들어 비교와 공유를 단순하게 하고, 수명 동안 상태가 바뀌는 객체는 의미 있는 변경 동작으로 상태를 통제해요.",
+    "why": "필드를 private으로 만들었는데도 재고가 음수가 된다면, 무엇을 숨기지 못한 걸까요?",
+    "application": "배송이 시작된 주문은 취소할 수 없다는 규칙을 Order.cancel에 두면 웹 요청과 일괄 처리 모두 같은 규칙을 써요.\n작고 값에 가까운 객체는 불변으로 만들어 비교와 공유를 단순하게 하고, 수명 동안 상태가 바뀌는 객체는 의미 있는 변경 동작으로 상태를 통제해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "UNIT-deep-invariants"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-dispatch",
+    "nodeId": "deep-dispatch",
+    "domain": "JAVA",
+    "title": "다형성: 오버로딩과 오버라이딩",
+    "question": "label과 name의 출력 중 어디에서 실제 Dog 타입이 영향을 줄까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "label(pet)은 pet의 선언 타입으로 Animal 매개변수를 골라요. name() 서명을 고른 뒤에는 실제 Dog의 오버라이드된 구현이 실행돼요. 사용 이유: 매개변수의 선언 타입과 객체의 실제 타입이 다를 때, 어떤 메서드가 호출되는지 추적해요.",
+    "followup": "상위 타입 변수가 하위 객체를 참조할 때 오버로드 선택과 오버라이드 실행은 각각 언제 결정되나요?",
+    "followupReference": "오버로드는 컴파일 시 선언 타입/인자에 따라 선택. 오버라이드 구현은 런타임 객체에 따라 선택.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "label(pet)은 pet의 선언 타입으로 Animal 매개변수를 골라요. name() 서명을 고른 뒤에는 실제 Dog의 오버라이드된 구현이 실행돼요. 적용: 할인 종류마다 주문 클래스를 상속하지 말고 DiscountPolicy를 주문 계산기에 전달하면 묶음 할인과 회원 할인을 독립적으로 테스트할 수 있어요.\n모든 구현이 하나의 계약을 지킬 수 있다면 인터페이스를 경계로 삼고, 필요 이상으로 동작을 확장점으로 만들지는 않아요.",
+    "why": "매개변수의 선언 타입과 객체의 실제 타입이 다를 때, 어떤 메서드가 호출되는지 추적해요.",
+    "application": "할인 종류마다 주문 클래스를 상속하지 말고 DiscountPolicy를 주문 계산기에 전달하면 묶음 할인과 회원 할인을 독립적으로 테스트할 수 있어요.\n모든 구현이 하나의 계약을 지킬 수 있다면 인터페이스를 경계로 삼고, 필요 이상으로 동작을 확장점으로 만들지는 않아요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "UNIT-deep-dispatch"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-equality",
+    "nodeId": "deep-equality",
+    "domain": "JAVA",
+    "title": "동등성, 해시, 안전한 키",
+    "question": "새로 만든 Sku 객체로도 기존 key의 값을 조회할 수 있나요? ==와 equals를 각각 예측해 보세요. 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "두 객체는 다른 인스턴스지만 record가 같은 value를 같은 값으로 봐요. String은 불변이므로 이 사례에서는 해시와 동등성의 기준이 바뀌지 않아요. 사용 이유: 상품을 Map에 넣은 뒤 키의 값을 바꾸면, 같은 객체를 넘겨도 왜 조회가 깨질 수 있을까요?",
+    "followup": "equals가 참인 두 키의 hashCode가 서로 다르면 HashMap에서 어떤 문제가 가능한가요?",
+    "followupReference": "계약 위반. 다른 버킷에 들어가 조회나 중복 키 판정이 실패할 수 있다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "두 객체는 다른 인스턴스지만 record가 같은 value를 같은 값으로 봐요. String은 불변이므로 이 사례에서는 해시와 동등성의 기준이 바뀌지 않아요. 적용: 장바구니는 이름·표시 가격이 아니라 회사가 정한 불변 상품 ID를 키로 삼고, 바뀔 수 있는 가격과 수량은 값에 둬요.\n가격 자체를 값 객체로 비교한다면 자릿수가 의미인지 미리 결정해요. 예를 들어 BigDecimal.equals는 2.0과 2.00을 다르게 보지만 compareTo는 0을 반환해요.",
+    "why": "상품을 Map에 넣은 뒤 키의 값을 바꾸면, 같은 객체를 넘겨도 왜 조회가 깨질 수 있을까요?",
+    "application": "장바구니는 이름·표시 가격이 아니라 회사가 정한 불변 상품 ID를 키로 삼고, 바뀔 수 있는 가격과 수량은 값에 둬요.\n가격 자체를 값 객체로 비교한다면 자릿수가 의미인지 미리 결정해요. 예를 들어 BigDecimal.equals는 2.0과 2.00을 다르게 보지만 compareTo는 0을 반환해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "J21-EQUALS"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-collections",
+    "nodeId": "deep-collections",
+    "domain": "JAVA",
+    "title": "List·Set·Map: 필요한 계약부터 고르기",
+    "question": "중복 상품 A의 수량과 보고서의 출력 순서를 예상해 보세요. HashMap으로 바꿀 때 사라지는 보장은 무엇인가요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "merge는 값이 없으면 1을 넣고, 있으면 기존 값과 1을 더해요. 처음 삽입된 B가 먼저 나오고 A는 값이 갱신되어도 기본 삽입 순서가 그대로예요. 사용 이유: 어떤 자료구조가 빠른지 묻기 전에, 중복과 순서가 업무에서 무엇을 의미하는지 먼저 정해요.",
+    "followup": "중복 없는 상품 ID와 입력 순서 보존 목록, ID별 수량 조회에 각각 어떤 컬렉션을 선택하나요?",
+    "followupReference": "Set, List, Map. 필요한 순서 계약에 따라 구체 구현을 선택한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "merge는 값이 없으면 1을 넣고, 있으면 기존 값과 1을 더해요. 처음 삽입된 B가 먼저 나오고 A는 값이 갱신되어도 기본 삽입 순서가 그대로예요. 적용: 검색 결과의 순위는 List에, 이미 배치로 처리한 ID는 HashSet에, 상품 ID별 합계는 Map에 넣으면 업무 의도가 드러나요.\n보고서에서 입력 순서를 재현할지 상품 번호순으로 정렬할지에 따라 LinkedHashMap과 TreeMap 중 다른 선택이 맞아요. 정렬을 출력할 때 한 번만 할 수도 있어요.",
+    "why": "어떤 자료구조가 빠른지 묻기 전에, 중복과 순서가 업무에서 무엇을 의미하는지 먼저 정해요.",
+    "application": "검색 결과의 순위는 List에, 이미 배치로 처리한 ID는 HashSet에, 상품 ID별 합계는 Map에 넣으면 업무 의도가 드러나요.\n보고서에서 입력 순서를 재현할지 상품 번호순으로 정렬할지에 따라 LinkedHashMap과 TreeMap 중 다른 선택이 맞아요. 정렬을 출력할 때 한 번만 할 수도 있어요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "J21-LIST",
+      "J21-HASH",
+      "J21-OPTIONAL"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-generics",
+    "nodeId": "deep-generics",
+    "domain": "JAVA",
+    "title": "제네릭과 와일드카드",
+    "question": "정수 목록을 읽어서 Number 목록에 전달해요. 앞의 목록을 읽는 타입과 뒤의 목록에 쓰는 타입을 바꾸면 무엇이 막힐까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "in은 T로 읽는 생산자, out은 T를 받는 소비자예요. out이 변경 가능한지가 별도 계약이라는 점도 기억해요. List.of로 만든 out은 타입이 맞아도 add가 실패해요. 사용 이유: Integer는 Number인데 List<Integer>를 List<Number>로 바로 쓸 수 없는 이유를 따라가요.",
+    "followup": "List<? extends Number>에서 Number를 읽을 수 있지만 Integer를 일반적으로 추가할 수 없는 이유는?",
+    "followupReference": "실제 원소 타입이 다른 Number 하위 타입일 수 있어 추가가 타입 안전하지 않다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "in은 T로 읽는 생산자, out은 T를 받는 소비자예요. out이 변경 가능한지가 별도 계약이라는 점도 기억해요. List.of로 만든 out은 타입이 맞아도 add가 실패해요. 적용: 숫자 리포트는 Integer와 Double 목록 모두를 읽을 수 있게 List<? extends Number>를 받을 수 있어요.\n공개 API가 입력과 출력에서 원소 타입을 연결해야 한다면 이름 있는 타입 매개변수를, 입력을 읽기만 한다면 적절한 와일드카드를 고려해요.",
+    "why": "Integer는 Number인데 List<Integer>를 List<Number>로 바로 쓸 수 없는 이유를 따라가요.",
+    "application": "숫자 리포트는 Integer와 Double 목록 모두를 읽을 수 있게 List<? extends Number>를 받을 수 있어요.\n공개 API가 입력과 출력에서 원소 타입을 연결해야 한다면 이름 있는 타입 매개변수를, 입력을 읽기만 한다면 적절한 와일드카드를 고려해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "UNIT-deep-generics"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-iteration",
+    "nodeId": "deep-iteration",
+    "domain": "JAVA",
+    "title": "순회 중 변경과 Stream 선택",
+    "question": "0을 기준으로 같은 값을 걸러내도, 원본과 결과의 길이가 각각 어떻게 다를까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "filter는 원본을 변경하지 않아요. Stream.toList()의 결과 목록은 변경 불가예요. removeIf는 변경 가능한 source에 직접 삭제를 반영해요. 사용 이유: 같은 리스트를 지우거나 골라내는 코드라도, 누가 순회하고 누가 변경하는지에 따라 결과가 달라져요.",
+    "followup": "ArrayList의 향상 for 순회 중 직접 remove하면 어떤 문제가 생길 수 있고 대안은?",
+    "followupReference": "ConcurrentModificationException 등이 발생할 수 있다. Iterator.remove 또는 removeIf를 고려.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "filter는 원본을 변경하지 않아요. Stream.toList()의 결과 목록은 변경 불가예요. removeIf는 변경 가능한 source에 직접 삭제를 반영해요. 적용: 원본 이벤트는 보존하고 요약만 보여주는 보고서라면 filter/map/collect 조합이 의도를 잘 나타내요.\n복합 분기, 이른 중단, 항목별 오류 복구가 핵심이라면 명시적 루프가 읽기 쉽고 상태를 추적하기도 쉬워요.",
+    "why": "같은 리스트를 지우거나 골라내는 코드라도, 누가 순회하고 누가 변경하는지에 따라 결과가 달라져요.",
+    "application": "원본 이벤트는 보존하고 요약만 보여주는 보고서라면 filter/map/collect 조합이 의도를 잘 나타내요.\n복합 분기, 이른 중단, 항목별 오류 복구가 핵심이라면 명시적 루프가 읽기 쉽고 상태를 추적하기도 쉬워요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "J21-STREAM"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-checked",
+    "nodeId": "deep-checked",
+    "domain": "JAVA",
+    "title": "checked와 unchecked 예외",
+    "question": "숫자 형식 오류와 입력 누락이 어디서 발생하고, 어떤 예외가 밖으로 나올까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "IOException은 이 예제에서 읽기 입력 누락을 표현하는 checked 예외예요. parseInt의 NumberFormatException은 unchecked라 throws에 쓰지 않아도 전파돼요. 실서비스에서 선택값의 누락을 무조건 IOException으로 취급하라는 뜻은 아니에요. 사용 이유: 오류의 심각도와 컴파일러의 확인 의무는 다른 축이에요. 누가 복구할 수 있는지부터 찾아요.",
+    "followup": "IOException과 IllegalArgumentException 처리 의무의 차이와 서비스 경계에서 주의할 점은?",
+    "followupReference": "IOException은 checked, 처리/선언 대상. IllegalArgumentException은 unchecked. 원인과 실패를 숨기지 않는다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "IOException은 이 예제에서 읽기 입력 누락을 표현하는 checked 예외예요. parseInt의 NumberFormatException은 unchecked라 throws에 쓰지 않아도 전파돼요. 실서비스에서 선택값의 누락을 무조건 IOException으로 취급하라는 뜻은 아니에요. 적용: 사용자가 수정할 수 있는 입력 오류는 입력란으로 돌려보내고, 연결 장애는 사용자의 잘못처럼 표시하지 않아요.\n라이브러리 경계에서 파일 경로나 연결 환경을 아는 쪽이 재시도 여부를 판단하게 하고, 복구할 수 없는 계층은 원인을 보존해 전파해요.",
+    "why": "오류의 심각도와 컴파일러의 확인 의무는 다른 축이에요. 누가 복구할 수 있는지부터 찾아요.",
+    "application": "사용자가 수정할 수 있는 입력 오류는 입력란으로 돌려보내고, 연결 장애는 사용자의 잘못처럼 표시하지 않아요.\n라이브러리 경계에서 파일 경로나 연결 환경을 아는 쪽이 재시도 여부를 판단하게 하고, 복구할 수 없는 계층은 원인을 보존해 전파해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "UNIT-deep-checked"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-resources",
+    "nodeId": "deep-resources",
+    "domain": "JAVA",
+    "title": "자원 정리와 억제 예외",
+    "question": "본문과 close 모두 IOException을 던져요. catch에 어느 메시지가 오고, 다른 메시지는 어디에 남을까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "닫을 때 실패해도 본문 실패가 사라지지 않아요. 본문 실패가 없었다면 close의 예외가 전달돼요. 이 예제는 getSuppressed에 한 건이 있다는 걸 코드가 의도적으로 보장해요. 사용 이유: 처리도 실패하고 파일을 닫는 작업도 실패했을 때, 두 원인을 잃지 않는 방법을 살펴봐요.",
+    "followup": "본문에서 예외 A, 자원 close에서 예외 B가 발생하면 주 예외와 억제 예외는?",
+    "followupReference": "A가 주 예외, B는 일반적으로 getSuppressed로 확인한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "닫을 때 실패해도 본문 실패가 사라지지 않아요. 본문 실패가 없었다면 close의 예외가 전달돼요. 이 예제는 getSuppressed에 한 건이 있다는 걸 코드가 의도적으로 보장해요. 적용: 파일을 한 메서드에서 열어 한 메서드에서 다 읽는다면 그 범위에서 닫아요. 호출자가 건넨 스트림은 소유권 이전이 명시된 경우에만 닫는 정책을 정해요.\n장애 분석에서는 가장 먼저 실패한 동작과 정리 중 추가 실패를 구분해요. 메시지만 복사하지 말고 예외 객체를 상위에 전달해요.",
+    "why": "처리도 실패하고 파일을 닫는 작업도 실패했을 때, 두 원인을 잃지 않는 방법을 살펴봐요.",
+    "application": "파일을 한 메서드에서 열어 한 메서드에서 다 읽는다면 그 범위에서 닫아요. 호출자가 건넨 스트림은 소유권 이전이 명시된 경우에만 닫는 정책을 정해요.\n장애 분석에서는 가장 먼저 실패한 동작과 정리 중 추가 실패를 구분해요. 메시지만 복사하지 말고 예외 객체를 상위에 전달해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "UNIT-deep-resources"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "deep-exception-boundaries",
+    "nodeId": "deep-exception-boundaries",
+    "domain": "JAVA",
+    "title": "실패 경계, 원인 보존, 재시도",
+    "question": "호출자는 어떤 문맥을 읽고, 원래 저장소 메시지는 어디서 찾을까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "SaveFailed에서 작업 문맥을 알 수 있고 getCause로 원래 IOException을 추적해요. 예제 출력은 학습용이며 원본 메시지를 서비스 사용자에게 그대로 보여주지는 않아요. 사용 이유: 재고가 부족한 주문과 저장 실패가 같은 오류라면, 고객도 운영자도 다음 행동을 결정하기 어려워요.",
+    "followup": "결제 응답 타임아웃이 발생했는데 무조건 재시도하면 왜 위험하나요?",
+    "followupReference": "실제로 결제가 완료됐을 수 있다. 멱등 키와 상태 조회, 제한 재시도 및 원인 보존 필요.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "SaveFailed에서 작업 문맥을 알 수 있고 getCause로 원래 IOException을 추적해요. 예제 출력은 학습용이며 원본 메시지를 서비스 사용자에게 그대로 보여주지는 않아요. 적용: 재고 부족에는 상품이나 수량을 바꾸도록 안내하고, 저장이 실패하면 완료된 것처럼 보여주지 않아요. 두 경우를 서로 다른 테스트로 분리해요.\n예약 요청 식별자를 통해 중복 요청이 한 번의 효과만 내도록 저장 경계에서 검증한 뒤, 일시적 오류의 제한적 재시도를 검토해요.",
+    "why": "재고가 부족한 주문과 저장 실패가 같은 오류라면, 고객도 운영자도 다음 행동을 결정하기 어려워요.",
+    "application": "재고 부족에는 상품이나 수량을 바꾸도록 안내하고, 저장이 실패하면 완료된 것처럼 보여주지 않아요. 두 경우를 서로 다른 테스트로 분리해요.\n예약 요청 식별자를 통해 중복 요청이 한 번의 효과만 내도록 저장 경계에서 검증한 뒤, 일시적 오류의 제한적 재시도를 검토해요.",
+    "aiEra": "Java 심화 학습실에서 디버깅·응용 문제, 준비 답변과 선택적 로컬 AI 질문을 이어서 학습할 수 있습니다.",
+    "sourceIds": [
+      "UNIT-deep-exception-boundaries"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "advanced-jvm",
+    "nodeId": "advanced-jvm",
+    "domain": "JAVA",
+    "title": "JVM·Heap·Stack·GC",
+    "question": "원본 리스트가 바뀌어도 복사본이 유지되는 이유는? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "별도 구조를 가진 불변 스냅샷이므로 원본의 구조 변경이 전파되지 않아요. 요소가 가변 객체라면 깊은 복사가 별도로 필요할 수 있어요. 사용 이유: 장시간 실행되는 백엔드에서 객체 참조가 남아 있으면 메모리 사용량이 증가할 수 있어요.",
+    "followup": "static Map에서 삭제되지 않는 사용자 객체는 지역 변수가 사라져도 왜 GC되지 않을 수 있나요?",
+    "followupReference": "장수명 참조에서 도달 가능할 수 있다. 참조 제거 정책과 힙 분석이 필요.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "별도 구조를 가진 불변 스냅샷이므로 원본의 구조 변경이 전파되지 않아요. 요소가 가변 객체라면 깊은 복사가 별도로 필요할 수 있어요. 적용: 주문 생성 시 장바구니 상태를 스냅샷으로 보존하고, 장수명 캐시가 참조를 무한히 유지하지 않도록 설계해요.",
+    "why": "장시간 실행되는 백엔드에서 객체 참조가 남아 있으면 메모리 사용량이 증가할 수 있어요.",
+    "application": "주문 생성 시 장바구니 상태를 스냅샷으로 보존하고, 장수명 캐시가 참조를 무한히 유지하지 않도록 설계해요.",
+    "aiEra": "AI가 만든 static 컬렉션과 캐시의 제거 정책, 참조 수명을 검토하고 JFR/GC 로그로 가설을 확인하세요. 작은 단위 테스트로 GC 시간이나 실제 객체 배치를 증명할 수는 없어요.",
+    "sourceIds": [
+      "J21-GC",
+      "J21-LIST"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "advanced-hashmap",
+    "nodeId": "advanced-hashmap",
+    "domain": "JAVA",
+    "title": "HashMap·충돌·복잡도",
+    "question": "같은 해시를 가진 A와 B가 왜 분리되나요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "해시 충돌이 발생해도 equals로 실제 키 동등성을 판단하기 때문이에요. 사용 이유: 상품 ID 조회와 집계에서 해시 기반 자료구조의 동작과 비용을 판단해야 해요.",
+    "followup": "모든 키의 hashCode가 동일한 Map에서 키가 서로 다른지 어떻게 판단하나요? 평균 O(1)을 보장할 수 있나요?",
+    "followupReference": "equals로 동등성 검사. 충돌이 많으면 평균 상수 시간 가정이 깨질 수 있다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "해시 충돌이 발생해도 equals로 실제 키 동등성을 판단하기 때문이에요. 적용: 상품별 캐시나 주문 그룹 키 설계에서 충돌에도 서로 다른 키가 분리되는지 확인해요.",
+    "why": "상품 ID 조회와 집계에서 해시 기반 자료구조의 동작과 비용을 판단해야 해요.",
+    "application": "상품별 캐시나 주문 그룹 키 설계에서 충돌에도 서로 다른 키가 분리되는지 확인해요.",
+    "aiEra": "AI 생성 키 클래스에 equals와 hashCode가 같이 구현됐는지 검사하고 서로 다른 키가 같은 해시를 가지는 반례로 확인하세요.",
+    "sourceIds": [
+      "J21-HASH",
+      "J21-EQUALS"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "advanced-strategy",
+    "nodeId": "advanced-strategy",
+    "domain": "JAVA",
+    "title": "SOLID·조합·Strategy 패턴",
+    "question": "새 정책을 추가할 때 기존 주문 로직을 바꾸지 않으려면? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "변경되는 계산을 독립 정책으로 전달하고 주문 로직은 정책 계약만 의존하게 해요. 사용 이유: 할인이나 배송 정책의 변경이 기존 주문 코드 전체에 영향을 주지 않도록 해야 해요.",
+    "followup": "할인 정책이 추가될 때 기존 주문 서비스의 if문을 수정하지 않으려면? 정책이 금액을 초과하면?",
+    "followupReference": "정책 인터페이스 주입. 계산 결과의 범위를 서비스 계약으로 검증한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "변경되는 계산을 독립 정책으로 전달하고 주문 로직은 정책 계약만 의존하게 해요. 적용: 회원 등급별 할인이나 배송 비용 정책을 주문 서비스와 분리해요.",
+    "why": "할인이나 배송 정책의 변경이 기존 주문 코드 전체에 영향을 주지 않도록 해야 해요.",
+    "application": "회원 등급별 할인이나 배송 비용 정책을 주문 서비스와 분리해요.",
+    "aiEra": "AI 생성 if-else를 무조건 패턴으로 바꾸지 말고 새 정책 추가 테스트와 기존 동작 회귀 테스트로 변경 비용을 비교하세요.",
+    "sourceIds": [
+      "UNIT-advanced-strategy"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "advanced-functional",
+    "nodeId": "advanced-functional",
+    "domain": "JAVA",
+    "title": "Lambda·Functional Interface",
+    "question": "Predicate를 매개변수로 전달하면 어떤 변경을 분리하나요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "순회와 조건 판단을 분리해 같은 순회 코드를 여러 규칙에 재사용할 수 있어요. 사용 이유: 변하는 동작을 데이터처럼 전달하여 중복 순회 코드를 줄일 수 있어요.",
+    "followup": "Predicate A가 false일 때 A.and(B)는 B를 평가하나요? B에 상태 변경을 넣으면 어떤 문제가 있나요?",
+    "followupReference": "단락 평가로 B를 호출하지 않는다. 부수효과의 실행 여부에 의존하면 예측이 어렵다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "순회와 조건 판단을 분리해 같은 순회 코드를 여러 규칙에 재사용할 수 있어요. 적용: 상품 검색 필터나 유효성 검사 규칙을 조합해요.",
+    "why": "변하는 동작을 데이터처럼 전달하여 중복 순회 코드를 줄일 수 있어요.",
+    "application": "상품 검색 필터나 유효성 검사 규칙을 조합해요.",
+    "aiEra": "AI 생성 람다의 숨은 상태 변경과 null 처리, 조건 조합을 테스트하세요.",
+    "sourceIds": [
+      "UNIT-advanced-functional"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "advanced-stream",
+    "nodeId": "advanced-stream",
+    "domain": "JAVA",
+    "title": "Stream·지연 실행·reduce",
+    "question": "limit을 filter 앞에 두면 어떤 결과가 되나요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "첫 N개 원소만 검사하므로 필요한 양수 N개를 찾지 못할 수 있어요. 사용 이유: 데이터 처리 파이프라인의 순서와 비용이 결과 및 성능에 영향을 주기 때문이에요.",
+    "followup": "[-1,2,3]에서 limit(1).filter(x>0)와 filter(x>0).limit(1)의 결과 차이는?",
+    "followupReference": "앞은 빈 결과, 뒤는 [2]. 연산 순서에 따라 의미가 달라진다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "첫 N개 원소만 검사하므로 필요한 양수 N개를 찾지 못할 수 있어요. 적용: 판매 가능한 상품만 선택하여 제한된 건수의 합계를 계산해요.",
+    "why": "데이터 처리 파이프라인의 순서와 비용이 결과 및 성능에 영향을 주기 때문이에요.",
+    "application": "판매 가능한 상품만 선택하여 제한된 건수의 합계를 계산해요.",
+    "aiEra": "AI가 filter와 limit 순서를 바꾸면 결과 의미가 달라지는지 반례로 검증하세요. parallelStream을 자동으로 선택하지 마세요.",
+    "sourceIds": [
+      "J21-STREAM"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "advanced-concurrency",
+    "nodeId": "advanced-concurrency",
+    "domain": "JAVA",
+    "title": "동시성·synchronized·volatile·원자성",
+    "question": "volatile int count에 count++를 사용하면 왜 위험할까요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "읽기와 증가, 쓰기가 하나의 원자적 연산이 아니므로 서로의 갱신을 덮어쓸 수 있어요. 사용 이유: 동일 재고나 카운터를 여러 스레드가 수정하면 변경이 유실될 수 있어요.",
+    "followup": "volatile int stock에 두 스레드가 stock--를 실행하면 갱신 유실이 가능한 이유와 대안은?",
+    "followupReference": "읽기·수정·쓰기 복합 연산은 원자적이지 않다. AtomicInteger 또는 락, DB에서는 조건부 갱신 등을 고려.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "읽기와 증가, 쓰기가 하나의 원자적 연산이 아니므로 서로의 갱신을 덮어쓸 수 있어요. 적용: 인스턴스 내부 요청 수 집계와 DB 재고 동시성 문제를 구분해요.",
+    "why": "동일 재고나 카운터를 여러 스레드가 수정하면 변경이 유실될 수 있어요.",
+    "application": "인스턴스 내부 요청 수 집계와 DB 재고 동시성 문제를 구분해요.",
+    "aiEra": "AI가 volatile로 경쟁을 해결했다고 주장하면 복합 연산인지 확인하고 여러 작업 및 반복 실행을 테스트하세요. 테스트 통과가 경쟁 부재 증명은 아니에요.",
+    "sourceIds": [
+      "J21-JMM",
+      "J21-ATOMIC"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "advanced-executor",
+    "nodeId": "advanced-executor",
+    "domain": "JAVA",
+    "title": "ExecutorService·스레드풀·Future",
+    "question": "Future.get을 언제 호출하는지가 왜 중요한가요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "작업 제출 직후마다 기다리면 병렬 실행 기회를 줄일 수 있어요. 사용 이유: 요청마다 무제한 스레드를 만들면 자원과 대기 시간이 통제되지 않을 수 있어요.",
+    "followup": "Future를 제출 직후마다 get하는 경우와 전부 제출 후 get하는 경우의 동시성 차이는?",
+    "followupReference": "직후 대기하면 병렬 기회가 줄 수 있다. 전부 제출하면 여러 작업이 동시에 진행될 수 있다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "작업 제출 직후마다 기다리면 병렬 실행 기회를 줄일 수 있어요. 적용: 여러 계산 작업을 제한된 워커로 수행하고 결과를 요청 순서로 반환해요.",
+    "why": "요청마다 무제한 스레드를 만들면 자원과 대기 시간이 통제되지 않을 수 있어요.",
+    "application": "여러 계산 작업을 제한된 워커로 수행하고 결과를 요청 순서로 반환해요.",
+    "aiEra": "AI 생성 비동기 코드에서 풀 수명, 무제한 큐, 실패 전파와 대기 시간을 검토하세요.",
+    "sourceIds": [
+      "J21-EXEC",
+      "J21-POOL"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "advanced-future",
+    "nodeId": "advanced-future",
+    "domain": "JAVA",
+    "title": "CompletableFuture·비동기 조합",
+    "question": "하나의 입력 Future가 실패하면 합산은 어떻게 되나요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "정상 결과를 결합하는 함수는 실행되지 않고 결합 Future도 예외 완료될 수 있어요. 사용 이유: 여러 API 결과를 조합하는 작업에서 불필요한 블로킹과 오류 은폐를 줄이기 위해 배워요.",
+    "followup": "thenCombine에 전달한 두 Future 중 하나가 예외 완료되면 정상 결합 함수는 어떻게 되나요?",
+    "followupReference": "정상 결합 함수는 실행되지 않으며 결합 Future는 예외 완료될 수 있다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "정상 결과를 결합하는 함수는 실행되지 않고 결합 Future도 예외 완료될 수 있어요. 적용: 상품 정보와 배송 가능 여부의 독립 결과를 합쳐 응답을 구성해요.",
+    "why": "여러 API 결과를 조합하는 작업에서 불필요한 블로킹과 오류 은폐를 줄이기 위해 배워요.",
+    "application": "상품 정보와 배송 가능 여부의 독립 결과를 합쳐 응답을 구성해요.",
+    "aiEra": "AI 생성 join/get이 어디서 블로킹되는지 보고 정상·지연·예외 경로를 각각 검증하세요.",
+    "sourceIds": [
+      "J21-FUTURE"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "advanced-virtual",
+    "nodeId": "advanced-virtual",
+    "domain": "JAVA",
+    "title": "Java 21 Virtual Thread",
+    "question": "가상 스레드를 쓰면 JDBC 연결 풀 제한이 없어지나요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "아니요. DB 연결은 별도 제한 자원이고 동시 접근을 관리해야 해요. 사용 이유: 블로킹 I/O가 많은 서버에서 플랫폼 스레드 비용과 동시성 모델을 이해하기 위해 배워요.",
+    "followup": "가상 스레드를 1만 개 생성하면 DB 연결 풀 20개 제한이 사라지나요?",
+    "followupReference": "아니다. DB 연결은 독립된 제한 자원. 대기 및 타임아웃과 동시 접근 제한이 필요하다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "아니요. DB 연결은 별도 제한 자원이고 동시 접근을 관리해야 해요. 적용: 여러 외부 I/O 요청을 다룰 때 연결 풀 크기, 타임아웃, 동시 작업 상한을 함께 설계해요.",
+    "why": "블로킹 I/O가 많은 서버에서 플랫폼 스레드 비용과 동시성 모델을 이해하기 위해 배워요.",
+    "application": "여러 외부 I/O 요청을 다룰 때 연결 풀 크기, 타임아웃, 동시 작업 상한을 함께 설계해요.",
+    "aiEra": "AI가 가상 스레드 도입을 제안해도 DB 연결 수, CPU 부하, 지연 분포를 실제 측정으로 확인하세요.",
+    "sourceIds": [
+      "J21-VTHREAD"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "advanced-testing",
+    "nodeId": "advanced-testing",
+    "domain": "JAVA",
+    "title": "테스트 설계·반례·리팩토링",
+    "question": "항상 true를 반환하는 구현을 찾으려면? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "정상 케이스뿐 아니라 false여야 하는 반례를 포함해야 해요. 사용 이유: AI가 작성한 코드나 테스트를 그대로 믿지 않고 요구사항을 검증해야 해요.",
+    "followup": "항상 true인 검증 함수가 테스트를 통과하지 못하도록 어떤 종류의 입력이 필요한가요?",
+    "followupReference": "거부해야 할 반례와 정상 입력, 0·경계값 등을 포함해 계약을 검증.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "정상 케이스뿐 아니라 false여야 하는 반례를 포함해야 해요. 적용: 재고 예약의 0, 음수, 정상값, 최대값 및 실패 후 DB 상태를 검증하는 테스트를 설계해요.",
+    "why": "AI가 작성한 코드나 테스트를 그대로 믿지 않고 요구사항을 검증해야 해요.",
+    "application": "재고 예약의 0, 음수, 정상값, 최대값 및 실패 후 DB 상태를 검증하는 테스트를 설계해요.",
+    "aiEra": "AI가 생성한 테스트를 일부러 결함 있는 코드에 실행하고 실패하는지 확인하세요. JUnit에서 같은 사고방식을 적용할 수 있어요.",
+    "sourceIds": [
+      "UNIT-advanced-testing"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "s-ioc",
+    "nodeId": "s-ioc",
+    "domain": "SPRING",
+    "title": "01. 순수 Java에서 IoC·DI로",
+    "question": "생성자에서 Gateway를 받는 OrderService를 Spring 없이 테스트하려면? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "생성자 주입 자체는 Java 기능입니다. Spring은 실제 빈의 구성과 관리를 맡습니다. 사용 이유: 서비스가 필요한 객체를 직접 만들면 구현 교체와 테스트가 어려워진다는 점부터 이해합니다.",
+    "followup": "결제 구현이 실패하는 경우를 실제 외부 API 없이 테스트하려면 서비스 생성 구조를 어떻게 바꾸나요?",
+    "followupReference": "인터페이스를 생성자로 주입하고 실패 테스트 대역을 전달한다. Spring 없이도 가능.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "생성자 주입 자체는 Java 기능입니다. Spring은 실제 빈의 구성과 관리를 맡습니다. 적용: 결제 API 대신 실패하는 테스트 대역을 주입해 주문 실패 경로를 검증합니다.",
+    "why": "서비스가 필요한 객체를 직접 만들면 구현 교체와 테스트가 어려워진다는 점부터 이해합니다.",
+    "application": "결제 API 대신 실패하는 테스트 대역을 주입해 주문 실패 경로를 검증합니다.",
+    "aiEra": "AI가 생성한 Service가 외부 API 구현을 내부에서 new하는지 확인하고 대역을 주입할 수 있는 테스트를 요구하세요.",
+    "sourceIds": [
+      "S62-DI",
+      "S62-QUAL"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "s-boot",
+    "nodeId": "s-boot",
+    "domain": "SPRING",
+    "title": "02. Boot 자동 설정과 환경 설정",
+    "question": "테스트에서 lab.max-page-size=2를 지정하면 무엇을 확인해야 하나요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "외부 설정은 여러 소스와 우선순위를 가지므로 실제 바인딩을 확인하는 것이 중요합니다. 사용 이유: 프레임워크를 매번 수동 구성하는 비용과 환경별 설정 차이를 이해합니다.",
+    "followup": "같은 속성이 파일과 명령행에 설정되어 있다면 실제 값을 어떻게 확인하고 테스트할까요?",
+    "followupReference": "외부 설정 우선순위를 확인하고 Environment/바인딩 객체를 조회한다. 테스트에서 설정 출처를 통제한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "외부 설정은 여러 소스와 우선순위를 가지므로 실제 바인딩을 확인하는 것이 중요합니다. 적용: 개발·테스트·운영에서 DB 주소와 페이징 제한을 코드 변경 없이 설정합니다.",
+    "why": "프레임워크를 매번 수동 구성하는 비용과 환경별 설정 차이를 이해합니다.",
+    "application": "개발·테스트·운영에서 DB 주소와 페이징 제한을 코드 변경 없이 설정합니다.",
+    "aiEra": "AI가 설정 파일과 환경 변수를 생성하면 비밀을 커밋하지 않았는지, 실제 설정값이 바인딩됐는지 테스트하세요.",
+    "sourceIds": [
+      "UNIT-s-boot"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "s-mvc",
+    "nodeId": "s-mvc",
+    "domain": "SPRING",
+    "title": "03. Spring MVC와 HTTP 요청 흐름",
+    "question": "GET /api/items/7?page=2에서 id=7은 어디에서 읽어야 하나요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "URI 템플릿 경로의 id는 @PathVariable로 바인딩합니다. 사용 이유: HTTP 요청이 Java 메서드로 연결되는 과정과 오류 응답의 책임을 이해합니다.",
+    "followup": "요청 URL이 어떤 Controller 매핑에도 일치하지 않으면 정상 서비스 호출로 취급해도 되나요?",
+    "followupReference": "아니다. DispatcherServlet의 매핑 흐름과 404 등 HTTP 응답을 MockMvc로 검증한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "URI 템플릿 경로의 id는 @PathVariable로 바인딩합니다. 적용: GET /api/items/7의 7은 상품 식별자이며, 목록의 page와 size는 조회 조건입니다.",
+    "why": "HTTP 요청이 Java 메서드로 연결되는 과정과 오류 응답의 책임을 이해합니다.",
+    "application": "GET /api/items/7의 7은 상품 식별자이며, 목록의 page와 size는 조회 조건입니다.",
+    "aiEra": "AI가 생성한 API에서 URL·메서드·상태 코드·JSON 계약이 실제 요청과 맞는지 MockMvc로 확인하세요.",
+    "sourceIds": [
+      "S62-MVC"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "s-layers",
+    "nodeId": "s-layers",
+    "domain": "SPRING",
+    "title": "04. Controller·Service·Repository·DTO",
+    "question": "엔티티 대신 응답 DTO를 사용하는 이유로 가장 적합한 것은? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "DTO는 공개할 필드를 선택하고 내부 모델 변경과 API 계약을 분리합니다. 사용 이유: 변경 이유가 다른 책임을 분리해 업무 규칙을 웹이나 저장소와 독립적으로 이해합니다.",
+    "followup": "Controller가 결제 API 호출과 DB 갱신을 모두 직접 담당하면 테스트와 트랜잭션 경계에 어떤 문제가 있나요?",
+    "followupReference": "업무 책임과 HTTP 처리가 결합된다. 서비스에 업무 경계를 두고 저장소와 외부 의존성을 분리.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "DTO는 공개할 필드를 선택하고 내부 모델 변경과 API 계약을 분리합니다. 적용: 재고 예약은 HTTP 요청에서 시작하지만 업무 규칙은 배치나 다른 서비스에서도 재사용할 수 있어야 합니다.",
+    "why": "변경 이유가 다른 책임을 분리해 업무 규칙을 웹이나 저장소와 독립적으로 이해합니다.",
+    "application": "재고 예약은 HTTP 요청에서 시작하지만 업무 규칙은 배치나 다른 서비스에서도 재사용할 수 있어야 합니다.",
+    "aiEra": "AI가 만든 Controller에 업무 규칙, JPA 저장, HTTP 변환이 모두 몰려 있다면 각 책임의 변경 이유를 설명하고 분리하세요.",
+    "sourceIds": [
+      "S62-DI",
+      "S62-MVC"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "s-jpa",
+    "nodeId": "s-jpa",
+    "domain": "SPRING",
+    "title": "05. JPA 엔티티와 영속성 컨텍스트",
+    "question": "트랜잭션에서 조회한 관리 엔티티의 이름을 바꾸고 정상 커밋하면? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "관리 엔티티는 변경 감지 대상입니다. 커밋과 flush를 구분하고 새 조회에서 확인하세요. 사용 이유: SQL 없이 객체를 저장하는 것처럼 보일 때 실제 DB 변경 시점을 이해합니다.",
+    "followup": "트랜잭션 안의 관리 엔티티 필드를 변경하고 별도 save를 호출하지 않았을 때 DB 반영은?",
+    "followupReference": "관리 상태에서 변경 감지와 flush로 반영될 수 있다. 트랜잭션/엔티티 상태를 확인해야 한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "관리 엔티티는 변경 감지 대상입니다. 커밋과 flush를 구분하고 새 조회에서 확인하세요. 적용: 상품 이름이나 재고 상태를 변경하고 새로운 트랜잭션에서 조회해 저장 여부를 확인합니다.",
+    "why": "SQL 없이 객체를 저장하는 것처럼 보일 때 실제 DB 변경 시점을 이해합니다.",
+    "application": "상품 이름이나 재고 상태를 변경하고 새로운 트랜잭션에서 조회해 저장 여부를 확인합니다.",
+    "aiEra": "AI가 모든 setter 뒤 save를 붙이거나 엔티티를 그대로 JSON으로 반환하면 관리 상태와 트랜잭션 경계를 테스트하세요.",
+    "sourceIds": [
+      "UNIT-s-jpa",
+      "S35-JPA-SAVE"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "s-transaction",
+    "nodeId": "s-transaction",
+    "domain": "SPRING",
+    "title": "06. 트랜잭션과 프록시",
+    "question": "같은 DB 트랜잭션에서 재고 변경 후 audit.record가 RuntimeException을 던져 외부로 전파되면? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "같은 트랜잭션의 DB 변경은 기본 롤백 규칙에 따라 되돌아갑니다. 외부 시스템은 별도입니다. 사용 이유: 재고 차감과 예약 기록 중 하나만 성공하면 데이터가 불일치하는 이유를 이해합니다.",
+    "followup": "같은 클래스 안에서 @Transactional 메서드를 직접 호출하면 기본 프록시 방식에서 무엇을 주의해야 하나요?",
+    "followupReference": "자기 호출은 프록시를 통과하지 않아 해당 애너테이션의 트랜잭션 처리가 적용되지 않을 수 있다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "같은 트랜잭션의 DB 변경은 기본 롤백 규칙에 따라 되돌아갑니다. 외부 시스템은 별도입니다. 적용: 예약 기록 저장에 실패하면 이전 재고 변경도 함께 롤백해야 합니다.",
+    "why": "재고 차감과 예약 기록 중 하나만 성공하면 데이터가 불일치하는 이유를 이해합니다.",
+    "application": "예약 기록 저장에 실패하면 이전 재고 변경도 함께 롤백해야 합니다.",
+    "aiEra": "AI가 @Transactional을 제안하면 실제 실패를 강제로 발생시켜 DB 상태를 다시 조회하고 자기 호출 여부를 확인하세요.",
+    "sourceIds": [
+      "S62-TX",
+      "S62-PROXY",
+      "S62-PROP"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "s-security",
+    "nodeId": "s-security",
+    "domain": "SPRING",
+    "title": "07. Security 인증·인가와 CSRF",
+    "question": "유효한 CSRF 토큰을 가진 일반 USER가 관리자 POST 요청을 보내면? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "인증에 성공해도 해당 역할이 없으므로 인가에서 거부됩니다. 사용 이유: 로그인 여부와 특정 업무 실행 권한이 서로 다른 문제임을 이해합니다.",
+    "followup": "로그인한 사용자에게 관리자 API의 권한이 없으면 어떤 종류의 문제가 되나요? 미인증과 차이는?",
+    "followupReference": "인가 실패이며 일반 API에서는 403을 기대할 수 있다. 미인증은 설정에 따라 401 또는 로그인 유도.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "인증에 성공해도 해당 역할이 없으므로 인가에서 거부됩니다. 적용: 상품 조회와 재고 변경 권한을 분리하고 권한 없는 요청을 업무 로직에 도달하기 전에 차단합니다.",
+    "why": "로그인 여부와 특정 업무 실행 권한이 서로 다른 문제임을 이해합니다.",
+    "application": "상품 조회와 재고 변경 권한을 분리하고 권한 없는 요청을 업무 로직에 도달하기 전에 차단합니다.",
+    "aiEra": "AI가 만든 보안 설정에서 permitAll, 역할, CSRF 무력화 여부를 검토하고 401·403·성공을 모두 테스트하세요.",
+    "sourceIds": [
+      "UNIT-s-security",
+      "S65-JWT"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "s-validation",
+    "nodeId": "s-validation",
+    "domain": "SPRING",
+    "title": "08. 입력 검증과 예외 응답",
+    "question": "@Valid를 통과한 양수 예약 수량이 실제 재고를 초과하면? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "입력 형식 검증과 현재 DB 상태에 의존하는 업무 검증은 다릅니다. 사용 이유: 잘못된 입력, 없는 데이터, 업무 충돌을 구분해 API 사용자에게 일관된 오류를 제공해야 합니다.",
+    "followup": "수량이 음수인 JSON 요청과 재고 부족 요청을 동일한 오류로 처리해도 되나요?",
+    "followupReference": "입력 제약 위반과 업무 규칙 위반을 구분하고 계약에 맞는 응답 및 상태를 테스트한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "입력 형식 검증과 현재 DB 상태에 의존하는 업무 검증은 다릅니다. 적용: 빈 상품명은 400, 없는 상품은 404, 재고 부족은 409로 구분합니다.",
+    "why": "잘못된 입력, 없는 데이터, 업무 충돌을 구분해 API 사용자에게 일관된 오류를 제공해야 합니다.",
+    "application": "빈 상품명은 400, 없는 상품은 404, 재고 부족은 409로 구분합니다.",
+    "aiEra": "AI가 생성한 검증 애너테이션과 오류 처리기를 정상·null·공백·음수·재고 부족 사례로 검증하세요.",
+    "sourceIds": [
+      "S62-VALID"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "s-testing",
+    "nodeId": "s-testing",
+    "domain": "SPRING",
+    "title": "09. 단위 테스트와 통합 테스트",
+    "question": "서비스의 트랜잭션 롤백을 확인하려면 어떤 관찰이 중요한가요? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "실제 데이터 변경의 결과를 관찰해야 하며 테스트 자체의 자동 롤백에 의존하지 않아야 합니다. 사용 이유: 정답 코드가 아니라 요구사항을 증명하는 관찰을 만드는 방법을 배웁니다.",
+    "followup": "서비스의 순수 로직 테스트만 통과하면 실제 MVC·JPA·Security 동작도 입증되나요?",
+    "followupReference": "아니다. 각각 통합 경계와 실제 설정을 테스트해야 한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "실제 데이터 변경의 결과를 관찰해야 하며 테스트 자체의 자동 롤백에 의존하지 않아야 합니다. 적용: 결제 실패, 재고 부족, 정상 예약을 서로 다른 테스트로 만들고 오류가 재발하면 실패하도록 합니다.",
+    "why": "정답 코드가 아니라 요구사항을 증명하는 관찰을 만드는 방법을 배웁니다.",
+    "application": "결제 실패, 재고 부족, 정상 예약을 서로 다른 테스트로 만들고 오류가 재발하면 실패하도록 합니다.",
+    "aiEra": "AI에게 테스트를 작성시킬 때 정답 코드의 구현을 복사한 테스트인지, 실제 반례에서 실패하는지 확인하세요.",
+    "sourceIds": [
+      "UNIT-s-testing"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "s-performance",
+    "nodeId": "s-performance",
+    "domain": "SPRING",
+    "title": "10. 조회 성능·페이징·동시성의 시작",
+    "question": "같은 조건에서 안정적인 페이지 순서를 얻기 위해 먼저 필요한 것은? 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "안정적 정렬과 제한된 조회는 기본입니다. 데이터 변경이나 offset 비용은 별도 문제입니다. 사용 이유: 데이터가 늘어날 때 조회량, 정렬 안정성, 동시 수정의 문제가 나타나는 이유를 이해합니다.",
+    "followup": "페이지 10개 조회 시 Page와 Slice를 선택할 때 전체 개수 계산의 비용을 왜 고려해야 하나요?",
+    "followupReference": "Page는 전체 개수 정보에 count 쿼리가 필요할 수 있다. Slice는 다음 존재 여부 중심.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "안정적 정렬과 제한된 조회는 기본입니다. 데이터 변경이나 offset 비용은 별도 문제입니다. 적용: 상품 목록에 페이지 크기 상한을 두고 데이터가 많아질 때 조회 전략을 측정합니다.",
+    "why": "데이터가 늘어날 때 조회량, 정렬 안정성, 동시 수정의 문제가 나타나는 이유를 이해합니다.",
+    "application": "상품 목록에 페이지 크기 상한을 두고 데이터가 많아질 때 조회 전략을 측정합니다.",
+    "aiEra": "AI가 만든 findAll·페이징 코드에서 무제한 조회와 정렬 누락을 찾고 실제 데이터 및 쿼리 측정 계획을 세우세요.",
+    "sourceIds": [
+      "UNIT-s-performance"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-select",
+    "nodeId": "m-select",
+    "domain": "MYSQL",
+    "title": "01. 관계형 모델과 SELECT",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 01. 관계형 모델과 SELECT 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "InnoDB는 행을 저장하고 옵티마이저가 접근 경로를 고릅니다. SQL은 원하는 결과를 선언합니다. WHERE는 행을 거르고 ORDER BY는 결과 순서를 정의합니다. 결과가 정렬돼 보인다고 순서가 보장되는 것은 아닙니다. 사용 이유: 저장된 모든 데이터가 아니라 업무에 필요한 행과 열을 선택해야 합니다.",
+    "followup": "LIMIT 10만 있고 ORDER BY가 없을 때 언제나 동일한 상품 10개가 반환되나요?",
+    "followupReference": "보장되지 않는다. 명시 정렬과 동률을 결정할 키가 필요.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "InnoDB는 행을 저장하고 옵티마이저가 접근 경로를 고릅니다. SQL은 원하는 결과를 선언합니다. WHERE는 행을 거르고 ORDER BY는 결과 순서를 정의합니다. 결과가 정렬돼 보인다고 순서가 보장되는 것은 아닙니다. 적용: 판매 가능한 상품 목록을 조회합니다.",
+    "why": "저장된 모든 데이터가 아니라 업무에 필요한 행과 열을 선택해야 합니다.",
+    "application": "판매 가능한 상품 목록을 조회합니다.",
+    "aiEra": "AI가 만든 쿼리에서 불필요한 열과 정렬 누락을 찾아 테스트하세요.",
+    "sourceIds": [
+      "UNIT-m-select"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-join",
+    "nodeId": "m-join",
+    "domain": "MYSQL",
+    "title": "02. PK·FK와 JOIN",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 02. PK·FK와 JOIN 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "FK는 참조 무결성을 검사합니다. 외부 조인의 일치 없는 오른쪽 열은 NULL이 됩니다. INNER JOIN은 일치 행만, LEFT JOIN은 왼쪽 행도 보존합니다. 목적에 따라 선택합니다. 사용 이유: 상품과 주문을 관계로 저장할 때 중복 및 참조 오류를 줄입니다.",
+    "followup": "주문 없는 상품을 포함하려면 LEFT JOIN 후 오른쪽 status 조건을 WHERE와 ON 중 어디에 두는 것이 적절한가요?",
+    "followupReference": "상품 보존 목적이면 ON에 두는 것을 고려한다. WHERE의 오른쪽 조건은 NULL 행을 제거할 수 있다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "FK는 참조 무결성을 검사합니다. 외부 조인의 일치 없는 오른쪽 열은 NULL이 됩니다. INNER JOIN은 일치 행만, LEFT JOIN은 왼쪽 행도 보존합니다. 목적에 따라 선택합니다. 적용: 주문이 없는 상품도 관리 화면에 표시합니다.",
+    "why": "상품과 주문을 관계로 저장할 때 중복 및 참조 오류를 줄입니다.",
+    "application": "주문이 없는 상품도 관리 화면에 표시합니다.",
+    "aiEra": "AI JOIN에 누락된 조건이나 행 증식이 있는지 주문이 없는 상품으로 확인하세요.",
+    "sourceIds": [
+      "M84-JOIN"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-aggregate",
+    "nodeId": "m-aggregate",
+    "domain": "MYSQL",
+    "title": "03. GROUP BY·HAVING·NULL",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 03. GROUP BY·HAVING·NULL 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "LEFT JOIN 뒤 COUNT(o.id)는 주문 없는 상품에서 0을 반환할 수 있습니다. COUNT(*)는 남은 결합 행을 셉니다. WHERE는 집계 전, HAVING은 그룹 집계 후 조건입니다. COUNT(column)은 NULL을 제외합니다. 사용 이유: 통계 SQL이 실제 업무 지표를 정확히 계산하는지 판단합니다.",
+    "followup": "LEFT JOIN 이후 주문 없는 상품에서 COUNT(*)와 COUNT(order.id)의 차이는?",
+    "followupReference": "COUNT(*)는 보존된 행도 세므로 1일 수 있고 COUNT(order.id)는 NULL 제외로 0.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "LEFT JOIN 뒤 COUNT(o.id)는 주문 없는 상품에서 0을 반환할 수 있습니다. COUNT(*)는 남은 결합 행을 셉니다. WHERE는 집계 전, HAVING은 그룹 집계 후 조건입니다. COUNT(column)은 NULL을 제외합니다. 적용: 상품별 주문 수를 0건까지 표시합니다.",
+    "why": "통계 SQL이 실제 업무 지표를 정확히 계산하는지 판단합니다.",
+    "application": "상품별 주문 수를 0건까지 표시합니다.",
+    "aiEra": "AI가 만든 COUNT(*)를 주문 없는 데이터로 검증하세요.",
+    "sourceIds": [
+      "M84-COUNT",
+      "M84-GROUP"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-subquery",
+    "nodeId": "m-subquery",
+    "domain": "MYSQL",
+    "title": "04. 서브쿼리와 EXISTS",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 04. 서브쿼리와 EXISTS 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "상관 서브쿼리는 외부 행을 참조합니다. 옵티마이저가 실행 방식을 변환할 수 있습니다. EXISTS는 일치 행 존재 여부에 적합합니다. JOIN은 결과에 다수 행이 필요할 때 유용합니다. 사용 이유: 복잡한 조회 조건을 작은 의미 단위로 분리합니다.",
+    "followup": "상품에 결제 주문이 하나라도 있는지만 판단할 때 JOIN 대신 EXISTS를 고려하는 이유는?",
+    "followupReference": "존재 여부를 표현하며 다수 주문으로 상품 행이 중복되는 결과를 피할 수 있다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "상관 서브쿼리는 외부 행을 참조합니다. 옵티마이저가 실행 방식을 변환할 수 있습니다. EXISTS는 일치 행 존재 여부에 적합합니다. JOIN은 결과에 다수 행이 필요할 때 유용합니다. 적용: 결제 완료 주문이 하나라도 있는 상품을 검색합니다.",
+    "why": "복잡한 조회 조건을 작은 의미 단위로 분리합니다.",
+    "application": "결제 완료 주문이 하나라도 있는 상품을 검색합니다.",
+    "aiEra": "AI가 만든 NOT IN이 NULL에 영향을 받는지 확인하고 NOT EXISTS 대안을 비교하세요.",
+    "sourceIds": [
+      "UNIT-m-subquery"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-cte",
+    "nodeId": "m-cte",
+    "domain": "MYSQL",
+    "title": "05. CTE와 복잡한 집계",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 05. CTE와 복잡한 집계 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "WITH는 한 문장 범위의 이름 있는 결과를 정의합니다. 항상 물리적으로 저장되는 것은 아닙니다. CTE는 쿼리를 이름 붙은 단계로 분리합니다. 일반 서브쿼리도 가능한 경우가 많습니다. 사용 이유: 복잡한 SQL의 중간 결과와 업무 규칙을 읽을 수 있어야 합니다.",
+    "followup": "WITH로 집계를 분리하면 항상 더 빠른가요?",
+    "followupReference": "아니다. 가독성·재사용 측면의 선택이고 실제 최적화는 실행 계획으로 검증.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "WITH는 한 문장 범위의 이름 있는 결과를 정의합니다. 항상 물리적으로 저장되는 것은 아닙니다. CTE는 쿼리를 이름 붙은 단계로 분리합니다. 일반 서브쿼리도 가능한 경우가 많습니다. 적용: 결제 주문 수량 집계를 별도로 계산합니다.",
+    "why": "복잡한 SQL의 중간 결과와 업무 규칙을 읽을 수 있어야 합니다.",
+    "application": "결제 주문 수량 집계를 별도로 계산합니다.",
+    "aiEra": "AI가 제안한 CTE의 중간 집계와 최종 조건을 따로 테스트하세요.",
+    "sourceIds": [
+      "M84-CTE"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-window",
+    "nodeId": "m-window",
+    "domain": "MYSQL",
+    "title": "06. 윈도우 함수",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 06. 윈도우 함수 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "ROW_NUMBER는 파티션의 정렬 순서에 따라 번호를 부여합니다. 동률일 때 고유 키로 순서를 결정하세요. GROUP BY는 행을 그룹으로 줄이고, 윈도우 함수는 각 행에 계산 결과를 붙입니다. 사용 이유: 행을 유지하면서 그룹별 순위와 누적 통계를 계산합니다.",
+    "followup": "ROW_NUMBER의 내부 ORDER BY만으로 최종 응답 순서가 정해지나요?",
+    "followupReference": "아니다. 윈도우 계산 순서와 최종 ORDER BY는 별도이며 동률 결정도 필요.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "ROW_NUMBER는 파티션의 정렬 순서에 따라 번호를 부여합니다. 동률일 때 고유 키로 순서를 결정하세요. GROUP BY는 행을 그룹으로 줄이고, 윈도우 함수는 각 행에 계산 결과를 붙입니다. 적용: 상품별 주문을 수량 순서로 비교합니다.",
+    "why": "행을 유지하면서 그룹별 순위와 누적 통계를 계산합니다.",
+    "application": "상품별 주문을 수량 순서로 비교합니다.",
+    "aiEra": "AI가 만든 순위 쿼리에 동률 데이터와 파티션 조건이 있는지 확인하세요.",
+    "sourceIds": [
+      "M84-WINDOW"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-design",
+    "nodeId": "m-design",
+    "domain": "MYSQL",
+    "title": "07. DDL·DML·정규화",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 07. DDL·DML·정규화 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "CREATE TABLE은 구조를 정의하고 INSERT/UPDATE/DELETE는 데이터를 변경합니다. MySQL의 여러 DDL은 암시적 커밋을 일으킵니다. PK·FK·UNIQUE·CHECK는 다른 코드 경로에서도 무결성을 지킵니다. 정규화는 중복과 갱신 이상을 줄입니다. 사용 이유: 업무 규칙을 코드뿐 아니라 DB 제약으로도 지켜야 합니다.",
+    "followup": "존재하지 않는 상품의 주문을 서비스에서만 막으면 왜 부족한가요?",
+    "followupReference": "다른 경로에서 삽입할 수 있다. FK로 참조 무결성을 DB에서 보장하고 업무 검증도 한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "CREATE TABLE은 구조를 정의하고 INSERT/UPDATE/DELETE는 데이터를 변경합니다. MySQL의 여러 DDL은 암시적 커밋을 일으킵니다. PK·FK·UNIQUE·CHECK는 다른 코드 경로에서도 무결성을 지킵니다. 정규화는 중복과 갱신 이상을 줄입니다. 적용: 예약 행의 존재와 수량 제약을 DB에서 검증합니다.",
+    "why": "업무 규칙을 코드뿐 아니라 DB 제약으로도 지켜야 합니다.",
+    "application": "예약 행의 존재와 수량 제약을 DB에서 검증합니다.",
+    "aiEra": "AI 생성 ERD에서 유일성·NULL·삭제 정책이 실제 요구사항과 일치하는지 검토하세요.",
+    "sourceIds": [
+      "UNIT-m-design",
+      "M84-FK",
+      "M84-UNIQUE"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-dml",
+    "nodeId": "m-dml",
+    "domain": "MYSQL",
+    "title": "08. DML과 재고 변경",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 08. DML과 재고 변경 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "상대 갱신은 기존 수량을 기준으로 합니다. 고정 수량으로 덮어쓰면 입력 데이터가 바뀔 때 틀릴 수 있습니다. 조건을 지정한 UPDATE, INSERT, DELETE는 각각 다른 행 변경을 표현합니다. 사용 이유: 데이터 변경이 요구사항에 맞는지 확인해야 합니다.",
+    "followup": "재고를 항상 3으로 바꾸는 쿼리와 2를 감소시키는 쿼리는 초기 재고가 9일 때 어떻게 다른가요?",
+    "followupReference": "3 대 7. 상대 갱신은 기존 수량을 기준으로 하며 조건으로 부족 재고도 방지해야 한다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "상대 갱신은 기존 수량을 기준으로 합니다. 고정 수량으로 덮어쓰면 입력 데이터가 바뀔 때 틀릴 수 있습니다. 조건을 지정한 UPDATE, INSERT, DELETE는 각각 다른 행 변경을 표현합니다. 적용: 예약 생성과 오래된 예약 정리.",
+    "why": "데이터 변경이 요구사항에 맞는지 확인해야 합니다.",
+    "application": "예약 생성과 오래된 예약 정리.",
+    "aiEra": "AI SQL을 다른 초기 재고와 불필요한 행 변경 여부로 검증하세요.",
+    "sourceIds": [
+      "UNIT-m-dml",
+      "M84-UNIQUE"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-index",
+    "nodeId": "m-index",
+    "domain": "MYSQL",
+    "title": "09. 인덱스·EXPLAIN",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 09. 인덱스·EXPLAIN 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "InnoDB의 일반 인덱스는 B-tree 계열 구조입니다. EXPLAIN의 possible_keys와 실제 선택 key는 다를 수 있습니다. 복합 인덱스는 열 순서와 조회 조건을 고려합니다. 쓰기와 공간 비용이 늘 수 있어 무조건 추가하지 않습니다. 사용 이유: 조회가 느릴 때 원인을 측정하고 인덱스의 비용을 이해합니다.",
+    "followup": "possible_keys에 복합 인덱스가 보이면 실제 사용됐다고 할 수 있나요?",
+    "followupReference": "아니다. key가 선택된 인덱스이며 rows는 추정값이다. 실행 계획 및 실제 측정은 구분.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "InnoDB의 일반 인덱스는 B-tree 계열 구조입니다. EXPLAIN의 possible_keys와 실제 선택 key는 다를 수 있습니다. 복합 인덱스는 열 순서와 조회 조건을 고려합니다. 쓰기와 공간 비용이 늘 수 있어 무조건 추가하지 않습니다. 적용: 상품 카테고리와 재고 조회에 복합 인덱스를 설계합니다.",
+    "why": "조회가 느릴 때 원인을 측정하고 인덱스의 비용을 이해합니다.",
+    "application": "상품 카테고리와 재고 조회에 복합 인덱스를 설계합니다.",
+    "aiEra": "AI의 인덱스 추천을 실제 실행 계획과 대표 데이터 분포로 검증하세요.",
+    "sourceIds": [
+      "M84-INDEX",
+      "M84-EXPLAIN",
+      "M84-LOCK-SCAN"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-transaction",
+    "nodeId": "m-transaction",
+    "domain": "MYSQL",
+    "title": "10. ACID·격리 수준·MVCC",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 10. ACID·격리 수준·MVCC 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "InnoDB REPEATABLE READ의 일반 일관 읽기는 같은 스냅샷을 재사용하며 READ COMMITTED에서는 읽기마다 새 스냅샷을 얻습니다. 잠금 읽기는 구분됩니다. 트랜잭션은 DB 작업을 묶고 격리 수준은 읽기 가시성에 영향을 줍니다. 필요한 일관성과 비용에 맞게 선택합니다. 사용 이유: 동일 업무 작업을 일관되게 반영하고 다른 세션의 변경이 언제 보이는지 이해합니다.",
+    "followup": "REPEATABLE READ 일반 SELECT 후 다른 세션이 커밋하면 두 번째 일반 SELECT는? READ COMMITTED는?",
+    "followupReference": "RR은 같은 스냅샷의 기존 값, RC는 새 스냅샷에서 새 커밋을 볼 수 있다. 잠금 읽기는 별도.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "InnoDB REPEATABLE READ의 일반 일관 읽기는 같은 스냅샷을 재사용하며 READ COMMITTED에서는 읽기마다 새 스냅샷을 얻습니다. 잠금 읽기는 구분됩니다. 트랜잭션은 DB 작업을 묶고 격리 수준은 읽기 가시성에 영향을 줍니다. 필요한 일관성과 비용에 맞게 선택합니다. 적용: 재고 차감 실패의 복구와 주문 조회의 일관성을 확인합니다.",
+    "why": "동일 업무 작업을 일관되게 반영하고 다른 세션의 변경이 언제 보이는지 이해합니다.",
+    "application": "재고 차감 실패의 복구와 주문 조회의 일관성을 확인합니다.",
+    "aiEra": "AI가 제안한 격리 수준에서 두 연결을 사용해 실제 가시성을 비교하세요.",
+    "sourceIds": [
+      "M84-MVCC",
+      "M84-TX"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "m-locking",
+    "nodeId": "m-locking",
+    "domain": "MYSQL",
+    "title": "11. Lock·Deadlock·JDBC",
+    "question": "다음 개념의 동작 원리를 자료 없이 설명하세요: 11. Lock·Deadlock·JDBC 사용 이유와 적용 조건도 설명하세요.",
+    "reference": "InnoDB 잠금은 인덱스 레코드 등에 걸립니다. 데드락이 발생하면 한 트랜잭션을 희생시킬 수 있습니다. JDBC 파라미터 바인딩은 데이터와 SQL 구조를 분리합니다. 짧은 트랜잭션과 일관된 잠금 순서, 조건부 UPDATE를 고려합니다. 교착 상태에서는 전체 트랜잭션 재시도가 필요할 수 있습니다. 사용 이유: 동시에 주문할 때 갱신 충돌이나 교착 상태에 대응합니다.",
+    "followup": "데드락과 잠금 대기 시간 초과가 항상 동일한 범위의 롤백을 발생시키나요?",
+    "followupReference": "아니다. InnoDB 데드락은 전체 트랜잭션 롤백, 기본 잠금 대기 초과는 문장 롤백일 수 있다.",
+    "foundation": "앞서 답변한 개념을 작은 입력 또는 코드 예시로 설명하고, 어떤 조건에서 실패하는지 구분하세요.",
+    "foundationReference": "InnoDB 잠금은 인덱스 레코드 등에 걸립니다. 데드락이 발생하면 한 트랜잭션을 희생시킬 수 있습니다. JDBC 파라미터 바인딩은 데이터와 SQL 구조를 분리합니다. 짧은 트랜잭션과 일관된 잠금 순서, 조건부 UPDATE를 고려합니다. 교착 상태에서는 전체 트랜잭션 재시도가 필요할 수 있습니다. 적용: 재고 부족과 동시 예약 충돌을 처리합니다.",
+    "why": "동시에 주문할 때 갱신 충돌이나 교착 상태에 대응합니다.",
+    "application": "재고 부족과 동시 예약 충돌을 처리합니다.",
+    "aiEra": "AI가 생성한 동시성 코드를 두 연결의 잠금 대기와 실패 후 재시도로 검증하세요.",
+    "sourceIds": [
+      "M84-DEADLOCK",
+      "M84-TX",
+      "M84-LOCK-SCAN"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "project-jwt",
+    "nodeId": "s-security",
+    "domain": "PROJECT",
+    "title": "회원 인증·JWT 회전",
+    "question": "JWT 검증에서 로그인과 관리자 권한을 어떻게 구분하고 로그아웃 이후 토큰을 어떻게 막을까요?",
+    "reference": "서명·만료·발급자 검증, 권한 별도 검사, 세션 식별자와 세대 및 취소 상태 확인. 즉시 취소는 서버 상태 조회 비용을 수반한다.",
+    "followup": "회전한 갱신 토큰이 재사용되면 무엇을 저장하고 취소하나요?",
+    "followupReference": "갱신 토큰 해시와 소비 기록, 원자적 회전, 재사용 시 해당 세션 가족 취소. 정상 동시 갱신도 고려.",
+    "foundation": "실패 상황을 하나 선택해 입력, 예상 결과, 실제로 확인할 데이터 상태를 설명하세요.",
+    "foundationReference": "서명·만료·발급자 검증, 권한 별도 검사, 세션 식별자와 세대 및 취소 상태 확인. 즉시 취소는 서버 상태 조회 비용을 수반한다.",
+    "why": "로그인 여부와 특정 업무 실행 권한이 서로 다른 문제임을 이해합니다.",
+    "application": "상품 조회와 재고 변경 권한을 분리하고 권한 없는 요청을 업무 로직에 도달하기 전에 차단합니다.",
+    "aiEra": "AI가 만든 보안 설정에서 permitAll, 역할, CSRF 무력화 여부를 검토하고 401·403·성공을 모두 테스트하세요.",
+    "sourceIds": [
+      "UNIT-s-security",
+      "S65-JWT"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "project-orders",
+    "nodeId": "s-transaction",
+    "domain": "PROJECT",
+    "title": "주문·재고 정합성",
+    "question": "재고 4개에 8명의 동시 주문이 발생하면 초과 판매를 막는 설계와 테스트는?",
+    "reference": "조건부 UPDATE 또는 적절한 잠금, 업무 트랜잭션과 DB 제약. 성공 4, 실패 4, 재고 0과 주문 수 검증.",
+    "followup": "동일 요청 키 재전송과 다른 사용자 요청이 동시에 발생하면?",
+    "followupReference": "사용자별 멱등 키 고유 제약, 요청 내용 비교, 일정 잠금 순서, 조건부 재고 갱신 및 실제 MySQL 검증.",
+    "foundation": "실패 상황을 하나 선택해 입력, 예상 결과, 실제로 확인할 데이터 상태를 설명하세요.",
+    "foundationReference": "조건부 UPDATE 또는 적절한 잠금, 업무 트랜잭션과 DB 제약. 성공 4, 실패 4, 재고 0과 주문 수 검증.",
+    "why": "재고 차감과 예약 기록 중 하나만 성공하면 데이터가 불일치하는 이유를 이해합니다.",
+    "application": "예약 기록 저장에 실패하면 이전 재고 변경도 함께 롤백해야 합니다.",
+    "aiEra": "AI가 @Transactional을 제안하면 실제 실패를 강제로 발생시켜 DB 상태를 다시 조회하고 자기 호출 여부를 확인하세요.",
+    "sourceIds": [
+      "S62-TX",
+      "S62-PROXY",
+      "S62-PROP"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "project-payment",
+    "nodeId": "m-transaction",
+    "domain": "PROJECT",
+    "title": "결제 장애 복구",
+    "question": "외부 결제 승인 후 DB 저장이 실패하면 @Transactional만으로 해결할 수 있나요?",
+    "reference": "외부 PG는 로컬 트랜잭션 밖이다. 승인 전 의도 저장, 멱등 키, 조회와 재조정, 검증 후 DB 원자 반영.",
+    "followup": "타임아웃 후 PG 조회가 DONE인데 금액이 다르면?",
+    "followupReference": "PAID 처리하지 않고 불일치 조사. 서버 금액·주문번호·결제 식별자 검증 및 재조정.",
+    "foundation": "실패 상황을 하나 선택해 입력, 예상 결과, 실제로 확인할 데이터 상태를 설명하세요.",
+    "foundationReference": "외부 PG는 로컬 트랜잭션 밖이다. 승인 전 의도 저장, 멱등 키, 조회와 재조정, 검증 후 DB 원자 반영.",
+    "why": "동일 업무 작업을 일관되게 반영하고 다른 세션의 변경이 언제 보이는지 이해합니다.",
+    "application": "재고 차감 실패의 복구와 주문 조회의 일관성을 확인합니다.",
+    "aiEra": "AI가 제안한 격리 수준에서 두 연결을 사용해 실제 가시성을 비교하세요.",
+    "sourceIds": [
+      "M84-MVCC",
+      "M84-TX"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "project-query",
+    "nodeId": "m-index",
+    "domain": "PROJECT",
+    "title": "조회 성능과 인덱스",
+    "question": "조회가 느려서 AI가 인덱스를 추가하라고 제안했다면 검증 순서는?",
+    "reference": "재현 조건, 실제 쿼리와 데이터 분포, EXPLAIN, 읽기/쓰기 비용, 변경 전후 측정 및 회귀 테스트.",
+    "followup": "possible_keys에 인덱스가 있으나 key가 NULL이면?",
+    "followupReference": "후보일 뿐 실제 선택되지 않았다. 통계·선택도·실제 실행을 확인.",
+    "foundation": "실패 상황을 하나 선택해 입력, 예상 결과, 실제로 확인할 데이터 상태를 설명하세요.",
+    "foundationReference": "재현 조건, 실제 쿼리와 데이터 분포, EXPLAIN, 읽기/쓰기 비용, 변경 전후 측정 및 회귀 테스트.",
+    "why": "조회가 느릴 때 원인을 측정하고 인덱스의 비용을 이해합니다.",
+    "application": "상품 카테고리와 재고 조회에 복합 인덱스를 설계합니다.",
+    "aiEra": "AI의 인덱스 추천을 실제 실행 계획과 대표 데이터 분포로 검증하세요.",
+    "sourceIds": [
+      "M84-INDEX",
+      "M84-EXPLAIN",
+      "M84-LOCK-SCAN"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "project-jpa",
+    "nodeId": "s-jpa",
+    "domain": "PROJECT",
+    "title": "JPA 영속성과 조회",
+    "question": "AI가 모든 연관 엔티티에 EAGER를 적용했다면 무엇을 검증해야 하나요?",
+    "reference": "조회 범위, SQL 수, N+1, 중복, 트랜잭션과 페이징. 요구에 맞게 fetch join, DTO, 배치 검토.",
+    "followup": "관리 엔티티 변경 후 save 없이 반영되는 조건과 롤백 테스트는?",
+    "followupReference": "변경 감지, flush, 관리 상태, 트랜잭션 조건. 예외 이후 새 트랜잭션에서 데이터 검증.",
+    "foundation": "실패 상황을 하나 선택해 입력, 예상 결과, 실제로 확인할 데이터 상태를 설명하세요.",
+    "foundationReference": "조회 범위, SQL 수, N+1, 중복, 트랜잭션과 페이징. 요구에 맞게 fetch join, DTO, 배치 검토.",
+    "why": "SQL 없이 객체를 저장하는 것처럼 보일 때 실제 DB 변경 시점을 이해합니다.",
+    "application": "상품 이름이나 재고 상태를 변경하고 새로운 트랜잭션에서 조회해 저장 여부를 확인합니다.",
+    "aiEra": "AI가 모든 setter 뒤 save를 붙이거나 엔티티를 그대로 JSON으로 반환하면 관리 상태와 트랜잭션 경계를 테스트하세요.",
+    "sourceIds": [
+      "UNIT-s-jpa",
+      "S35-JPA-SAVE"
+    ],
+    "revision": "interview-v1"
+  },
+  {
+    "id": "project-ai",
+    "nodeId": "advanced-testing",
+    "domain": "PROJECT",
+    "title": "AI 코드 검증",
+    "question": "AI가 만든 주문 검증 함수의 테스트가 모두 성공했다면 바로 배포해도 될까요?",
+    "reference": "요구 계약, 정상·실패·경계·동시성, 권한, 실제 DB와 테스트 자체의 결함 검증.",
+    "followup": "항상 true인 검증 함수가 테스트를 통과했다면 어떤 반례를 추가하나요?",
+    "followupReference": "거부 조건과 경계값, 상태 변화 없음 검증. 결함 구현이 실제 실패하는지 검증.",
+    "foundation": "실패 상황을 하나 선택해 입력, 예상 결과, 실제로 확인할 데이터 상태를 설명하세요.",
+    "foundationReference": "요구 계약, 정상·실패·경계·동시성, 권한, 실제 DB와 테스트 자체의 결함 검증.",
+    "why": "AI가 작성한 코드나 테스트를 그대로 믿지 않고 요구사항을 검증해야 해요.",
+    "application": "재고 예약의 0, 음수, 정상값, 최대값 및 실패 후 DB 상태를 검증하는 테스트를 설계해요.",
+    "aiEra": "AI가 생성한 테스트를 일부러 결함 있는 코드에 실행하고 실패하는지 확인하세요. JUnit에서 같은 사고방식을 적용할 수 있어요.",
+    "sourceIds": [
+      "UNIT-advanced-testing"
+    ],
+    "revision": "interview-v1"
+  }
+]
