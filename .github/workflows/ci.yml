@@ -8,7 +8,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -71,6 +71,10 @@ jobs:
         run: python scripts/verification/check_commerce_project.py --engine H2 --out target/commerce-h2.json
       - name: Test Spring Boot course project (MVC, JPA, rollback and Security)
         run: mvn -B -f labs/spring-boot-course/pom.xml test
+      - name: Build offline Spring project judge and execute real multi-file submissions
+        run: |
+          docker build -t java-study-spring-judge:1.0.0 labs/spring-implementation
+          SPRING_PROJECT_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=SpringProjectDockerTest test
       - name: Test actual MySQL 8.4 course and SQL grading
         run: |
           docker compose -f labs/mysql-course/compose.yml up -d --wait --wait-timeout 180

@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from "react";
 import {api} from "./api";
 type Entry={type:string;id:string;title:string;href:string;dueAt:string;due:boolean;attempts:number;note:string};
-const labels:Record<string,string>={PRACTICE:"객관식",RECALL:"인출",CODING:"Java/H2 코딩",SPRING:"Spring 예측",MYSQL:"MySQL 실제 채점",RETENTION:"장기 인출 자기평가",INTERVIEW:"기술 면접 자기평가"};
+const labels:Record<string,string>={PRACTICE:"객관식",RECALL:"인출",CODING:"Java/H2 코딩",SPRING:"Spring 예측",MYSQL:"MySQL 실제 채점",RETENTION:"장기 인출 자기평가",INTERVIEW:"기술 면접 자기평가",SPRING_PROJECT:"Spring 실전 계약"};
 export function UnifiedReviews(){
  const [rows,setRows]=useState<Entry[]|null>(null),[error,setError]=useState(false),[filter,setFilter]=useState("ALL"),[dueOnly,setDueOnly]=useState(false);
  useEffect(()=>{let active=true;api<Entry[]>("/unified-reviews").then(v=>{if(active)setRows(v);}).catch(()=>{if(active)setError(true);});return()=>{active=false;};},[]);

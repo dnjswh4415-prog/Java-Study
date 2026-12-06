@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 @SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test") @Transactional
 class SpringProjectTest{
- @Autowired MockMvc mvc;@Autowired ObjectMapper mapper;@Autowired JdbcTemplate db;@Autowired SpringProjectController controller;
+ @Autowired MockMvc mvc;@Autowired ObjectMapper mapper;@Autowired JdbcTemplate db;@Autowired SpringProjectController controller;@Autowired UnifiedReviewService reviews;
  @MockitoBean SpringProjectRunner runner;
  Map<String,String> files(){var m=new LinkedHashMap<String,String>();for(String f:SpringProjectRunner.FILES)m.put(f,"class Example {}");return m;}
  String request(String mode,String revision,Map<String,String> files)throws Exception{return mapper.writeValueAsString(Map.of("mode",mode,"revision",revision,"files",files));}
@@ -28,7 +28,7 @@ class SpringProjectTest{
   mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(request("FULL","spring-project-v1",files()))).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("BUILD_ERROR")).andExpect(jsonPath("$.saved").value(false));
   assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM spring_project_attempts",Integer.class));
   mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(request("FULL","spring-project-v1",files()))).andExpect(status().isOk()).andExpect(jsonPath("$.saved").value(true)).andExpect(jsonPath("$.passed").value(6));
-  var h=controller.history().getFirst();assertEquals(files(),controller.detail(h.id()).files());assertEquals("spring-project-v1",h.revision());
+  var h=controller.history().getFirst();assertEquals(files(),controller.detail(h.id()).files());assertEquals("spring-project-v1",h.revision());assertTrue(reviews.reviews().stream().anyMatch(e->e.type().equals("SPRING_PROJECT")&&e.href().equals("#/spring-project")));
  }
  @Test void arbitraryPathsStaleRevisionAndOversizeRejectedBeforeRunner()throws Exception{
   var m=files();m.remove(SpringProjectRunner.FILES.getFirst());m.put("../../pom.xml","x");
