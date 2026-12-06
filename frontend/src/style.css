@@ -590,3 +590,5 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 .project-editor textarea{font:13px/1.65 ui-monospace,Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}
 .project-editor h2{overflow-wrap:anywhere}.spring-project li{margin:6px 0}
 @media(max-width:1100px){.project-workspace{grid-template-columns:1fr}}
+
+.spring-project .lesson-card[aria-current=page]{border-color:#5261bc;background:#f2f4ff}.project-cases .task-row{padding:9px 0;border-bottom:1px solid #e5e7eb}.project-cases small{display:block;color:#526176}.spring-project select{max-width:100%}

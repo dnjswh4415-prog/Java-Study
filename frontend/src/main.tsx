@@ -218,7 +218,7 @@ export function App() {
               ) : view === "mysql" ? (
                 <MysqlCourse key={id || "list"} unitId={id} />
               ) : view === "spring-project" ? (
-                <SpringProject />
+                <SpringProject key={route} challengeId={id} initialEngine={route.split("/")[2]} />
               ) : view === "spring" ? (
                 <SpringCourse key={id || "list"} unitId={id} />
               ) : view === "books" ? (
