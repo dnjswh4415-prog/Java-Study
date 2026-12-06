@@ -4,7 +4,14 @@ export HOME=/tmp
 export MAVEN_CONFIG=/tmp/.m2
 export MAVEN_OPTS="-Xmx256m -XX:ActiveProcessorCount=2 -Duser.home=/tmp"
 mode="${1:-}"
-case "$mode" in PUBLIC) suite=PublicContractTest; expected=4;; FULL) suite=PublicContractTest,FullContractTest; expected=10;; *) exit 125;; esac
+challenge="${2:-reservation-api}"
+case "$challenge" in
+ reservation-api) public=PublicContractTest; full=FullContractTest; all=10;;
+ coupon-claim) public=CouponPublicTest; full=CouponFullTest; all=8;;
+ seat-cancellation) public=CancelPublicTest; full=CancelFullTest; all=10;;
+ *) exit 125;;
+esac
+case "$mode" in PUBLIC) suite="$public"; expected=4;; FULL) suite="$public,$full"; expected=$all;; *) exit 125;; esac
 mkdir -p /tmp/lab
 cp /opt/lab/pom.xml /tmp/lab/
 cp -r /opt/lab/src /tmp/lab/
@@ -17,7 +24,7 @@ done
 ulimit -f 32768
 rc=0
 mvn -o -B -ntp -Dmaven.repo.local=/opt/m2 -Dtest="$suite" test > /tmp/mvn.log 2>&1 || rc=$?
-total=0; failed=0; skipped=0
+total=0; failed=0; skipped=0; details=""
 attr(){ printf '%s\n' "$1" | sed -n "s/.* $2=\"\([0-9][0-9]*\)\".*/\1/p"; }
 for name in $(printf '%s' "$suite" | tr ',' ' '); do
  report="target/surefire-reports/TEST-com.example.reservation.$name.xml"
@@ -34,9 +41,12 @@ for name in $(printf '%s' "$suite" | tr ',' ' '); do
  n=$(attr "$header" tests); f=$(attr "$header" failures); e=$(attr "$header" errors); s=$(attr "$header" skipped)
  if [ -z "$n" ] || [ -z "$f" ] || [ -z "$e" ] || [ -z "$s" ]; then printf 'RESULT|EXECUTION_ERROR|0|0\n'; exit 0; fi
  total=$((total+n)); failed=$((failed+f+e)); skipped=$((skipped+s))
+ # Only fixed test class names and counts; no assertion messages or private fixtures.
+ details="$details\nGROUP|$name|$((n-f-e-s))|$n"
 done
 if [ "$total" -ne "$expected" ] || [ "$skipped" -ne 0 ] || [ "$failed" -gt "$total" ]; then printf 'RESULT|EXECUTION_ERROR|0|0\n'; exit 0; fi
 passed=$((total-failed))
 if [ "$rc" -eq 0 ] && [ "$failed" -eq 0 ]; then printf 'RESULT|PASS|%s|%s\n' "$passed" "$total"
 elif [ "$rc" -ne 0 ] && [ "$failed" -gt 0 ]; then printf 'RESULT|FAIL|%s|%s\n' "$passed" "$total"
-else printf 'RESULT|EXECUTION_ERROR|0|0\n'; fi
+else printf 'RESULT|EXECUTION_ERROR|0|0\n'; exit 0; fi
+printf "%b\n" "$details" | sed '/^$/d'

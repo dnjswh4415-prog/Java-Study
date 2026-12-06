@@ -1,0 +1,15 @@
+package com.example.reservation;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+@Service
+public class ReservationService{
+ private final ProductRepository products;private final ReservationRepository reservations;private final AuditProbe audit;
+ public ReservationService(ProductRepository products,ReservationRepository reservations,AuditProbe audit){this.products=products;this.reservations=reservations;this.audit=audit;}
+ @Transactional public ReservationView reserve(long productId,int quantity,String requestKey){
+  if(productId<=0||quantity!=1||requestKey==null||!requestKey.matches("customer-[0-9]{1,12}"))throw new ReservationError(400,"INVALID_INPUT");
+  var product=products.lockById(productId).orElseThrow(()->new ReservationError(404,"PRODUCT_MISSING"));
+  var existing=reservations.findByProductIdAndRequestKey(productId,requestKey);
+  if(existing.isPresent()){var r=existing.get();if(r.getQuantity()!=quantity)throw new ReservationError(409,"KEY_CONFLICT");return ReservationView.from(r);}
+  product.take(quantity);var r=reservations.saveAndFlush(new Reservation(productId,requestKey,quantity));audit.record();return ReservationView.from(r);
+ }
+}

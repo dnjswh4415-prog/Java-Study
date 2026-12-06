@@ -1,0 +1,47 @@
+{
+  "id": "seat-cancellation",
+  "revision": "seat-v1",
+  "title": "좌석 예약 취소 — 상태 전이와 보상",
+  "description": "응용 시험 · 준비된 예약 코드가 아닌 취소 요구사항을 독립적으로 구현합니다. 힌트·AI 코치는 시험 중 제공하지 않습니다.",
+  "requirements": [
+    "POST /api/seats/reservations: 기존 예약과 동일한 입력·성공 201·오류 계약. Product는 좌석 재고.",
+    "DELETE /api/seats/reservations/{productId}/{requestKey}: 기존 예약만 취소(204), 없는 상품 PRODUCT_MISSING/예약 RESERVATION_MISSING(404), 잘못된 ID/키 400.",
+    "취소 상태를 영속적으로 남기고 예약 수량만큼 좌석 복원. 반복/동시 취소는 204이지만 복원은 한 번만. 상품별 키 범위 유지.",
+    "취소된 키로 다시 예약하면 409 CANCELLED_KEY; 새로운 키는 예약 가능. 저장 이후 AuditProbe.record() 실패 시 취소 상태와 재고 복원 모두 롤백."
+  ],
+  "contracts": [
+    "ProductRepository extends JpaRepository<Product,Long>; lockById(long) → Optional<Product>.",
+    "Product.getId(), getStock(), take(int) (수량 오류/재고 부족 검증).",
+    "ReservationRepository.findByProductIdAndRequestKey(long,String), saveAndFlush(new Reservation(productId,key,quantity)); ReservationView.from(Reservation).",
+    "ReservationError(int status,String code)는 고정 ControllerAdvice에서 HTTP 오류로 매핑. AuditProbe.record()는 저장 후 실패 실험용.",
+    "Product.release(int), Reservation.isCancelled(), Reservation.cancel() 제공. 관리 엔티티의 상태 변경을 원자적으로 처리하세요.",
+    "ReservationService.cancel(long productId,String requestKey) 및 DELETE 엔드포인트를 작성하세요."
+  ],
+  "why": "예약 생성만으로는 운영 서비스의 취소·상태 전이·보상 불변식을 검증할 수 없습니다.",
+  "aiEra": "AI의 재고 복원 코드가 취소 재전송에서도 재고를 증가시키는지 확인하세요.",
+  "hints": [],
+  "reflection": [
+    "결제 환불과 재고 복원이 서로 다른 서비스에 있을 때 로컬 트랜잭션만으로 충분한가?",
+    "취소된 멱등 키를 다시 허용하면 이전 요청의 재전송과 어떻게 구분할까?"
+  ],
+  "sourceUrls": [
+    "https://docs.spring.io/spring-data/jpa/reference/3.5/jpa/locking.html",
+    "https://docs.spring.io/spring-framework/reference/6.2/data-access/transaction/declarative/rolling-back.html"
+  ],
+  "files": [
+    {
+      "name": "ReservationController.java",
+      "code": "package com.example.reservation;\nimport jakarta.validation.Valid;\nimport jakarta.validation.constraints.*;\nimport org.springframework.http.HttpStatus;\nimport org.springframework.web.bind.annotation.*;\n// TODO: API 경로, HTTP 상태, 입력 검증을 완성하세요.\n@RestController\npublic class ReservationController{\n private final ReservationService service;\n public ReservationController(ReservationService service){this.service=service;}\n public ReservationView create(Request r){\n  throw new UnsupportedOperationException(\"TODO\");\n }\n public record Request(Long productId,Integer quantity,String requestKey){}\n}\n"
+    },
+    {
+      "name": "ReservationService.java",
+      "code": "package com.example.reservation;\nimport org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\n@Service\npublic class ReservationService{\n private final ProductRepository products;\n private final ReservationRepository reservations;\n private final AuditProbe audit;\n public ReservationService(ProductRepository products,ReservationRepository reservations,AuditProbe audit){\n  this.products=products;this.reservations=reservations;this.audit=audit;\n }\n // TODO: 트랜잭션 경계, 입력, 재고, 재전송, 실패 시 원자성을 설계하세요.\n public ReservationView reserve(long productId,int quantity,String requestKey){\n  throw new UnsupportedOperationException(\"TODO\");\n }\n public void cancel(long productId,String requestKey){throw new UnsupportedOperationException(\"TODO\");}\n}\n"
+    },
+    {
+      "name": "ProductRepository.java",
+      "code": "package com.example.reservation;\nimport java.util.Optional;\nimport jakarta.persistence.LockModeType;\nimport org.springframework.data.jpa.repository.*;\nimport org.springframework.data.repository.query.Param;\npublic interface ProductRepository extends JpaRepository<Product,Long>{\n // TODO: 동시에 같은 상품을 읽고 갱신할 때 발생하는 문제를 해결하세요.\n @Query(\"select p from Product p where p.id=:id\")\n Optional<Product> lockById(@Param(\"id\") long id);\n}\n"
+    }
+  ],
+  "publicTests": 4,
+  "fullTests": 10
+}
