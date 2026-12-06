@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeoutException;
 
 /** Submitted Java/SQL never executes in the Spring JVM. */
 @Component
@@ -48,14 +51,38 @@ public class DockerSandbox {
         Process process = null;
         try {
             process = new ProcessBuilder(command).redirectErrorStream(true).start();
-            try (var writer = process.getOutputStream()) { writer.write(code.getBytes(StandardCharsets.UTF_8)); }
-            if (!process.waitFor(Duration.ofSeconds(12).toMillis(), TimeUnit.MILLISECONDS)) {
-                process.destroyForcibly();
+            final Process child = process;
+            final long deadline = System.nanoTime() + Duration.ofSeconds(12).toNanos();
+            // Drain stdout while the program is running. Waiting before draining can deadlock a full pipe.
+            var outputTask = new FutureTask<byte[]>(() -> child.getInputStream().readNBytes(OUTPUT_LIMIT + 1));
+            var inputTask = new FutureTask<Void>(() -> {
+                try (var writer = child.getOutputStream()) { writer.write(code.getBytes(StandardCharsets.UTF_8)); }
+                return null;
+            });
+            Thread.ofVirtual().start(outputTask);
+            Thread.ofVirtual().start(inputTask);
+            byte[] output;
+            try {
+                output = outputTask.get(Math.max(1, deadline-System.nanoTime()),TimeUnit.NANOSECONDS);
+                if (output.length > OUTPUT_LIMIT) {
+                    child.destroyForcibly();
+                    return new RunResult(-1, "출력이 너무 깁니다(4KB 초과).");
+                }
+                if (!child.waitFor(Math.max(1, deadline-System.nanoTime()),TimeUnit.NANOSECONDS))
+                    throw new TimeoutException();
+                if (child.exitValue() >= 125 && child.exitValue() <= 127)
+                    throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Docker 실행 실패: 로컬 이미지와 데몬 상태를 확인해 주세요.");
+                // A terminated program can close stdin before the writer finishes. Nonzero is still a failed run.
+                if (child.exitValue()==0) inputTask.get(Math.max(1,deadline-System.nanoTime()),TimeUnit.NANOSECONDS);
+            } catch (TimeoutException e) {
+                child.destroyForcibly();
                 return new RunResult(-1, "실행 시간 제한(12초)을 초과했습니다.");
+            } catch (ExecutionException e) {
+                throw new IOException("격리 프로세스 입출력 실패",e);
+            } finally {
+                outputTask.cancel(true);
+                inputTask.cancel(true);
             }
-            byte[] output = process.getInputStream().readNBytes(OUTPUT_LIMIT + 1);
-            if (output.length > OUTPUT_LIMIT) return new RunResult(-1, "출력이 너무 깁니다(4KB 초과).");
-            if (process.exitValue() >= 125) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Docker 실행 실패: 로컬 이미지와 데몬 상태를 확인해 주세요.");
             return new RunResult(process.exitValue(), new String(output, StandardCharsets.UTF_8).strip());
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"격리 컨테이너를 시작할 수 없습니다. 로컬 이미지와 Docker를 확인해 주세요.");

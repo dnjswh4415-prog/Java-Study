@@ -370,3 +370,5 @@ it("adaptive interview hides references until both answers are submitted",async(
 });
 
 it("home offers a model-free daily study plan and requires backup consent",async()=>{location.hash="#/home";mockApi();render(<App/>);expect(await screen.findByRole("button",{name:"오늘의 계획 만들기"})).toBeEnabled();expect(screen.getByRole("button",{name:"학습 DB 백업"})).toBeDisabled();});
+
+it("groups all learning navigation and preserves current route",async()=>{location.hash="#/home";mockApi();render(<App/>);const nav=screen.getByRole("navigation",{name:"주 메뉴"});expect(nav.querySelectorAll(".nav-group")).toHaveLength(5);expect(nav.querySelectorAll('a[href^="#/"]')).toHaveLength(19);expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent("오늘의 학습");});

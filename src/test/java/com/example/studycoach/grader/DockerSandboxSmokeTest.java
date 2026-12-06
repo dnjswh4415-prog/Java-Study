@@ -22,6 +22,15 @@ class DockerSandboxSmokeTest {
     }
 
     @Test
+    void outputFloodStopsAtOutputLimitAndNextRunStillWorks() {
+        var flood=sandbox.run(DockerSandbox.Kind.JAVA,
+                "public class Main {public static void main(String[] a){while(true)System.out.println(\"0123456789\");}}","","");
+        assertEquals(-1,flood.exitCode());
+        assertEquals("출력이 너무 깁니다(4KB 초과).",flood.output());
+        var next=sandbox.run(DockerSandbox.Kind.JAVA,"public class Main {public static void main(String[] a){System.out.println(42);}}","","");
+        assertEquals(0,next.exitCode(),next.output());assertEquals("42",next.output());
+    }
+    @Test
     void sqlReadOnlyUserProducesFixtureRowsAndRejectsWrites() {
         var correct = sandbox.run(DockerSandbox.Kind.SQL,
                 "SELECT department, COUNT(*) FROM employees GROUP BY department", "A", "");

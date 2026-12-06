@@ -88,6 +88,11 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.53.0
           npx playwright install --with-deps chromium
           node browser-smoke.mjs
+      - name: Build executable Spring app for real HTTP browser verification
+        run: mvn -B -DskipTests -Dskip.frontend=true package
+      - name: Live Chromium with real Spring API and disposable H2
+        working-directory: frontend
+        run: node live-browser-smoke.mjs
       - name: Keep frontend build and verification reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -97,6 +102,7 @@ jobs:
             target/surefire-reports/
             target/classes/static/learn/
             target/browser-check/
+            target/live-browser-check/
             target/performance/
             labs/spring-boot-course/target/surefire-reports/
             labs/commerce-api/target/contract-report/

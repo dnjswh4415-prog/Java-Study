@@ -1,0 +1,72 @@
+// Real browser + real Spring HTTP + a disposable H2 DB. No AI or external payments.
+import {chromium} from "playwright";
+import {spawn} from "node:child_process";
+import {mkdir,writeFile,readFile} from "node:fs/promises";
+import path from "node:path";
+const root=path.resolve("..");
+const output=path.join(root,"target","live-browser-check");
+await mkdir(output,{recursive:true});
+const jar=path.join(root,"target","java-study-coach-0.8.0.jar");
+const server=spawn("java",["-jar",jar,"--server.address=127.0.0.1","--server.port=18081","--spring.datasource.url=jdbc:h2:mem:live-browser;DB_CLOSE_DELAY=-1","--coach.local-ai.enabled=false","--coach.semantic-search.enabled=false","--coach.grader.enabled=false","--coach.mysql-course.enabled=false","--coach.mysql-playground.enabled=false","--coach.ai.global-local-limit=0","--coach.ai.global-cloud-limit=0","--coach.ai.global-embedding-limit=0","--coach.ai.openai.api-key=","--coach.ai.anthropic.api-key="],{cwd:root,stdio:["ignore","pipe","pipe"]});
+let log="";for(const stream of [server.stdout,server.stderr])stream.on("data",d=>{log=(log+d.toString()).slice(-100000)});
+const base="http://127.0.0.1:18081";
+let browser;
+try{
+ let ready=false;
+ for(let i=0;i<120;i++){
+  if(server.exitCode!==null)throw Error("Spring exited "+server.exitCode);
+  try{const r=await fetch(base+"/api/workbench/catalog",{signal:AbortSignal.timeout(1000)});if(r.ok){ready=true;break}}catch{}
+  await new Promise(r=>setTimeout(r,500));
+ }
+ if(!ready)throw Error("Spring not ready");
+ browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ const failed=[];page.on("response",r=>{if(r.url().startsWith(base+"/api/")&&r.status()>=500)failed.push(r.status()+" "+r.url())});
+ await page.goto(base+"/learn/#/home");
+ await page.getByRole("heading",{name:"오늘의 맞춤 학습 계획"}).waitFor();
+ await page.getByLabel("학습 목표").selectOption("deep-numbers");
+ await page.getByRole("button",{name:"오늘의 계획 만들기"}).click();
+ await page.getByText("오늘의 활동 체크 0/4").waitFor();
+ await page.getByRole("checkbox",{name:"활동 완료 (직접 표시)"}).first().check();
+ await page.getByText("오늘의 활동 체크 1/4").waitFor();
+ await page.reload();
+ await page.getByText("오늘의 활동 체크 1/4").waitFor();
+ await page.screenshot({path:path.join(output,"home-desktop.png"),fullPage:true});
+ await page.goto(base+"/learn/#/interview/deep-numbers");
+ await page.getByRole("button",{name:"기술 면접 시작"}).click();
+ await page.getByRole("textbox",{name:"면접 답변"}).fill("정수 연산은 표현 범위와 연산 타입을 확인해야 합니다.");
+ await page.getByRole("button",{name:"답변 제출 · 꼬리 질문"}).click();
+ await page.getByRole("textbox",{name:"꼬리 질문 답변"}).waitFor();
+ if(await page.getByRole("heading",{name:"참고 답안",exact:true}).count())throw Error("reference leaked before followup");
+ await page.getByRole("textbox",{name:"꼬리 질문 답변"}).fill("경계값으로 오버플로를 확인하고 long의 범위도 검증합니다.");
+ await page.getByRole("button",{name:"꼬리 답변 제출 · 해설"}).click();
+ await page.getByRole("heading",{name:"참고 답안",exact:true}).waitFor();
+ for(const label of ["기술 정확성","동작 원리·선택 이유","실무 적용·실패 조건","반례·AI 코드 검증"])await page.getByLabel(label,{exact:true}).selectOption("1");
+ await page.getByRole("button",{name:"자기평가 저장 및 복습 등록"}).click();
+ await page.getByRole("heading",{name:"면접 완료"}).waitFor();
+ // Use the actual browser route to validate the persisted review independent of any guessed endpoint.
+ await page.getByRole("link",{name:"통합 복습 →"}).click();
+ await page.getByText(/기술 면접 자기평가/).first().waitFor();
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(base+"/learn/#/home");
+ await page.getByText("오늘의 활동 체크 1/4").waitFor();
+ await page.getByRole("button",{name:"학습 메뉴 열기"}).click();
+ await page.getByRole("navigation",{name:"주 메뉴"}).getByRole("link",{name:"개인 맞춤 기술 면접"}).click();
+ await page.getByRole("heading",{name:"개인 맞춤 기술 면접",exact:true}).waitFor();
+ await page.getByRole("button",{name:"학습 메뉴 열기"}).waitFor();
+ for(const route of ["home","insights","books","spring","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
+  await page.goto(base+"/learn/#/"+route);
+  await page.locator("main").waitFor();
+  await page.waitForFunction(()=>!document.querySelector("main")?.textContent?.includes("학습 자료를 불러오는 중"));
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile overflow: "+route);
+ }
+ await page.goto(base+"/learn/#/home");await page.getByText("오늘의 활동 체크 1/4").waitFor();
+ await page.screenshot({path:path.join(output,"home-mobile.png"),fullPage:true});
+ if(errors.length||failed.length)throw Error([...errors,...failed].join("\n"));
+ console.log("Live browser: actual Spring/H2 daily plan persistence, two-stage interview, unified review and mobile navigation passed.");
+}finally{
+ if(browser)await browser.close();
+ server.kill("SIGTERM");
+ await writeFile(path.join(output,"spring.log"),log);
+}
