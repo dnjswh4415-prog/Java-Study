@@ -12,7 +12,7 @@ import static org.springframework.http.HttpStatus.*;
 /** Fixed SQL only, private network namespace, one disposable database per execution. */
 @Component
 public class GroundedMysqlExperiment {
- static final Set<String> IDS=Set.of("M84-INDEX","M84-EXPLAIN","M84-COUNT","M84-UNIQUE","M84-MVCC","M84-TX");
+ static final Set<String> IDS=Set.of("M84-INDEX","M84-EXPLAIN","M84-COUNT","M84-UNIQUE","M84-MVCC","M84-TX","M84-DEADLOCK");
  private final boolean enabled;
  private final Semaphore slot=new Semaphore(1);
  public GroundedMysqlExperiment(@Value("${coach.grounded.mysql-enabled:false}") boolean enabled){this.enabled=enabled;}
@@ -74,6 +74,27 @@ public class GroundedMysqlExperiment {
       b.ok("COMMIT");a.ok("ROLLBACK");
       String final1=a.one("SELECT qty FROM sample WHERE id=1"),final2=a.one("SELECT qty FROM sample WHERE id=2");
       yield compare(id,"timeout=1205; priorWrite=7; final=5,7","timeout=1205; priorWrite="+own+"; final="+final1+","+final2,prefix+"잠금 대기 실패 후 이전 문장 유지와 명시적 커밋/롤백을 관찰합니다. 데드락 피해자 선택은 검증하지 않습니다.");
+     }
+    }
+    case "M84-DEADLOCK" -> {
+     seed(a);
+     try(var b=new Session(db.evidenceClient());var pool=Executors.newVirtualThreadPerTaskExecutor()){
+      a.ok("SET SESSION innodb_lock_wait_timeout=3; START TRANSACTION; UPDATE sample SET qty=4 WHERE id=1");
+      b.ok("SET SESSION innodb_lock_wait_timeout=3; START TRANSACTION; UPDATE sample SET qty=4 WHERE id=2");
+      var fa=pool.submit(()->a.query("UPDATE sample SET qty=3 WHERE id=2"));
+      var fb=pool.submit(()->b.query("UPDATE sample SET qty=3 WHERE id=1"));
+      List<String> ar,br;
+      try{ar=fa.get(12,TimeUnit.SECONDS);br=fb.get(12,TimeUnit.SECONDS);}
+      catch(InterruptedException e){Thread.currentThread().interrupt();throw unavailable();}
+      catch(ExecutionException|TimeoutException e){throw unavailable();}
+      boolean av=isError(ar,1213),bv=isError(br,1213);
+      if(av==bv||!(av?br:ar).isEmpty())throw unavailable();
+      Session winner=av?b:a,victim=av?a:b;
+      winner.ok("ROLLBACK");
+      String prior=victim.one("SELECT qty FROM sample WHERE id="+(av?1:2));
+      victim.ok("ROLLBACK");
+      String final1=a.one("SELECT qty FROM sample WHERE id=1"),final2=a.one("SELECT qty FROM sample WHERE id=2");
+      yield compare(id,"victims=1; victimPrior=5; final=5,5","victims=1; victimPrior="+prior+"; final="+final1+","+final2,prefix+"두 실제 세션이 반대 순서로 행을 갱신했습니다. 오류 1213 피해자의 이전 갱신도 롤백됐는지 확인합니다. 피해자 세션 "+(av?"A":"B")+"는 고정되지 않습니다.");
      }
     }
     default -> throw new IllegalArgumentException("unsupported experiment");
