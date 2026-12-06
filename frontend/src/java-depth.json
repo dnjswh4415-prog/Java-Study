@@ -2,7 +2,7 @@
   {
     "id": "string-value",
     "title": "참조와 내용의 두 비교 경로",
-    "mechanism": "리터럴 재사용은 객체 식별의 우연한 결과다. equals는 String의 문자 시퀀스 계약을 사용한다. 입력·DB·JSON에서 얻은 문자열이 같은 객체일 근거는 없다.",
+    "mechanism": "동일한 문자열 리터럴은 Java의 문자열 intern 규칙에 따라 같은 객체를 참조한다. 하지만 new String이나 실행 중 입력된 문자열까지 참조가 같다고 보장하지는 않는다. equals는 String의 문자 시퀀스 계약을 사용한다. 입력·DB·JSON에서 얻은 문자열이 같은 객체일 근거는 없다.",
     "choice": "요청 상태/상품 코드 비교에는 값의 정확한 계약을 선택한다. 대소문자·공백 무시가 업무 정책일 때만 정규화하고 원본을 보존한다.",
     "code": "String a=\"paid\",b=new String(\"paid\");\nSystem.out.println(a==b);\nSystem.out.println(a.equals(b));\nSystem.out.println(\"PAID\".equals(b));",
     "expected": "false\ntrue\nfalse",
