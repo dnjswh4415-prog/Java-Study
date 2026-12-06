@@ -30,8 +30,10 @@ try{
  await page.getByLabel("학습 목표").selectOption("deep-numbers");
  await page.getByRole("button",{name:"오늘의 계획 만들기"}).click();
  await page.getByText("오늘의 활동 체크 0/4").waitFor();
- await page.getByRole("checkbox",{name:"활동 완료 (직접 표시)"}).first().check();
+ // The checkbox is controlled by an asynchronous persisted response. Click and wait for the saved count, then assert state.
+ await page.getByRole("checkbox",{name:"활동 완료 (직접 표시)"}).first().click();
  await page.getByText("오늘의 활동 체크 1/4").waitFor();
+ if(!await page.getByRole("checkbox",{name:"활동 완료 (직접 표시)"}).first().isChecked())throw Error("Saved checkbox did not reflect persisted state");
  await page.reload();
  await page.getByText("오늘의 활동 체크 1/4").waitFor();
  await page.screenshot({path:path.join(output,"home-desktop.png"),fullPage:true});
