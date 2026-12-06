@@ -22,6 +22,8 @@ final class SpringProjectMysql implements AutoCloseable{
   }catch(InterruptedException e){Thread.currentThread().interrupt();db.close();throw unavailable();}
   catch(RuntimeException e){db.close();throw e;}
  }
+ // Only internal fixed experiments use this client; no host port or learner-supplied command.
+ List<String> evidenceClient(){return List.of("docker","exec","-i","--env=MYSQL_PWD="+password,name,"mysql","--no-defaults","--protocol=TCP","-h","127.0.0.1","-u","learner","--database=springlab","--batch","--raw","--skip-column-names","--unbuffered","--force","--skip-reconnect","--connect-timeout=2","--local-infile=0");}
  List<String> arguments(){return List.of("--network=container:"+name,"--env=SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/springlab?sslMode=DISABLED&allowPublicKeyRetrieval=true","--env=SPRING_DATASOURCE_USERNAME=learner","--env=SPRING_DATASOURCE_PASSWORD="+password,"--env=SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.mysql.cj.jdbc.Driver");}
  @Override public void close(){boolean interrupted=Thread.interrupted();try{command(List.of("docker","rm","-f",name),8);}catch(RuntimeException ignored){}finally{if(interrupted)Thread.currentThread().interrupt();}}
  private static int command(List<String> args,int seconds){
