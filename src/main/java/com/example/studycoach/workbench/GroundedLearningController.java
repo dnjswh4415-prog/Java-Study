@@ -18,6 +18,11 @@ public class GroundedLearningController {
  public GroundedLearningController(GroundedLearningSearch search,OllamaClient ollama,ObjectMapper mapper){this.search=search;this.ollama=ollama;this.mapper=mapper;}
  @GetMapping("/status") public ResponseEntity<Map<String,Boolean>> status(){return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("enabled",ready()));}
  @GetMapping("/search") public ResponseEntity<GroundedLearningSearch.Search> search(@RequestParam String domain,@RequestParam String q){return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(search.search(domain,q));}
+ @GetMapping("/experiments") public ResponseEntity<Set<String>> experiments(){return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(GroundedExperiment.IDS);}
+ @PostMapping("/experiment/{sourceId}") public ResponseEntity<GroundedExperiment.Result> experiment(@PathVariable String sourceId){
+  if(!GroundedExperiment.IDS.contains(sourceId)||search.card(sourceId).filter(c->c.domain().equals("JAVA")).isEmpty())throw new ResponseStatusException(NOT_FOUND,"등록된 Java 실험이 없습니다.");
+  return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(GroundedExperiment.run(sourceId));
+ }
  private boolean ready(){return ollama.ready()&&ollama.model()!=null&&!ollama.model().toLowerCase(Locale.ROOT).matches(".*(?:-cloud|:cloud)(?::.*)?$");}
  @PostMapping("/explain") public ResponseEntity<Reply> explain(@Valid @RequestBody Request req)throws IOException{
   var result=search.search(req.domain(),req.question());
