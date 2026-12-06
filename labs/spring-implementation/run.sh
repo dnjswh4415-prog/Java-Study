@@ -24,7 +24,7 @@ done
 ulimit -f 32768
 rc=0
 mvn -o -B -ntp -Dmaven.repo.local=/opt/m2 -Dtest="$suite" test > /tmp/mvn.log 2>&1 || rc=$?
-total=0; failed=0; skipped=0; details=""
+total=0; failed=0; skipped=0
 attr(){ printf '%s\n' "$1" | sed -n "s/.* $2=\"\([0-9][0-9]*\)\".*/\1/p"; }
 for name in $(printf '%s' "$suite" | tr ',' ' '); do
  report="target/surefire-reports/TEST-com.example.reservation.$name.xml"
@@ -41,8 +41,6 @@ for name in $(printf '%s' "$suite" | tr ',' ' '); do
  n=$(attr "$header" tests); f=$(attr "$header" failures); e=$(attr "$header" errors); s=$(attr "$header" skipped)
  if [ -z "$n" ] || [ -z "$f" ] || [ -z "$e" ] || [ -z "$s" ]; then printf 'RESULT|EXECUTION_ERROR|0|0\n'; exit 0; fi
  total=$((total+n)); failed=$((failed+f+e)); skipped=$((skipped+s))
- # Only fixed test class names and counts; no assertion messages or private fixtures.
- details="$details\nGROUP|$name|$((n-f-e-s))|$n"
 done
 if [ "$total" -ne "$expected" ] || [ "$skipped" -ne 0 ] || [ "$failed" -gt "$total" ]; then printf 'RESULT|EXECUTION_ERROR|0|0\n'; exit 0; fi
 passed=$((total-failed))

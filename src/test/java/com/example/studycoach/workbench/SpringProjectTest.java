@@ -41,11 +41,16 @@ class SpringProjectTest{
  @Test void variantsAndEngineAreIndependentAndExamDisablesPublicRun()throws Exception{
   mvc.perform(get("/api/workbench/spring-project").param("challengeId","coupon-claim")).andExpect(status().isOk()).andExpect(jsonPath("$.challenge.fullTests").value(8)).andExpect(jsonPath("$.options.length()").value(3));
   String exam=mapper.writeValueAsString(Map.of("mode","PUBLIC","revision","seat-v1","challengeId","seat-cancellation","engine","MYSQL","files",files()));
-  mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(exam)).andExpect(status().isBadRequest());verifyNoInteractions(runner);
+  mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(exam)).andExpect(status().isBadRequest());verify(runner,never()).run(anyString(),any(),any(),anyMap());
   when(runner.run(eq("coupon-claim"),eq(SpringProjectRunner.Engine.MYSQL),eq(SpringProjectRunner.Mode.FULL),anyMap())).thenReturn(new SpringProjectRunner.Run("PASS",8,8,"ok"));
   var req=mapper.writeValueAsString(Map.of("mode","FULL","revision","coupon-v1","challengeId","coupon-claim","engine","MYSQL","files",files()));
   mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(req)).andExpect(status().isOk()).andExpect(jsonPath("$.engine").value("MYSQL"));
   assertTrue(reviews.reviews().stream().anyMatch(e->e.id().equals("coupon-claim:MYSQL")&&e.href().endsWith("/MYSQL")));
+ }
+ @Test void perCaseProtocolRejectsUnknownDuplicatesAndInconsistentCounts(){
+  var checks=SpringProjectRunner.CHECKS.get("coupon-claim").subList(0,4);StringBuilder text=new StringBuilder("RESULT|FAIL|3|4\\n".replace("\\n","\n"));for(int i=0;i<4;i++)text.append("CASE|").append(checks.get(i).id()).append("|").append(i==0?"FAIL":"PASS").append("\n");
+  var raw=text.toString();var ok=SpringProjectRunner.parse("coupon-claim",SpringProjectRunner.Mode.PUBLIC,raw);assertEquals(4,ok.cases().size());assertEquals("정상 발급",ok.cases().getFirst().label());
+  for(String invalid:List.of(raw.replace(checks.getFirst().id(),"unknown"),raw.replace(checks.get(1).id(),checks.getFirst().id()),raw.replace("3|4","2|4")))assertThrows(org.springframework.web.server.ResponseStatusException.class,()->SpringProjectRunner.parse("coupon-claim",SpringProjectRunner.Mode.PUBLIC,invalid));
  }
  @Test void protocolRejectsImpossibleOrIncompleteReports(){
   assertEquals(10,SpringProjectRunner.parse(SpringProjectRunner.Mode.FULL,"RESULT|PASS|10|10\n").passed());

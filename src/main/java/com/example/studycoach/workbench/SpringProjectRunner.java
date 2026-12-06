@@ -23,7 +23,7 @@ Map.entry("seat-cancellation",List.of(new Check("bookingPersists","예약 생성
  public boolean enabled(){return enabled;}
  public Run run(Mode mode,Map<String,String> files){return run("reservation-api",Engine.H2,mode,files);}
  public Run run(String challenge,Engine engine,Mode mode,Map<String,String> files){
-  if(!CHECKS.containsKey(challenge)||engine==null)throw new ResponseStatusException(BAD_REQUEST);
+  if(challenge==null||!CHECKS.containsKey(challenge)||engine==null||mode==null)throw new ResponseStatusException(BAD_REQUEST);
   validate(files);
   if(!enabled)throw new ResponseStatusException(SERVICE_UNAVAILABLE,"Spring 격리 채점 환경을 활성화하세요.");
   if(!slot.tryAcquire())throw new ResponseStatusException(TOO_MANY_REQUESTS,"Spring 채점 진행 중");
@@ -54,8 +54,7 @@ Map.entry("seat-cancellation",List.of(new Check("bookingPersists","예약 생성
    if(child!=null&&child.isAlive())child.destroyForcibly();
    try{var cleanup=new ProcessBuilder("docker","rm","-f",name).redirectErrorStream(true).start();if(!cleanup.waitFor(3,TimeUnit.SECONDS))cleanup.destroyForcibly();}
    catch(IOException ignored){}catch(InterruptedException e){Thread.currentThread().interrupt();}
-   if(mysql!=null)mysql.close();
-   slot.release();
+   try{if(mysql!=null)mysql.close();}finally{slot.release();}
   }
  }
  static void validate(Map<String,String> files){
@@ -69,7 +68,7 @@ Map.entry("seat-cancellation",List.of(new Check("bookingPersists","예약 생성
   String[] lines=raw.strip().split("\\R",2),fields=lines[0].split("\\|",-1);
   if(fields.length!=4||!fields[0].equals("RESULT"))throw unavailable();
   int passed,total;try{passed=Integer.parseInt(fields[2]);total=Integer.parseInt(fields[3]);}catch(NumberFormatException e){throw unavailable();}
-  String status=fields[1];var checks=CHECKS.get(challenge);int expected=mode==Mode.PUBLIC?4:checks.size();
+  String status=fields[1];var checks=CHECKS.get(challenge);if(checks==null)throw unavailable();int expected=mode==Mode.PUBLIC?4:checks.size();
   if(status.equals("PASS")||status.equals("FAIL")){
    if(total!=expected||passed<0||passed>total||status.equals("PASS")!=(passed==total))throw unavailable();
    var expectedChecks=checks.subList(0,expected);var outcomes=new ArrayList<CaseResult>();
