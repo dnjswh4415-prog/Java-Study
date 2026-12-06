@@ -24,12 +24,20 @@ class GroundedExperimentTest {
   var model=mock(OllamaClient.class);
   var search=new GroundedLearningSearch(mapper);
   var controller=new GroundedLearningController(search,model,mapper);
-  assertEquals(GroundedExperiment.IDS,controller.experiments().getBody());
+  var expected=new java.util.HashSet<>(GroundedExperiment.IDS);expected.addAll(GroundedSpringExperiment.IDS);
+  assertEquals(expected,controller.experiments().getBody());
+  for(String id:GroundedSpringExperiment.IDS){
+   assertEquals("SPRING",search.card(id).orElseThrow().domain());
+   var observed=controller.experiment(id).getBody();
+   assertEquals("PASS",observed.status(),id);
+   assertEquals(observed.expected(),observed.actual(),id);
+   assertTrue(observed.limits().contains("임시 H2"));
+  }
   for(String id:GroundedExperiment.IDS){
    assertEquals("JAVA",search.card(id).orElseThrow().domain());
    assertEquals("PASS",controller.experiment(id).getBody().status());
   }
-  for(String id:java.util.List.of("M84-COUNT","S62-TX","not-registered","J21-HASH")){
+  for(String id:java.util.List.of("M84-COUNT","S62-DI","not-registered","J21-HASH")){
    assertEquals(404,assertThrows(ResponseStatusException.class,()->controller.experiment(id)).getStatusCode().value());
   }
   verifyNoInteractions(model);
