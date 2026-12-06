@@ -52,6 +52,22 @@ try{
  // Use the actual browser route to validate the persisted review independent of any guessed endpoint.
  await page.getByRole("link",{name:"통합 복습 →"}).click();
  await page.locator("a.task-row").filter({hasText:"기술 면접 자기평가"}).first().waitFor();
+ // Exercise the actual RAG runtime API through the browser with every AI budget set to zero.
+ await page.goto(base+"/learn/#/grounded");
+ const question=page.getByRole("textbox",{name:"공부하고 싶은 질문"});
+ await question.fill("stream 지연 실행");
+ await page.getByRole("button",{name:"공식 근거 검색"}).click();
+ const streamCard=page.locator("section.card").filter({has:page.getByRole("heading",{name:"Stream의 지연 실행",exact:true})});
+ await streamCard.getByRole("button",{name:"실제 동작 검증"}).click();
+ await streamCard.getByText("관찰: before=0, after=2, values=[2]",{exact:true}).waitFor();
+ await page.getByLabel("기술 범위").selectOption("SPRING");
+ if(await page.getByText("관찰: before=0, after=2, values=[2]",{exact:true}).count())throw Error("Stale RAG observation");
+ await question.fill("self-invocation 자기 호출");
+ await page.getByRole("button",{name:"공식 근거 검색"}).click();
+ const proxyCard=page.locator("section.card").filter({has:page.getByRole("heading",{name:"Transactional 프록시와 자기 호출",exact:true})});
+ await proxyCard.getByRole("button",{name:"실제 동작 검증"}).click();
+ await proxyCard.getByText("관찰: external=true, self=false",{exact:true}).waitFor();
+ await page.screenshot({path:path.join(output,"grounded-experiment.png"),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await page.goto(base+"/learn/#/home");
  await page.getByText("오늘의 활동 체크 1/4").waitFor();
