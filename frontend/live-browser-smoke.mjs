@@ -10,7 +10,7 @@ const jar=path.join(root,"target","java-study-coach-0.8.0.jar");
 const server=spawn("java",["-jar",jar,"--server.address=127.0.0.1","--server.port=18081","--spring.datasource.url=jdbc:h2:mem:live-browser;DB_CLOSE_DELAY=-1","--coach.local-ai.enabled=false","--coach.semantic-search.enabled=false","--coach.grader.enabled=false","--coach.mysql-course.enabled=false","--coach.mysql-playground.enabled=false","--coach.ai.global-local-limit=0","--coach.ai.global-cloud-limit=0","--coach.ai.global-embedding-limit=0","--coach.ai.openai.api-key=","--coach.ai.anthropic.api-key="],{cwd:root,stdio:["ignore","pipe","pipe"]});
 let log="";for(const stream of [server.stdout,server.stderr])stream.on("data",d=>{log=(log+d.toString()).slice(-100000)});
 const base="http://127.0.0.1:18081";
-let browser;
+let browser,page;
 try{
  let ready=false;
  for(let i=0;i<120;i++){
@@ -19,10 +19,12 @@ try{
   await new Promise(r=>setTimeout(r,500));
  }
  if(!ready)throw Error("Spring not ready");
+ const entry=await fetch(base+"/learn/");const html=await entry.text();
+ if(!entry.ok||!html.includes("id=\"root\""))throw Error("Unexpected SPA entry: HTTP "+entry.status+" "+html.slice(0,300));
  browser=await chromium.launch({headless:true});
- const page=await browser.newPage({viewport:{width:1440,height:900}});
+ page=await browser.newPage({viewport:{width:1440,height:900}});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
- const failed=[];page.on("response",r=>{if(r.url().startsWith(base+"/api/")&&r.status()>=500)failed.push(r.status()+" "+r.url())});
+ const failed=[];page.on("response",r=>{if(r.url().startsWith(base+"/")&&(r.status()>=500||r.url().includes("/learn/assets/")&&r.status()>=400))failed.push(r.status()+" "+r.url())});
  await page.goto(base+"/learn/#/home");
  await page.getByRole("heading",{name:"오늘의 맞춤 학습 계획"}).waitFor();
  await page.getByLabel("학습 목표").selectOption("deep-numbers");
@@ -66,6 +68,9 @@ try{
  await page.screenshot({path:path.join(output,"home-mobile.png"),fullPage:true});
  if(errors.length||failed.length)throw Error([...errors,...failed].join("\n"));
  console.log("Live browser: actual Spring/H2 daily plan persistence, two-stage interview, unified review and mobile navigation passed.");
+}catch(e){
+ if(page){console.error("Browser location:",page.url(),"visible text:",(await page.locator("body").innerText().catch(()=>"" )).slice(0,1200));await page.screenshot({path:path.join(output,"failure.png"),fullPage:true}).catch(()=>{});}
+ console.error("Spring log tail:",log.slice(-4000));throw e;
 }finally{
  if(browser)await browser.close();
  server.kill("SIGTERM");

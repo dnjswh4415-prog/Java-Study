@@ -27,6 +27,11 @@ class WorkbenchControllerTest {
  @MockitoBean DockerSandbox sandbox;
  String json(Object body)throws Exception{return mapper.writeValueAsString(body);}
  String code()throws Exception{return json(Map.of("code","public class Main {}"));}
+ @Test void nestedWorkbenchEntryForwardsToBuiltIndex()throws Exception{
+  mvc.perform(get("/")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/learn/"));
+  mvc.perform(get("/learn")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/learn/"));
+  mvc.perform(get("/learn/")).andExpect(status().isOk()).andExpect(forwardedUrl("/learn/index.html"));
+ }
  @Test void catalogIsReadableWithoutDockerAndDoesNotLeakPrivateTests()throws Exception{
   mvc.perform(get("/api/workbench/catalog")).andExpect(status().isOk()).andExpect(jsonPath("$.lessons.length()").value(28)).andExpect(jsonPath("$.tasks.length()").value(28)).andExpect(jsonPath("$.tests").doesNotExist()).andExpect(jsonPath("$.tasks[0].suite").doesNotExist());
   assertEquals(100,catalog.publicCatalog().tasks().stream().mapToInt(t->catalog.suite(t.id()).size()).sum());

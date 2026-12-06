@@ -47,6 +47,17 @@ jobs:
           node --test src/test/js/official-evidence.test.cjs
       - name: Java API, migration, and existing regression suite; build React into Spring resources
         run: mvn -B test
+      - name: Real Chromium built-UI smoke (mocked API, no web server)
+        working-directory: frontend
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.53.0
+          npx playwright install --with-deps chromium
+          node browser-smoke.mjs
+      - name: Build executable Spring app for real HTTP browser verification
+        run: mvn -B -DskipTests -Dskip.frontend=true package
+      - name: Live Chromium with real Spring API and disposable H2
+        working-directory: frontend
+        run: node live-browser-smoke.mjs
       - name: Keep retrieval observations
         if: always()
         uses: actions/upload-artifact@v4
@@ -82,17 +93,6 @@ jobs:
           mvn -B dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
           docker build -t java-study-judge:0.6.0 grader-image
           GRADER_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=DockerSandboxSmokeTest,WorkbenchDockerSmokeTest,BlankExamTest test
-      - name: Real Chromium built-UI smoke (mocked API, no web server)
-        working-directory: frontend
-        run: |
-          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.53.0
-          npx playwright install --with-deps chromium
-          node browser-smoke.mjs
-      - name: Build executable Spring app for real HTTP browser verification
-        run: mvn -B -DskipTests -Dskip.frontend=true package
-      - name: Live Chromium with real Spring API and disposable H2
-        working-directory: frontend
-        run: node live-browser-smoke.mjs
       - name: Keep frontend build and verification reports
         if: always()
         uses: actions/upload-artifact@v4
