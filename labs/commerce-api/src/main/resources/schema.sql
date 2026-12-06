@@ -33,3 +33,9 @@ CREATE TABLE IF NOT EXISTS lab_pg_intents (
  amount BIGINT NOT NULL CHECK(amount>0), state VARCHAR(20) NOT NULL CHECK(state IN ('PREPARED','PENDING','DONE')),
  FOREIGN KEY(order_id) REFERENCES lab_orders(id)
 );
+
+CREATE TABLE IF NOT EXISTS lab_pg_refunds (
+ order_id BIGINT PRIMARY KEY, state VARCHAR(20) NOT NULL CHECK(state IN ('PENDING','DONE')),
+ reason VARCHAR(120) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+ FOREIGN KEY(order_id) REFERENCES lab_pg_intents(order_id)
+);

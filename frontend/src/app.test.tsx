@@ -55,7 +55,7 @@ function mockApi(failProgress = false) {
     vi.fn(async (url: string) => {
       if (url.endsWith("/progress") && failProgress)
         return new Response("", { status: 500 });
-      const data = url.endsWith("/catalog")
+      const data = url.endsWith("/daily-learning") ? {day:"2026-12-06",plan:null,marks:[],targets:[],dueReviews:0,focusStats:{completedToday:0,plannedFocusMinutesToday:0,completedLast7Days:0,plannedFocusMinutesLast7Days:0},focusSession:null,budgets:[],activity:[],notice:"자기 기록"} : url.endsWith("/catalog")
         ? { lessons: [lesson], tasks: [task] }
         : url.includes("/drafts/")
           ? { code: "public class Main {}", revision: 0 }
@@ -368,3 +368,5 @@ it("adaptive interview hides references until both answers are submitted",async(
  fireEvent.change(await screen.findByRole("textbox",{name:"면접 답변"}),{target:{value:"첫 답"}});fireEvent.click(screen.getByRole("button",{name:"답변 제출 · 꼬리 질문"}));
  const follow=await screen.findByRole("textbox",{name:"꼬리 질문 답변"});expect(screen.queryByText("숨겨진 참고 답안")).not.toBeInTheDocument();fireEvent.change(follow,{target:{value:"두 번째 답"}});fireEvent.click(screen.getByRole("button",{name:"꼬리 답변 제출 · 해설"}));expect(await screen.findByText("숨겨진 참고 답안")).toBeInTheDocument();expect(await screen.findByRole("button",{name:"AI 면접 답변 검토"})).toBeDisabled();
 });
+
+it("home offers a model-free daily study plan and requires backup consent",async()=>{location.hash="#/home";mockApi();render(<App/>);expect(await screen.findByRole("button",{name:"오늘의 계획 만들기"})).toBeEnabled();expect(screen.getByRole("button",{name:"학습 DB 백업"})).toBeDisabled();});

@@ -31,6 +31,7 @@ import { BlankExam } from "./BlankExam";
 import { ProjectLab } from "./ProjectLab";
 import { ExpertCouncil } from "./ExpertCouncil";
 import { AdaptiveInterview } from "./AdaptiveInterview";
+import { DailyLearning } from "./DailyLearning";
 import "./style.css";
 function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
@@ -159,6 +160,7 @@ export function App() {
                     title="오늘은 어떤 코드를 직접 만들어 볼까요?"
                     text="개념을 읽고 → 직접 작성하고 → 테스트하고 → 다시 꺼내 보기"
                   />
+                  <DailyLearning />
                   <div className="dashboard">
                     <section className="continue-card">
                       <span className="eyebrow">이어서 학습하기</span>

@@ -22,6 +22,8 @@ import static org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE;
 @Component
 public class OllamaClient {
     private final RestClient client;
+    private GlobalAiBudget budget;
+    @org.springframework.beans.factory.annotation.Autowired void setBudget(GlobalAiBudget budget){this.budget=budget;}
     private final boolean enabled;
     private final String model;
     private final AtomicBoolean busy = new AtomicBoolean(false);
@@ -70,7 +72,9 @@ public class OllamaClient {
             throw new ResponseStatusException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,
                     "로컬 모델이 다른 요청을 처리 중입니다.");
         }
+        String ticket=null;ModelReply measured=null;
         try {
+            if(budget!=null)ticket=budget.reserve("OLLAMA","LOCAL");
             Map<String, Object> request = new HashMap<>(Map.of(
                             "model", model,
                             "stream", false,
@@ -93,13 +97,13 @@ public class OllamaClient {
             if (text.isEmpty() || text.length() > (structured ? 8500 : 4000)) {
                 throw new ResponseStatusException(BAD_GATEWAY, "로컬 모델의 텍스트 응답을 사용할 수 없습니다.");
             }
-            return new ModelReply(text,ModelReply.count(response.path("prompt_eval_count")),ModelReply.count(response.path("eval_count")));
+            measured=new ModelReply(text,ModelReply.count(response.path("prompt_eval_count")),ModelReply.count(response.path("eval_count")));return measured;
         } catch (RestClientException ex) {
             // Never leak model server response bodies or any user-provided reasoning.
             throw new ResponseStatusException(SERVICE_UNAVAILABLE,
                     "Ollama 연결 또는 모델 호출에 실패했습니다. 실행 상태와 설치된 모델을 확인해 주세요.");
         } finally {
-            busy.set(false);
+            try{if(budget!=null)budget.finish(ticket,measured);}finally{busy.set(false);}
         }
     }
 }
