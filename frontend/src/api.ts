@@ -71,6 +71,10 @@ export async function api<T>(
       body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (!response.ok && (path.startsWith("/adaptive-interviews") || path.startsWith("/daily-learning") || path.startsWith("/experts/") || path.startsWith("/study-backup"))) {
+    const errors:Record<number,string>={400:"요청 내용과 동의를 확인하세요.",409:"현재 학습 단계 또는 질문이 바뀌었습니다. 기록을 다시 열어 주세요.",429:"요청이 진행 중이거나 일일 AI 예산을 모두 사용했습니다.",503:"선택한 기능의 실행 환경이나 모델 설정을 확인하세요."};
+    throw new Error(errors[response.status] || `학습 요청 실패 (${response.status})`);
+  }
   if (!response.ok && path.startsWith("/grounded/")) {
     const errors:Record<number,string>={400:"질문과 분야를 확인하세요.",409:"자료 버전이 변경됐습니다. 다시 검색하세요.",422:"등록된 근거가 부족해 설명하지 않습니다.",502:"AI 응답의 근거 연결을 검증하지 못했습니다.",503:"로컬 Ollama 실행 상태를 확인하세요."};
     throw new Error(errors[response.status]||`근거 요청 실패 (${response.status})`);

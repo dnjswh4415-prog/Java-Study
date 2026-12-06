@@ -37,6 +37,7 @@ function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
 export function App() {
   const [route, setRoute] = useState(location.hash.slice(2) || "home");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [catalog, setCatalog] = useState<Catalog | null>(null),
     [error, setError] = useState("");
   const [progress, setProgress] = useState<string[] | null>(null),
@@ -65,7 +66,7 @@ export function App() {
       });
   }
   useEffect(() => {
-    const fn = () => setRoute(location.hash.slice(2) || "home");
+    const fn = () => {setRoute(location.hash.slice(2) || "home");setMenuOpen(false);};
     window.addEventListener("hashchange", fn);
     api<Catalog>("/catalog")
       .then(setCatalog)
@@ -76,46 +77,30 @@ export function App() {
   const [view, id] = route.split("/");
   const lesson = catalog?.lessons.find((x) => x.id === id),
     task = catalog?.tasks.find((x) => x.id === Number(id));
-  const nav = [
-    ["home", "오늘의 학습"],
-    ["insights", "내 학습 분석"],
-    ["books", "개념서"],
-    ["spring", "Spring Boot 학습실"],
-    ["mysql", "MySQL 학습실"],
-    ["mysql-lab", "MySQL 자유 실험실"],
-    ["performance", "JVM·동시성 실험"],
-    ["grounded", "공식 근거 학습실"],
-    ["adaptive-path", "나의 학습 경로"],
-    ["practice", "코딩 연습"],
-    ["review", "복습 노트"],
-    ["reviews-all", "통합 복습"],
-    ["retention", "누적 인출 시험"],
-    ["blank-exam", "백지 코딩 시험"],
-    ["project-lab", "실무 프로젝트 검증"],
-    ["experts", "전문가 협력 학습"],
-    ["interview", "개인 맞춤 기술 면접"],
-    ["history", "제출 기록"],
-    ["setup", "채점 설정"],
+  const groups = [
+    {title:"시작",items:[["home","오늘의 학습"],["insights","내 학습 분석"],["adaptive-path","나의 학습 경로"]]},
+    {title:"개념과 구현",items:[["books","개념서"],["spring","Spring Boot 학습실"],["mysql","MySQL 학습실"],["practice","코딩 연습"],["grounded","공식 근거 학습실"]]},
+    {title:"복습과 시험",items:[["reviews-all","통합 복습"],["retention","누적 인출 시험"],["blank-exam","백지 코딩 시험"],["interview","개인 맞춤 기술 면접"],["review","복습 노트"]]},
+    {title:"실무와 AI",items:[["project-lab","실무 프로젝트 검증"],["experts","전문가 협력 학습"],["mysql-lab","MySQL 자유 실험실"],["performance","JVM·동시성 실험"]]},
+    {title:"기록과 설정",items:[["history","제출 기록"],["setup","채점 설정"]]},
   ];
+  const nav = groups.flatMap(g=>g.items);
   return (
     <div className="shell">
-      <a className="skip" href="#content">
+      <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById("content")?.focus();}}>
         본문 바로가기
       </a>
       <aside className="sidebar">
         <a className="brand" href="#/home">
           J / 자바노트<small>LEARNING WORKBENCH</small>
         </a>
-        <nav aria-label="주 메뉴">
-          {nav.map(([key, label]) => (
-            <a
-              key={key}
-              href={"#/" + key}
-              aria-current={view === key ? "page" : undefined}
-            >
-              {label}
-            </a>
-          ))}
+        <button className="nav-toggle" aria-controls="study-nav" aria-expanded={menuOpen} onClick={()=>setMenuOpen(x=>!x)}>{menuOpen?"학습 메뉴 닫기":"학습 메뉴 열기"}</button>
+        <nav id="study-nav" aria-label="주 메뉴" className={menuOpen?"is-open":""}>
+          {groups.map(g=><section className="nav-group" key={g.title} aria-label={g.title}>
+            <h2>{g.title}</h2>
+            {g.items.map(([key,label])=><a key={key} href={"#/"+key} onClick={()=>setMenuOpen(false)} aria-current={view===key?"page":undefined}>{label}</a>)}
+          </section>)}
+          <a className="mobile-focus-link" href="/focus.html">집중 타이머</a>
         </nav>
         <div className="sidebar-bottom">
           <p>
@@ -123,7 +108,8 @@ export function App() {
             <br />
             읽고, 작성하고, 다시 보기
           </p>
-          <a href="/java-course.html">Java 심화 학습실 ↗</a>
+          <a href="/focus.html">집중 타이머 ↗</a><br />
+          <a href="/java-course.html">기존 Java 심화 학습실 ↗</a>
           <br />
           <a href="/study-hub.html">기존 객관식·인출 기록 ↗</a>
           <br />

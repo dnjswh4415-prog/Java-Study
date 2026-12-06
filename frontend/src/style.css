@@ -549,3 +549,36 @@ footer {
 .insight-home{margin-bottom:1.5rem}.insight-recommendations,.insight-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:1rem 0 1.5rem}.insight-recommendations .card{display:flex;flex-direction:column;align-items:flex-start}.insight-recommendations .button{margin-top:auto}.insight-counts .card{display:grid;gap:.4rem;padding:16px}.insight-counts strong{font-size:1.65rem}.insight-counts span{font-size:.83rem}.insight-filters{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.insight-filters select{font:inherit;max-width:100%;padding:6px;border:1px solid #ced5e7;border-radius:6px;background:white}.insight-concepts{display:grid;gap:10px}.insight-concepts details{padding:15px 20px}.insight-concepts summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}.insight-concepts summary strong,.insight-concepts summary small{display:block}.insight-concepts summary small{color:#63718b}.insight-concepts h4,.insight-modes h4{margin:.6rem 0 .2rem}.insight-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}.insight-modes section{background:#f3f5fa;padding:10px;border-radius:8px}.insight-modes p{margin:.2rem 0;font-size:.85rem}.insight-concepts p{white-space:pre-wrap}
 
 .spring-course .spring-intro{margin-bottom:1rem}.spring-reader{margin-top:1rem}.spring-reader fieldset{border:1px solid #dce1e6;border-radius:8px;padding:12px;margin:0 0 12px;min-width:0}.spring-reader label{display:block;margin:.45rem 0}.spring-reader .card{margin-top:1rem}.spring-reader p{white-space:pre-wrap}
+
+/* Shared workbench layout: grouped, scrollable navigation and consistent native controls. */
+:root{--line:#e0e6f0;--ink:#273148;--muted:#63718b;--accent:#5261bc;--radius:12px}
+.sidebar{width:238px;padding:24px 16px;overflow-y:auto;overscroll-behavior:contain}
+.sidebar .brand{flex-shrink:0;padding:0 6px}
+.sidebar nav{display:grid;gap:14px;margin-top:24px;min-width:0}
+.nav-group{display:grid;gap:2px;min-width:0}
+.nav-group h2{margin:0 10px 3px;font-size:11px;font-weight:750;color:var(--muted);letter-spacing:.025em}
+.nav-group a{display:block;white-space:normal;padding:7px 10px;line-height:1.55}
+.sidebar-bottom{margin-top:20px;padding:12px 6px;border-top:1px solid var(--line);flex-shrink:0}
+.nav-toggle,.mobile-focus-link{display:none}
+main .card{min-width:0;overflow-wrap:anywhere}
+main select,main textarea,main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){max-width:100%;font:inherit;color:var(--ink);border:1px solid #cdd6e8;border-radius:8px;padding:8px 10px;background:#fff}
+main textarea{width:100%;resize:vertical;min-height:80px}
+main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;outline-offset:2px}
+.spring-course,.daily-learning{min-width:0}
+.spring-course>h1{margin-top:0}
+.spring-course>.card+.card{margin-top:16px}
+.spring-course label,.daily-learning label{display:block;margin:10px 0;line-height:1.65}
+.spring-course label select,.daily-learning label select{display:block;width:100%;max-width:640px;margin-top:4px}
+.spring-course article+.card,.spring-course article+article{margin-top:12px}
+.daily-learning{margin:0 0 24px}
+.daily-learning>h2{margin-top:0;font-size:22px}
+.daily-learning progress{display:block;width:100%;height:12px;accent-color:var(--accent);margin:8px 0 18px}
+.daily-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 20px}
+.daily-steps .card{background:#f8f9fc;padding:16px}
+.daily-steps h4{margin:0 0 8px;color:var(--ink)}
+.daily-steps p{font-size:14px;margin:8px 0}
+.daily-learning details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.daily-learning details>summary{font-size:15px;color:var(--ink)}
+.daily-learning button,.spring-course button{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:1100px){.sidebar{width:205px}.daily-steps{grid-template-columns:1fr}}
+@media(max-width:700px){.sidebar{height:auto;width:100%;padding:14px 18px;overflow:visible;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.nav-toggle{display:block;font-size:12px;min-height:40px}.sidebar nav{display:none;grid-column:1/-1;max-height:60vh;overflow-y:auto;margin-top:5px;padding:6px 0;border-top:1px solid var(--line)}.sidebar nav.is-open{display:grid}.mobile-focus-link{display:block}.sidebar-bottom{display:none}.sidebar .brand{padding:0}.daily-steps{grid-template-columns:1fr}.daily-learning,.spring-course>.card{padding:16px}header .badge{white-space:nowrap}header strong{min-width:0;overflow-wrap:anywhere}}
