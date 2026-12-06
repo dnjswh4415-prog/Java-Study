@@ -1,7 +1,7 @@
 // Real browser + real Spring HTTP + a disposable H2 DB. No AI or external payments.
 import {chromium} from "playwright";
 import {spawn} from "node:child_process";
-import {mkdir,writeFile,readFile} from "node:fs/promises";
+import {mkdir,writeFile} from "node:fs/promises";
 import path from "node:path";
 const root=path.resolve("..");
 const output=path.join(root,"target","live-browser-check");
@@ -47,7 +47,7 @@ try{
  await page.getByRole("heading",{name:"면접 완료"}).waitFor();
  // Use the actual browser route to validate the persisted review independent of any guessed endpoint.
  await page.getByRole("link",{name:"통합 복습 →"}).click();
- await page.getByText(/기술 면접 자기평가/).first().waitFor();
+ await page.locator("a.task-row").filter({hasText:"기술 면접 자기평가"}).first().waitFor();
  await page.setViewportSize({width:390,height:844});
  await page.goto(base+"/learn/#/home");
  await page.getByText("오늘의 활동 체크 1/4").waitFor();
@@ -57,8 +57,9 @@ try{
  await page.getByRole("button",{name:"학습 메뉴 열기"}).waitFor();
  for(const route of ["home","insights","books","spring","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
   await page.goto(base+"/learn/#/"+route);
-  await page.locator("main").waitFor();
-  await page.waitForFunction(()=>!document.querySelector("main")?.textContent?.includes("학습 자료를 불러오는 중"));
+  await page.locator('nav a[aria-current="page"][href="#/'+route+'"]').waitFor({state:"attached"});
+  await page.locator("main").getByRole("heading").first().waitFor();
+  await page.waitForLoadState("networkidle");
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile overflow: "+route);
  }
  await page.goto(base+"/learn/#/home");await page.getByText("오늘의 활동 체크 1/4").waitFor();

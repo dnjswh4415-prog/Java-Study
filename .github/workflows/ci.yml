@@ -31,7 +31,7 @@ jobs:
       - name: Audit V3 evaluation contracts (no model calls)
         run: python -m unittest discover -s scripts/verification/tests -p "test_*.py" -v
       - name: Check local evaluation script syntax
-        run: python -m py_compile scripts/verification/check_hybrid_local.py scripts/verification/check_grounded_local.py scripts/verification/check_local_environment.py scripts/verification/check_commerce_project.py scripts/verification/check_expert_local.py scripts/verification/restore_study_backup.py
+        run: python -m py_compile scripts/verification/check_hybrid_local.py scripts/verification/check_grounded_local.py scripts/verification/check_local_environment.py scripts/verification/check_commerce_project.py scripts/verification/check_expert_local.py scripts/verification/restore_study_backup.py scripts/verification/check_release_local.py
       - name: Check existing JavaScript
         run: |
           node --check focus-extension/domain.js
