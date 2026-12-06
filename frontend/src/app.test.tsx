@@ -507,3 +507,21 @@ it("grades editorial counterexamples only after a learner submits and never call
  fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"SPRING"}});
  expect(screen.queryByText("오답 · 근거와 모순")).not.toBeInTheDocument();
 });
+
+
+it("requires a transfer prediction and links to the matching RAG question without automatic AI",async()=>{
+ location.hash="#/books/string-value";mockApi();render(<App/>);
+ expect(await screen.findByRole("heading",{name:"실무 적용 미니 사례"})).toBeInTheDocument();
+ const input=screen.getByLabelText("예상 결과와 검증 방법 (임시)");
+ const button=screen.getByRole("button",{name:"예측과 검증 기준 비교"});
+ expect(button).toBeDisabled();
+ expect(screen.queryByRole("heading",{name:"기대 결과",exact:true})).not.toBeInTheDocument();
+ fireEvent.change(input,{target:{value:"PAID만 승인 경로로 처리하고 파싱된 상태로 테스트한다."}});
+ fireEvent.click(button);
+ expect(screen.getByRole("heading",{name:"기대 결과",exact:true})).toBeInTheDocument();
+ expect(screen.getByRole("heading",{name:"검증 기준",exact:true})).toBeInTheDocument();
+ fireEvent.change(input,{target:{value:"수정한 예상"}});
+ expect(screen.queryByRole("heading",{name:"기대 결과",exact:true})).not.toBeInTheDocument();
+ const link=screen.getByRole("link",{name:/관련 공식 근거·실험 검색 준비/});
+ expect(link.getAttribute("href")).toBe("#/grounded/JAVA/"+encodeURIComponent("문자열 비교"));
+});
