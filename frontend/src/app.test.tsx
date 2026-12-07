@@ -515,13 +515,13 @@ it("requires a transfer prediction and links to the matching RAG question withou
  const input=screen.getByLabelText("예상 결과와 검증 방법 (임시)");
  const button=screen.getByRole("button",{name:"예측과 검증 기준 비교"});
  expect(button).toBeDisabled();
- expect(screen.queryByRole("heading",{name:"기대 결과",exact:true})).not.toBeInTheDocument();
+ expect(screen.queryByRole("heading",{name:"기대 결과"})).not.toBeInTheDocument();
  fireEvent.change(input,{target:{value:"PAID만 승인 경로로 처리하고 파싱된 상태로 테스트한다."}});
  fireEvent.click(button);
- expect(screen.getByRole("heading",{name:"기대 결과",exact:true})).toBeInTheDocument();
- expect(screen.getByRole("heading",{name:"검증 기준",exact:true})).toBeInTheDocument();
+ expect(screen.getByRole("heading",{name:"기대 결과"})).toBeInTheDocument();
+ expect(screen.getByRole("heading",{name:"검증 기준"})).toBeInTheDocument();
  fireEvent.change(input,{target:{value:"수정한 예상"}});
- expect(screen.queryByRole("heading",{name:"기대 결과",exact:true})).not.toBeInTheDocument();
+ expect(screen.queryByRole("heading",{name:"기대 결과"})).not.toBeInTheDocument();
  const link=screen.getByRole("link",{name:/관련 공식 근거·실험 검색 준비/});
  expect(link.getAttribute("href")).toBe("#/grounded/JAVA/"+encodeURIComponent("문자열 비교"));
 });
