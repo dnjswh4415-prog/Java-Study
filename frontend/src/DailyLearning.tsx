@@ -3,6 +3,7 @@ import {api} from "./api";
 import {LongTermCurriculum} from "./LongTermCurriculum";
 import {CurriculumHistory} from "./CurriculumHistory";
 import {LearningOutcomes} from "./LearningOutcomes";
+import {LearningEvidence} from "./LearningEvidence";
 type Step={id:string;kind:string;title:string;href:string;minutes:number;reason:string};
 type Plan={day:string;minutes:number;targetId:string;targetTitle:string;learningStatus:string;steps:Step[]};
 type Pool={pool:string;limit:number;used:number;remaining:number;reportedInputTokens:number;reportedOutputTokens:number;inputMeasuredCalls:number;outputMeasuredCalls:number};
@@ -20,6 +21,7 @@ export function DailyLearning(){
  <LongTermCurriculum targets={data.targets} disabled={busy} onTodayTarget={plan?undefined:setTarget}/>
  <CurriculumHistory today={data.day} disabled={busy}/>
  <LearningOutcomes disabled={busy}/>
+ <LearningEvidence disabled={busy}/>
  <h3>집중 학습</h3><p>{data.focusSession?"진행 중: "+data.focusSession.goal+" · "+data.focusSession.state:"현재 진행 중인 집중 세션 없음"}</p><a href="/focus.html">집중 타이머·사이트 차단 설정 →</a><p>오늘 완료 세션 {data.focusStats.completedToday}회 · 계획된 집중 {data.focusStats.plannedFocusMinutesToday}분 · 최근 7일 {data.focusStats.plannedFocusMinutesLast7Days}분</p><p>타이머 완료 기록은 실제 집중을 측정하지 않습니다. 확장 프로그램은 별도 설치 및 동의가 필요합니다.</p>
  <h3>최근 7일 활동 체크</h3><div style={{display:"flex",gap:8,alignItems:"end",height:100}}>{Array.from({length:7},(_,i)=>{const d=new Date(data.day+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-6+i);const date=d.toISOString().slice(0,10);const n=data.activity.find(x=>x.day===date)?.markedSteps||0;return <div key={date} style={{flex:1,textAlign:"center"}}><small>{n}회</small><div style={{height:Math.max(3,n*14),background:"#0d9488",borderRadius:4}}/><small>{date.slice(5)}</small></div>;})}</div>
  <details><summary>통합 AI 사용량</summary>{data.budgets.map(p=><p key={p.pool}>{p.pool} · {p.used}/{p.limit}회 · 보고된 토큰 입력 {p.inputMeasuredCalls?p.reportedInputTokens:"미측정"} / 출력 {p.outputMeasuredCalls?p.reportedOutputTokens:"미측정"} ({p.inputMeasuredCalls}/{p.used}회 입력 집계)</p>)}<p>비용 또는 실제 모든 토큰 사용량이 아닙니다. 기능별 한도도 유지됩니다.</p><button disabled={busy} onClick={()=>action(refresh)}>기록 새로고침</button></details><details open><summary>학습 기록 백업</summary><p>로컬 H2의 학습 답안 및 기록을 일관된 ZIP으로 저장합니다. 복구는 새 폴더로만 진행하세요.</p><label><input type="checkbox" checked={backupConsent} disabled={busy} onChange={e=>setBackupConsent(e.target.checked)}/> 개인 학습 기록이 포함된 로컬 파일 생성 동의</label><button disabled={!backupConsent||busy} onClick={createBackup}>학습 DB 백업</button>{backup&&<p role="status">{backup.directory} · {backup.bytes} bytes · {backup.notice}</p>}</details><p>{data.notice}</p></>}</section>;
