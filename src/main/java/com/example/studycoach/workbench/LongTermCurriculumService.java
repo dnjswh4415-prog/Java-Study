@@ -13,8 +13,9 @@ public class LongTermCurriculumService {
  private final AdaptivePathService paths;
  private final UnifiedReviewService reviews;
  private final WorkbenchCatalog catalog;
- public LongTermCurriculumService(AdaptivePathService paths,UnifiedReviewService reviews,WorkbenchCatalog catalog){
-  this.paths=paths;this.reviews=reviews;this.catalog=catalog;
+ private final RetentionService retention;
+ public LongTermCurriculumService(AdaptivePathService paths,UnifiedReviewService reviews,WorkbenchCatalog catalog,RetentionService retention){
+  this.paths=paths;this.reviews=reviews;this.catalog=catalog;this.retention=retention;
  }
  @Transactional(readOnly=true)
  public Roadmap preview(String target,int days,int minutes){return preview(target,days,minutes,false);}
@@ -35,7 +36,9 @@ public class LongTermCurriculumService {
   var remaining=path.steps().stream().filter(s->!deferredIds.contains(s.id())).toList();
   var practice=new HashMap<String,String>();
   for(var task:catalog.publicCatalog().tasks())practice.putIfAbsent(task.lessonId(),"#/practice/"+task.id());
-  return schedule(LocalDate.now(),selected,remaining,reviews.reviews(),practice,days,minutes,deferred);
+  var schedules=retention.schedules();var lapses=new HashMap<String,Integer>();
+  for(var card:retention.cards()){var observed=schedules.get(card.id());if(observed!=null)lapses.merge(card.nodeId(),observed.lapses(),Integer::sum);}
+  return schedule(LocalDate.now(),selected,remaining,reviews.reviews(),practice,days,minutes,deferred,lapses);
  }
  static void validateBudget(int days,int minutes){
   if(!Set.of(7,14,28).contains(days)||minutes<30||minutes>120||minutes%15!=0)
@@ -48,6 +51,11 @@ public class LongTermCurriculumService {
  static Roadmap schedule(LocalDate start,AdaptivePathService.Target target,List<AdaptivePathService.Step> path,
                          List<UnifiedReviewService.Entry> reviews,Map<String,String> practice,int days,int minutes,
                          List<AdaptivePathService.Step> deferred){
+  return schedule(start,target,path,reviews,practice,days,minutes,deferred,Map.of());
+ }
+ static Roadmap schedule(LocalDate start,AdaptivePathService.Target target,List<AdaptivePathService.Step> path,
+                         List<UnifiedReviewService.Entry> reviews,Map<String,String> practice,int days,int minutes,
+                         List<AdaptivePathService.Step> deferred,Map<String,Integer> lapses){
   validateBudget(days,minutes);
   // Same route may represent multiple retention cards. Count them separately; allocate one session estimate per record.
   var pending=new ArrayList<>(reviews);
@@ -74,14 +82,15 @@ public class LongTermCurriculumService {
     scheduledNodes.add(step.id());nodeId=step.id();
     int remaining=minutes-allotted;
     boolean weakness=step.status().equals("REVISIT");
-    int concept=weakness?Math.max(5,remaining/3):remaining/2,exercise=remaining-concept;
+    boolean recurring=weakness&&lapses.getOrDefault(step.id(),0)>=2;
+    int concept=recurring?Math.max(5,remaining/4):weakness?Math.max(5,remaining/3):remaining/2,exercise=remaining-concept;
     activities.add(new Activity("CONCEPT",step.id(),step.title(),step.href(),concept,
       "현재 관찰: "+step.status()+" · "+step.why()));
     String exerciseHref=practice.getOrDefault(step.id(),step.href());
     if(Set.of("REVISIT","DUE","ONE_MODE").contains(step.status())&&step.next()!=null)
      exerciseHref=step.next().href();
     activities.add(new Activity("PRACTICE",step.id(),step.title(),exerciseHref,exercise,
-      (weakness?"현재 실패 신호가 있어 실습 시간을 늘립니다. ":"")+(step.next()==null?"직접 구현 및 반례 검증":step.next().reason())+" · "+step.application()));
+      (recurring?"인출 일정의 누적 lapse 2회 이상 및 현재 실패 신호로 집중 재학습합니다. ":weakness?"현재 실패 신호가 있어 실습 시간을 늘립니다. ":"")+(step.next()==null?"직접 구현 및 반례 검증":step.next().reason())+" · "+step.application()));
     allotted+=remaining;
    }else if(i>0&&i%3==0){
     int remaining=minutes-allotted;
