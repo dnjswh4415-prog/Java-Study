@@ -27,7 +27,7 @@ try{
  const failed=[];page.on("response",r=>{if(r.url().startsWith(base+"/")&&(r.status()>=500||r.url().includes("/learn/assets/")&&r.status()>=400))failed.push(r.status()+" "+r.url())});
  await page.goto(base+"/learn/#/home");
  await page.getByRole("heading",{name:"오늘의 맞춤 학습 계획"}).waitFor();
- await page.getByLabel("학습 목표").selectOption("deep-numbers");
+ await page.getByLabel("학습 목표",{exact:true}).selectOption("deep-numbers");
  await page.getByRole("button",{name:"오늘의 계획 만들기"}).click();
  await page.getByText("오늘의 활동 체크 0/4").waitFor();
  // The checkbox is controlled by an asynchronous persisted response. Click and wait for the saved count, then assert state.
@@ -36,6 +36,16 @@ try{
  if(!await page.getByRole("checkbox",{name:"활동 완료 (직접 표시)"}).first().isChecked())throw Error("Saved checkbox did not reflect persisted state");
  await page.reload();
  await page.getByText("오늘의 활동 체크 1/4").waitFor();
+ await page.getByRole("button",{name:"장기 계획 계산 / 갱신",exact:true}).click();
+ await page.getByRole("button",{name:"현재 기록으로 장기 목표 저장",exact:true}).click();
+ await page.getByText("장기 계획 저장 완료.",{exact:false}).waitFor();
+ await page.getByRole("button",{name:"저장된 계획 조회",exact:true}).click();
+ const savedSelector=page.getByLabel("계획 버전 선택");
+ await savedSelector.locator("option").nth(1).waitFor({state:"attached"});
+ await savedSelector.selectOption({index:1});
+ await page.getByText(/활동 표시 0\//).waitFor();
+ await page.getByRole("button",{name:"성과 비교 조회",exact:true}).click();
+ await page.getByText("공통 문항 없음 · 변화 미측정").first().waitFor();
  await page.screenshot({path:path.join(output,"home-desktop.png"),fullPage:true});
  await page.goto(base+"/learn/#/interview/deep-numbers");
  await page.getByRole("button",{name:"기술 면접 시작"}).click();
