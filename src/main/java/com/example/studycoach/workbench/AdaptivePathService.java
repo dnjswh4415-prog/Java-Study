@@ -114,9 +114,10 @@ public class AdaptivePathService {
   return buildPlan(target,depth,skipConfirmed);
  }
  // The long-term planner needs the full prerequisite closure, not the interactive BFS depth cap.
- Plan fullPlan(String target){
+ Plan fullPlan(String target){return fullPlan(target,false);}
+ Plan fullPlan(String target,boolean skipObserved){
   if(!graph.containsKey(target))throw new ResponseStatusException(NOT_FOUND,"학습 단원 없음");
-  return buildPlan(target,graph.size(),false);
+  return buildPlan(target,graph.size(),skipObserved);
  }
  private Plan buildPlan(String target,int depth,boolean skipConfirmed){
   var dashboard=insights.dashboard();var records=records(dashboard);
