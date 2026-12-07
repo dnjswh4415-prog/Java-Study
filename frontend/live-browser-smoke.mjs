@@ -36,6 +36,7 @@ try{
  if(!await page.getByRole("checkbox",{name:"활동 완료 (직접 표시)"}).first().isChecked())throw Error("Saved checkbox did not reflect persisted state");
  await page.reload();
  await page.getByText("오늘의 활동 체크 1/4").waitFor();
+ await page.getByText("장기 계획 및 이력",{exact:true}).click();
  await page.getByRole("button",{name:"장기 계획 계산 / 갱신",exact:true}).click();
  await page.getByRole("button",{name:"현재 기록으로 장기 목표 저장",exact:true}).click();
  await page.getByText("장기 계획 저장 완료.",{exact:false}).waitFor();
@@ -44,9 +45,16 @@ try{
  await savedSelector.locator("option").nth(1).waitFor({state:"attached"});
  await savedSelector.selectOption({index:1});
  await page.getByText(/활동 표시 0\//).waitFor();
+ await page.getByText("학습 성과 및 근거 분석",{exact:true}).click();
  await page.getByRole("button",{name:"성과 비교 조회",exact:true}).click();
  await page.getByText("공통 문항 없음 · 변화 미측정").first().waitFor();
  await page.screenshot({path:path.join(output,"home-desktop.png"),fullPage:true});
+ await page.getByRole("link",{name:"다음 학습 시작 →",exact:true}).click();
+ await page.getByRole("button",{name:"오늘의 학습 이어가기",exact:true}).click();
+ await page.getByRole("button",{name:"현재 계획 활동 완료 표시",exact:true}).click();
+ await page.getByText(/활동 표시 2\/4/).waitFor();
+ await page.getByRole("link",{name:"오늘 계획으로 돌아가기",exact:true}).click();
+ await page.getByText("오늘의 활동 체크 2/4").waitFor();
  await page.goto(base+"/learn/#/interview/deep-numbers");
  await page.getByRole("button",{name:"기술 면접 시작"}).click();
  await page.getByRole("textbox",{name:"면접 답변"}).fill("정수 연산은 표현 범위와 연산 타입을 확인해야 합니다.");
