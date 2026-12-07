@@ -617,3 +617,31 @@ it("sends structured review only after consent and keeps model verdict explicitl
  const calls=fetcher.mock.calls.filter(([url])=>url.endsWith("/experts/run"));
  expect(calls).toHaveLength(1);expect(JSON.parse(String(calls[0][1]?.body)).structuredReview).toBe(true);
 });
+
+
+it("never starts activity measurement until explicit consent and target selection",async()=>{
+ location.hash="#/home";
+ const dashboard={day:"2026-12-07",plan:null,marks:[],targets:[],dueReviews:0,focusStats:{completedToday:0,plannedFocusMinutesToday:0,completedLast7Days:0,plannedFocusMinutesLast7Days:0},focusSession:null,budgets:[],activity:[],notice:"기록"};
+ const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/study-activity")&&opts?.method==="POST"?{id:"test-session",nodeId:"deep-numbers"}:url.endsWith("/adaptive-path")?{targets:[{id:"deep-numbers",title:"수치 연산"}]}:url.endsWith("/daily-learning")?dashboard:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ expect(fetcher.mock.calls.filter(([u])=>u.includes("/study-activity"))).toHaveLength(0);
+ const button=await screen.findByText("동의하고 활동 시간 측정 시작");expect(button).toBeDisabled();
+ fireEvent.click(screen.getByText("측정 목표 불러오기"));
+ fireEvent.change(await screen.findByLabelText("시간 측정 목표"),{target:{value:"deep-numbers"}});
+ fireEvent.click(button);
+ const stop=await screen.findByRole("button",{name:"활동 시간 측정 종료"});
+ fireEvent.click(stop);
+ await waitFor(()=>expect(fetcher.mock.calls.filter(([u,o])=>u.endsWith("/study-activity/test-session")&&o?.method==="DELETE")).toHaveLength(1));
+ expect(fetcher.mock.calls.filter(([u,o])=>u.endsWith("/study-activity")&&o?.method==="POST")).toHaveLength(1);
+});
+it("displays delayed examination availability without exposing a future question",async()=>{
+ location.hash="#/blank-exam";
+ const tasks=[{id:"stock",title:"기초 재고 시험",nodeId:"deep-invariants",description:"Main 작성",sampleInput:"5",sampleOutput:"5",total:5}];
+ const rows=[{id:"future",baselineId:"stock",delayDays:30,dueAt:"2027-01-06T12:00:00",state:"WAITING",baseline:{passed:5,total:5,assistance:"UNKNOWN",createdAt:"2026-12-07"},firstAttempt:null,question:null}];
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/blank-exam/followups")?rows:url.endsWith("/blank-exam")?{enabled:true,tasks}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.click(await screen.findByRole("button",{name:"후속 시험 일정 조회"}));
+ expect(await screen.findByText(/기한 대기/)).toBeInTheDocument();
+ expect(screen.queryByLabelText("후속 시험 백지 코드")).not.toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"후속 시험 첫 제출 저장"})).not.toBeInTheDocument();
+});
