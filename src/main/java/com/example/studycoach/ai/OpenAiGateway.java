@@ -32,6 +32,8 @@ public class OpenAiGateway implements AgentGateway {
                 .requestFactory(factory).build();
     }
 
+    public String model(){return model;}
+
     @Override public boolean ready() { return !apiKey.isBlank() && !model.isBlank(); }
 
     @Override public String respond(String instructions, String prompt) {return respondWithUsage(instructions,prompt).text();}
