@@ -41,34 +41,34 @@
     "delay": 30,
     "task": {
       "id": "reserve-two-30",
-      "title": "두 창고의 순차 출고",
+      "title": "창고 간 이동 후 출고",
       "nodeId": "deep-invariants",
-      "description": "두 창고의 초기 재고 A B와 요청 X Y (0~100000). X,Y 모두 양수이며 A>=X, B>=Y이면 두 창고를 각각 차감해 OK A-X B-Y를 출력한다. 아니면 둘 다 변경하지 않고 REJECT A B를 출력한다.",
-      "sampleInput": "5 7 2 3\n",
-      "sampleOutput": "OK 3 4",
+      "description": "두 창고의 초기 재고 A B와 이동 수량 X, 출고 수량 Y(0~100000). 먼저 A에서 B로 X개를 이동하고 B에서 Y개를 출고한다. X,Y가 양수이고 A>=X 및 B+X>=Y이면 OK A-X B+X-Y를 출력한다. 그렇지 않으면 두 재고를 변경하지 않고 REJECT A B를 출력한다.",
+      "sampleInput": "5 2 3 4\n",
+      "sampleOutput": "OK 2 1",
       "cases": [
         [
-          "5 7 2 3\n",
-          "OK 3 4"
+          "5 2 3 4\n",
+          "OK 2 1"
         ],
         [
-          "5 7 2 8\n",
-          "REJECT 5 7"
+          "5 2 3 6\n",
+          "REJECT 5 2"
         ],
         [
-          "5 7 0 3\n",
-          "REJECT 5 7"
+          "5 2 6 1\n",
+          "REJECT 5 2"
         ],
         [
-          "5 7 5 7\n",
+          "5 2 0 1\n",
+          "REJECT 5 2"
+        ],
+        [
+          "5 0 5 5\n",
           "OK 0 0"
-        ],
-        [
-          "0 7 1 1\n",
-          "REJECT 0 7"
         ]
       ],
-      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);int a=s.nextInt(),b=s.nextInt(),x=s.nextInt(),y=s.nextInt();System.out.println(x>0&&y>0&&x<=a&&y<=b?\"OK \"+(a-x)+\" \"+(b-y):\"REJECT \"+a+\" \"+b);}}",
+      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);int a=s.nextInt(),b=s.nextInt(),x=s.nextInt(),y=s.nextInt();System.out.println(x>0&&y>0&&x<=a&&y<=b+x?\"OK \"+(a-x)+\" \"+(b+x-y):\"REJECT \"+a+\" \"+b);}}",
       "revision": "delayed-v1",
       "total": 5
     }
@@ -226,22 +226,22 @@
     "delay": 7,
     "task": {
       "id": "parse-limit-7",
-      "title": "수량 한도 오류 분리",
+      "title": "묶음 배송 수량 검사",
       "nodeId": "parse-exception",
-      "description": "한 줄의 문자열을 Integer.parseInt로 읽는다. 1~500이면 OK 값, 정수지만 범위 밖이면 RANGE, 파싱 실패면 FORMAT. 공백 제거 금지.",
-      "sampleInput": "500\n",
-      "sampleOutput": "OK 500",
+      "description": "한 줄의 문자열을 공백 제거 없이 Integer.parseInt로 읽는다. 파싱 실패는 FORMAT, 정수지만 1~500 밖이면 RANGE, 범위 안이지만 5의 배수가 아니면 PACK, 나머지는 OK와 묶음 개수(수량/5)를 출력한다.",
+      "sampleInput": "25\n",
+      "sampleOutput": "OK 5",
       "cases": [
         [
-          "500\n",
-          "OK 500"
+          "25\n",
+          "OK 5"
         ],
         [
           "501\n",
           "RANGE"
         ],
         [
-          " 1\n",
+          " 5\n",
           "FORMAT"
         ],
         [
@@ -249,11 +249,11 @@
           "FORMAT"
         ],
         [
-          "-1\n",
-          "RANGE"
+          "7\n",
+          "PACK"
         ]
       ],
-      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);String line=s.nextLine();try{int x=Integer.parseInt(line);System.out.println(x>=1&&x<=500?\"OK \"+x:\"RANGE\");}catch(NumberFormatException e){System.out.println(\"FORMAT\");}}}",
+      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);try{int x=Integer.parseInt(s.nextLine());System.out.println(x<1||x>500?\"RANGE\":x%5!=0?\"PACK\":\"OK \"+(x/5));}catch(NumberFormatException e){System.out.println(\"FORMAT\");}}}",
       "revision": "delayed-v1",
       "total": 5
     }
