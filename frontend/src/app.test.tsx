@@ -525,3 +525,24 @@ it("requires a transfer prediction and links to the matching RAG question withou
  const link=screen.getByRole("link",{name:/관련 공식 근거·실험 검색 준비/});
  expect(link.getAttribute("href")).toBe("#/grounded/JAVA/"+encodeURIComponent("문자열 비교"));
 });
+
+
+it("previews a long-term curriculum only on request and selects the first prerequisite without saving a plan",async()=>{
+ location.hash="#/home";
+ const target={id:"string-value",title:"문자열",domain:"JAVA",status:"UNOBSERVED"};
+ const activity={kind:"CONCEPT",nodeId:target.id,title:target.title,href:"#/books/string-value",minutes:60,reason:"기초부터"};
+ const roadmap={asOf:"2026-12-07",targetId:target.id,targetTitle:target.title,days:14,dailyMinutes:60,totalNodes:2,scheduledNodes:1,scheduledReviewRecords:0,remainingReviewRecords:1,remainingNodes:[{id:"later",title:"미배치 단원",status:"UNOBSERVED"}],calendar:[{date:"2026-12-07",nodeId:target.id,plannedMinutes:60,activities:[activity]}],notice:"예상 계획"};
+ const dashboard={day:"2026-12-07",plan:null,marks:[],targets:[target],dueReviews:0,focusStats:{completedToday:0,plannedFocusMinutesToday:0,completedLast7Days:0,plannedFocusMinutesLast7Days:0},focusSession:null,budgets:[],activity:[],notice:"자기 기록"};
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(url.includes("/long-term-curriculum?")?roadmap:url.endsWith("/daily-learning")?dashboard:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const btn=await screen.findByRole("button",{name:"장기 계획 계산 / 갱신"});
+ expect(fetcher.mock.calls.filter(([url])=>url.includes("/long-term-curriculum?"))).toHaveLength(0);
+ fireEvent.click(btn);
+ expect(await screen.findByText(/단원 배치 1\/2/)).toBeInTheDocument();
+ fireEvent.click(screen.getByRole("button",{name:"첫 단원을 오늘의 목표로 선택"}));
+ expect(screen.getByLabelText("학습 목표")).toHaveValue("string-value");
+ expect(fetcher.mock.calls.filter(([url,options])=>url.endsWith("/daily-learning")&&options?.method==="POST")).toHaveLength(0);
+ expect(fetcher.mock.calls.filter(([url])=>/\/grounded\/(explain|check-claims)/.test(url))).toHaveLength(0);
+ fireEvent.change(screen.getByLabelText("장기 학습 기간"),{target:{value:"7"}});
+ expect(screen.queryByText(/단원 배치 1\/2/)).not.toBeInTheDocument();
+});
