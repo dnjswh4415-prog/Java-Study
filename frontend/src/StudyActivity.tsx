@@ -26,9 +26,9 @@ export function StudyActivity({view}:{view:string}){
    finally{pending=false;}
   };
   for(const event of ["pointerdown","keydown","wheel","touchstart"])window.addEventListener(event,interact,{passive:true});
-  window.addEventListener("blur",interrupt);document.addEventListener("visibilitychange",interrupt);
+  window.addEventListener("blur",interrupt);window.addEventListener("hashchange",interrupt);document.addEventListener("visibilitychange",interrupt);
   const timer=window.setInterval(pulse,15_000);
-  return()=>{closed=true;window.clearInterval(timer);for(const event of ["pointerdown","keydown","wheel","touchstart"])window.removeEventListener(event,interact);window.removeEventListener("blur",interrupt);document.removeEventListener("visibilitychange",interrupt);};
+  return()=>{closed=true;window.clearInterval(timer);for(const event of ["pointerdown","keydown","wheel","touchstart"])window.removeEventListener(event,interact);window.removeEventListener("blur",interrupt);window.removeEventListener("hashchange",interrupt);document.removeEventListener("visibilitychange",interrupt);};
  },[session]);
  async function action(fn:()=>Promise<void>){if(busy)return;setBusy(true);setError("");try{await fn();}catch(e){setError(e instanceof Error?e.message:"측정 요청 실패");}finally{setBusy(false);}}
  return <section className="card"><details open={session?true:undefined}><summary>학습 화면 활동 시간 측정 {session?"· 측정 중":"· 꺼짐"}</summary><p>선택한 학습 목표에 귀속되는 추정 시간입니다. 활성 탭에서 최근 60초 내 입력·스크롤 활동이 있는 구간만 15초마다 확인합니다. 키 입력 내용이나 방문 URL은 기록하지 않습니다. 실제 집중이나 다른 앱에서 학습한 시간은 알 수 없습니다.</p>
