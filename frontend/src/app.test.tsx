@@ -380,3 +380,148 @@ it("independent Spring transfer exam hides hints and only submits to chosen engi
 it("Java depth requires an attempted response before revealing a worked explanation",async()=>{location.hash="#/books/string-value";mockApi();render(<App/>);expect(await screen.findByRole("heading",{name:"동작 원리부터 새로운 요구사항까지"})).toBeInTheDocument();const input=screen.getAllByLabelText("내 답변 (임시)")[0];const button=screen.getAllByRole("button",{name:"내 답변과 참고 설명 비교"})[0];expect(button).toBeDisabled();expect(screen.queryByText("new는 별도 객체를 만들고 참조 동일성이 다르다.")).not.toBeInTheDocument();fireEvent.change(input,{target:{value:"두 객체가 다르다"}});fireEvent.click(button);expect(screen.getByText("new는 별도 객체를 만들고 참조 동일성이 다르다.")).toBeInTheDocument();});
 
 it("Spring depth questions connect to a registered experiment and require a written response",async()=>{location.hash="#/spring/transaction";const unit={id:"transaction",title:"트랜잭션",whyLearn:"필요",whyUse:"대안",mechanism:"원리",code:"@Transactional",application:"실무",aiEra:"AI",pitfall:"주의",prompt:"예측",options:["1","2"],exercise:"롤백 확인",verify:"RollbackLabTest",sourceUrl:"https://docs.spring.io/",revision:"1",read:false,latest:null};vi.stubGlobal("fetch",vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/spring-course")?[unit]:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]))));render(<App/>);expect(await screen.findByRole("heading",{name:"실무 판단과 반례 검증"})).toBeInTheDocument();expect(screen.getByText(/기존 Spring 실습: RollbackLabTest/)).toBeInTheDocument();const btn=screen.getAllByRole("button",{name:"내 답변과 참고 설명 비교"})[0];expect(btn).toBeDisabled();fireEvent.change(screen.getAllByLabelText("내 답변 (임시)")[0],{target:{value:"롤백 가능"}});fireEvent.click(btn);expect(screen.getByText("flush 후에도 동일 트랜잭션이 롤백되면 커밋되지 않는다.")).toBeInTheDocument();});
+
+
+it("runs fixed evidence experiments only on demand and clears stale observations",async()=>{
+ location.hash="#/grounded";
+ const card={id:"J21-STREAM",domain:"JAVA",version:"Java 21",title:"스트림 실험 근거",url:"https://docs.oracle.com/",evidence:"지연 실행",practice:"고정 입력",checkedOn:"2026-12-05"};
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(
+ url.endsWith("/grounded/experiments")?["J21-STREAM"]:
+ url.endsWith("/grounded/experiment/J21-STREAM")?{sourceId:card.id,javaVersion:21,status:"PASS",expected:"before=0",actual:"before=0",limits:"고정 입력만"}:
+ url.endsWith("/grounded/status")?{enabled:false}:
+ url.includes("/grounded/search?")?{corpusVersion:"grounded-v4",status:"MATCH",sources:[card],notice:"검색 결과"}:
+ url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(input,{target:{value:"stream"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ const button=await screen.findByRole("button",{name:"실제 동작 검증"});
+ expect(fetcher.mock.calls.filter(([url])=>url.includes("/grounded/experiment/"))).toHaveLength(0);
+ fireEvent.click(button);
+ expect(await screen.findByText("Java 21 · 예상과 일치")).toBeInTheDocument();
+ expect(screen.getByText("관찰: before=0")).toBeInTheDocument();
+ expect(screen.getByText("범위: 고정 입력만")).toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/experiment/J21-STREAM"))[0][1]?.method).toBe("POST");
+ expect(fetcher.mock.calls.filter(([url])=>/\/grounded\/(explain|check-claims|hybrid\/search)$/.test(url))).toHaveLength(0);
+ fireEvent.change(input,{target:{value:"optional"}});
+ expect(screen.queryByText("관찰: before=0")).not.toBeInTheDocument();
+});
+
+
+it("keeps an AI claim unverified even after its associated Spring experiment matches",async()=>{
+ location.hash="#/grounded";
+ const card={id:"S62-TX",domain:"SPRING",version:"Spring 6.2",title:"롤백 실험 근거",url:"https://docs.spring.io/",evidence:"런타임 예외와 검사 예외는 기본 롤백 규칙이 다릅니다.",practice:"예외 주입",checkedOn:"2026-12-05"};
+ const reply={model:"mock",answer:{status:"ANSWERED",claims:[{text:"AI의 설명은 별도 판단 대상입니다.",sourceId:card.id,support:card.evidence}],whyLearn:"이유",practice:"검증 제안",limits:"한계"},sources:[card],verificationNotice:"근거 연결만 확인"};
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(
+ url.endsWith("/grounded/experiments")?[card.id]:
+ url.endsWith("/grounded/experiment/S62-TX")?{sourceId:card.id,javaVersion:21,status:"PASS",expected:"runtimeRows=0",actual:"runtimeRows=0",limits:"임시 H2 사례"}:
+ url.endsWith("/grounded/status")?{enabled:true}:
+ url.endsWith("/grounded/explain")?reply:
+ url.includes("/grounded/search?")?{corpusVersion:"grounded-v4",status:"MATCH",sources:[card],notice:"검색 결과"}:
+ url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"SPRING"}});
+ fireEvent.change(input,{target:{value:"트랜잭션 롤백"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ const consent=await screen.findByRole("checkbox",{name:/질문과 검색된 요약을 로컬/});
+ fireEvent.click(consent);
+ const explain=screen.getByRole("button",{name:"근거 기반 설명 요청"});
+ await waitFor(()=>expect(explain).toBeEnabled());fireEvent.click(explain);
+ const button=await screen.findByRole("button",{name:"주장 관련 실험 실행"});
+ expect(screen.getByText("검증 상태: AI 해석의 의미적 정확성은 미검증입니다.")).toBeInTheDocument();
+ fireEvent.click(button);
+ await waitFor(()=>expect(screen.getAllByText("관찰: runtimeRows=0")).toHaveLength(2));
+ expect(screen.getByText("검증 상태: AI 해석의 의미적 정확성은 미검증입니다.")).toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/explain"))).toHaveLength(1);
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/check-claims"))).toHaveLength(0);
+});
+
+
+it("does not present disabled MySQL experiments or confuse infrastructure failure with AI",async()=>{
+ location.hash="#/grounded";
+ const card={id:"M84-MVCC",domain:"MYSQL",version:"MySQL 8.4",title:"스냅샷 실험 근거",url:"https://dev.mysql.com/doc/refman/8.4/",evidence:"격리 수준별 스냅샷",practice:"두 연결",checkedOn:"2026-12-05"};
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(
+ url.endsWith("/grounded/experiments")?[]:
+ url.endsWith("/grounded/status")?{enabled:false}:
+ url.includes("/grounded/search?")?{corpusVersion:"grounded-v4",status:"MATCH",sources:[card],notice:"검색 결과"}:
+ url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"MYSQL"}});
+ fireEvent.change(input,{target:{value:"MVCC"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ expect(await screen.findByText("스냅샷 실험 근거")).toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"실제 동작 검증"})).not.toBeInTheDocument();
+ expect(screen.getByText(/GROUNDED_MYSQL_ENABLED=true/)).toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>url.includes("/grounded/experiment/"))).toHaveLength(0);
+});
+it("displays observed MySQL results and keeps a failed rerun from displaying a stale pass",async()=>{
+ location.hash="#/grounded";
+ const card={id:"M84-MVCC",domain:"MYSQL",version:"MySQL 8.4",title:"스냅샷 실험 근거",url:"https://dev.mysql.com/doc/refman/8.4/",evidence:"격리 수준별 스냅샷",practice:"두 연결",checkedOn:"2026-12-05"};
+ let attempts=0;
+ const fetcher=vi.fn(async(url:string)=>{
+ if(url.endsWith("/grounded/experiment/M84-MVCC")){
+  if(++attempts>1)return new Response("",{status:503});
+  return new Response(JSON.stringify({sourceId:card.id,javaVersion:21,status:"PASS",expected:"RR=5,5; RC=4,2",actual:"RR=5,5; RC=4,2",limits:"MySQL 8.4.6 / 격리 InnoDB"}));
+ }
+ return new Response(JSON.stringify(url.endsWith("/grounded/experiments")?[card.id]:url.endsWith("/grounded/status")?{enabled:false}:url.includes("/grounded/search?")?{corpusVersion:"grounded-v4",status:"MATCH",sources:[card],notice:"검색 결과"}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]));
+ });
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const input=await screen.findByRole("textbox",{name:"공부하고 싶은 질문"});
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"MYSQL"}});
+ fireEvent.change(input,{target:{value:"MVCC"}});
+ fireEvent.click(screen.getByRole("button",{name:"공식 근거 검색"}));
+ const btn=await screen.findByRole("button",{name:"실제 동작 검증"});fireEvent.click(btn);
+ expect(await screen.findByText("MySQL 실행 · 예상과 일치")).toBeInTheDocument();
+ expect(screen.getByText("관찰: RR=5,5; RC=4,2")).toBeInTheDocument();
+ fireEvent.click(btn);
+ expect(await screen.findByRole("alert")).toHaveTextContent("GROUNDED_MYSQL_ENABLED");
+ expect(screen.queryByText("MySQL 실행 · 예상과 일치")).not.toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url])=>/\/grounded\/(explain|check-claims|hybrid\/search)$/.test(url))).toHaveLength(0);
+});
+
+
+it("grades editorial counterexamples only after a learner submits and never calls AI",async()=>{
+ location.hash="#/grounded";
+ const question={id:"ce-test",sourceId:"J21-JMM",title:"원자성 반례",claim:"volatile이면 복합 연산도 원자적이다.",evidence:"복합 연산은 별도 원자성 보장이 필요하다."};
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(
+ url.endsWith("/grounded/counterexamples/grade")?{id:question.id,correct:false,expected:"CONTRADICTED",reason:"복합 연산을 구분해야 합니다.",sourceUrl:"https://docs.oracle.com/",practice:"카운터 비교"}:
+ url.includes("/grounded/counterexamples?")?[question]:
+ url.endsWith("/grounded/status")?{enabled:false}:
+ url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.click(await screen.findByRole("button",{name:"반례 연습 시작"}));
+ expect(await screen.findByText(question.claim,{exact:false})).toBeInTheDocument();
+ expect(screen.queryByText("복합 연산을 구분해야 합니다.")).not.toBeInTheDocument();
+ const submit=screen.getByRole("button",{name:"판단 제출"});
+ expect(submit).toBeDisabled();
+ fireEvent.click(screen.getByRole("radio",{name:"근거에 부합"}));fireEvent.click(submit);
+ expect(await screen.findByText("오답 · 근거와 모순")).toBeInTheDocument();
+ expect(screen.getByText("반례 연습 완료: 0/1")).toBeInTheDocument();
+ expect(submit).toBeDisabled();
+ const gradeCalls=fetcher.mock.calls.filter(([url])=>url.endsWith("/grounded/counterexamples/grade"));
+ expect(gradeCalls).toHaveLength(1);
+ expect(JSON.parse(String(gradeCalls[0][1]?.body))).toEqual({id:question.id,verdict:"SUPPORTED_BY_SUMMARY"});
+ expect(fetcher.mock.calls.filter(([url])=>/\/grounded\/(explain|check-claims|hybrid\/search)$/.test(url))).toHaveLength(0);
+ fireEvent.change(screen.getByLabelText("기술 범위"),{target:{value:"SPRING"}});
+ expect(screen.queryByText("오답 · 근거와 모순")).not.toBeInTheDocument();
+});
+
+
+it("requires a transfer prediction and links to the matching RAG question without automatic AI",async()=>{
+ location.hash="#/books/string-value";mockApi();render(<App/>);
+ expect(await screen.findByRole("heading",{name:"실무 적용 미니 사례"})).toBeInTheDocument();
+ const input=screen.getByLabelText("예상 결과와 검증 방법 (임시)");
+ const button=screen.getByRole("button",{name:"예측과 검증 기준 비교"});
+ expect(button).toBeDisabled();
+ expect(screen.queryByRole("heading",{name:"기대 결과"})).not.toBeInTheDocument();
+ fireEvent.change(input,{target:{value:"PAID만 승인 경로로 처리하고 파싱된 상태로 테스트한다."}});
+ fireEvent.click(button);
+ expect(screen.getByRole("heading",{name:"기대 결과"})).toBeInTheDocument();
+ expect(screen.getByRole("heading",{name:"검증 기준"})).toBeInTheDocument();
+ fireEvent.change(input,{target:{value:"수정한 예상"}});
+ expect(screen.queryByRole("heading",{name:"기대 결과"})).not.toBeInTheDocument();
+ const link=screen.getByRole("link",{name:/관련 공식 근거·실험 검색 준비/});
+ expect(link.getAttribute("href")).toBe("#/grounded/JAVA/"+encodeURIComponent("문자열 비교"));
+});

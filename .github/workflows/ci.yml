@@ -85,7 +85,7 @@ jobs:
           MYSQL_SMOKE=true mvn -B -f labs/spring-boot-course/pom.xml -Dtest=MysqlJpaLabTest test
           python scripts/verification/check_commerce_project.py --engine MYSQL --ack-disposable-db --out target/commerce-mysql.json
       - name: Test fresh network-isolated SQL playground
-        run: MYSQL_PLAYGROUND_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=MysqlPlaygroundRealTest test
+        run: MYSQL_PLAYGROUND_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=MysqlPlaygroundRealTest,GroundedMysqlExperimentTest test
       - name: Stop disposable MySQL lab
         if: always()
         run: docker compose -f labs/mysql-course/compose.yml down -v
