@@ -36,6 +36,7 @@ import { ExpertCouncil } from "./ExpertCouncil";
 import { AdaptiveInterview } from "./AdaptiveInterview";
 import { DailyLearning } from "./DailyLearning";
 import { StudyActivity } from "./StudyActivity";
+import { DailyCompanion } from "./DailyCompanion";
 import "./style.css";
 function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
@@ -130,6 +131,7 @@ export function App() {
         </header>
         <main id="content" tabIndex={-1}>
           <StudyActivity view={view} />
+          <DailyCompanion route={route} />
           {error ? (
             <p role="alert">
               {error}{" "}
@@ -152,7 +154,7 @@ export function App() {
                     text="개념을 읽고 → 직접 작성하고 → 테스트하고 → 다시 꺼내 보기"
                   />
                   <DailyLearning />
-                  <div className="dashboard">
+                  <details className="card"><summary>기존 개념서 및 학습 기록 바로가기</summary><div className="dashboard">
                     <section className="continue-card">
                       <span className="eyebrow">이어서 학습하기</span>
                       <h2>
@@ -207,7 +209,7 @@ export function App() {
                   <p className="notice">
                     현재 워크벤치는 Java 26장·H2 SQL 2장입니다. Spring Boot 10장·MySQL 11장은 전문 학습실에서 공부할 수 있습니다. AI 없이 읽고
                     작성·저장할 수 있습니다.
-                  </p>
+                  </p></details>
                 </>
               ) : view === "insights" ? (
                 <LearningInsights />
