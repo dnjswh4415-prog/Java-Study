@@ -546,3 +546,35 @@ it("previews a long-term curriculum only on request and selects the first prereq
  fireEvent.change(screen.getByLabelText("장기 학습 기간"),{target:{value:"7"}});
  expect(screen.queryByText(/단원 배치 1\/2/)).not.toBeInTheDocument();
 });
+
+
+it("keeps curriculum history writes explicit and displays no-data learning comparisons",async()=>{
+ location.hash="#/home";
+ const day="2026-12-07";
+ const dashboard={day,plan:null,marks:[],targets:[{id:"string-value",title:"문자열",domain:"JAVA",status:"UNOBSERVED"}],dueReviews:0,focusStats:{completedToday:0,plannedFocusMinutesToday:0,completedLast7Days:0,plannedFocusMinutesLast7Days:0},focusSession:null,budgets:[],activity:[],notice:"자기 기록"};
+ const plan={asOf:day,targetId:"string-value",targetTitle:"문자열",days:7,dailyMinutes:60,totalNodes:1,scheduledNodes:1,scheduledReviewRecords:0,remainingReviewRecords:0,deferredNodes:[],remainingNodes:[],calendar:[{date:day,nodeId:"string-value",plannedMinutes:60,activities:[]}],notice:"예상"};
+ const saved={id:"plan-a",goalId:"goal-a",version:1,latest:true,skipObserved:false,plan,markedDays:[],elapsedDays:0,unmarkedPastDays:0,notice:"자기 표시"};
+ const report={previousStart:"2026-11-24",previousEnd:"2026-11-30",recentStart:"2026-12-01",recentEnd:day,days:7,modes:[{mode:"JAVA_CODING",previousAttempts:0,recentAttempts:1,previousItems:0,recentItems:1,pairedItems:0,beforePass:0,afterPass:0,improved:0,regressed:0,changePercentagePoints:null}],firstExams:[],notice:"공통 문항만 비교"};
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(
+  url.includes("/learning-outcomes?")?report:
+  url.includes("/long-term-curriculum?")?plan:
+  url.endsWith("/curriculum-history/plan-a/days/"+day)?{...saved,markedDays:[day]}:
+  url.endsWith("/curriculum-history/plan-a")?saved:
+  url.endsWith("/curriculum-history")?options?.method==="POST"?saved:[{id:saved.id,goalId:saved.goalId,version:1,targetId:plan.targetId,createdAt:day+"T00:00:00"}]:
+  url.endsWith("/daily-learning")?dashboard:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.click(await screen.findByRole("button",{name:"장기 계획 계산 / 갱신"}));
+ const save=await screen.findByRole("button",{name:"현재 기록으로 장기 목표 저장"});
+ expect(fetcher.mock.calls.filter(([url,opts])=>url.endsWith("/curriculum-history")&&opts?.method==="POST")).toHaveLength(0);
+ fireEvent.click(save);
+ expect(await screen.findByText(/장기 계획 저장 완료/)).toBeInTheDocument();
+ fireEvent.click(screen.getByRole("button",{name:"저장된 계획 조회"}));
+ fireEvent.change(await screen.findByLabelText("계획 버전 선택"),{target:{value:"plan-a"}});
+ const mark=await screen.findByLabelText("이 날짜의 계획 활동을 수행했다고 직접 표시");
+ fireEvent.click(mark);
+ expect(await screen.findByText(/활동 표시 1\/7일/)).toBeInTheDocument();
+ fireEvent.click(screen.getByRole("button",{name:"성과 비교 조회"}));
+ expect(await screen.findByText("공통 문항 없음 · 변화 미측정")).toBeInTheDocument();
+ expect(screen.getByText("아직 첫 시험 기록이 없습니다.")).toBeInTheDocument();
+ expect(fetcher.mock.calls.filter(([url,opts])=>url.includes("/curriculum-history/plan-a/days/")&&opts?.method==="PUT")).toHaveLength(1);
+});
