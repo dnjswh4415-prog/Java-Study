@@ -11,7 +11,8 @@ public class LongTermCurriculumController {
  @GetMapping public ResponseEntity<LongTermCurriculumService.Roadmap> preview(
   @RequestParam(required=false) String target,
   @RequestParam(defaultValue="14") int days,
-  @RequestParam(defaultValue="60") int minutes){
-  return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.preview(target,days,minutes));
+  @RequestParam(defaultValue="60") int minutes,
+  @RequestParam(defaultValue="false") boolean skipObserved){
+  return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.preview(target,days,minutes,skipObserved));
  }
 }
