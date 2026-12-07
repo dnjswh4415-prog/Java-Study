@@ -1,0 +1,96 @@
+package com.example.studycoach.workbench;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDate;
+import java.util.*;
+import static org.springframework.http.HttpStatus.*;
+
+/** Read-only, rolling plan. No completion marks, AI calls or inferred mastery. */
+@Service
+public class LongTermCurriculumService {
+ private final AdaptivePathService paths;
+ private final UnifiedReviewService reviews;
+ private final WorkbenchCatalog catalog;
+ public LongTermCurriculumService(AdaptivePathService paths,UnifiedReviewService reviews,WorkbenchCatalog catalog){
+  this.paths=paths;this.reviews=reviews;this.catalog=catalog;
+ }
+ @Transactional(readOnly=true)
+ public Roadmap preview(String target,int days,int minutes){
+  validateBudget(days,minutes);
+  var choices=paths.catalog();
+  var selected=(target==null||target.isBlank())?
+    choices.recommended().stream().findFirst().orElseGet(()->choices.targets().getFirst()):
+    choices.targets().stream().filter(t->t.id().equals(target)).findFirst().orElseThrow(()->new ResponseStatusException(NOT_FOUND,"학습 목표 없음"));
+  var path=paths.fullPlan(selected.id());
+  var practice=new HashMap<String,String>();
+  for(var task:catalog.publicCatalog().tasks())practice.putIfAbsent(task.lessonId(),"#/practice/"+task.id());
+  return schedule(LocalDate.now(),selected,path.steps(),reviews.reviews(),practice,days,minutes);
+ }
+ static void validateBudget(int days,int minutes){
+  if(!Set.of(7,14,28).contains(days)||minutes<30||minutes>120||minutes%15!=0)
+   throw new ResponseStatusException(BAD_REQUEST,"기간 7/14/28일, 하루 30~120분(15분 단위)");
+ }
+ static Roadmap schedule(LocalDate start,AdaptivePathService.Target target,List<AdaptivePathService.Step> path,
+                         List<UnifiedReviewService.Entry> reviews,Map<String,String> practice,int days,int minutes){
+  validateBudget(days,minutes);
+  // Same route may represent multiple retention cards. Count them separately; allocate one session estimate per record.
+  var pending=new ArrayList<>(reviews);
+  pending.sort(Comparator.comparing(UnifiedReviewService.Entry::dueAt).thenComparing(UnifiedReviewService.Entry::type).thenComparing(UnifiedReviewService.Entry::id));
+  int reviewSlots=Math.min(3,minutes/30),next=0,reviewRecords=0;
+  var calendar=new ArrayList<Day>();
+  var scheduledNodes=new HashSet<String>();
+  for(int i=0;i<days;i++){
+   LocalDate date=start.plusDays(i);
+   var activities=new ArrayList<Activity>();
+   int allotted=0,slots=0;
+   for(var it=pending.iterator();it.hasNext()&&slots<reviewSlots;){
+    var item=it.next();
+    if(!eligible(item,start,date))continue;
+    activities.add(new Activity("REVIEW",null,item.title(),item.href(),10,"기존 "+item.type()+" 복습 · "+item.dueAt()+" · "+item.note()));
+    it.remove();slots++;reviewRecords++;allotted+=10;
+   }
+   String nodeId=null;
+   if(next<path.size()){
+    var step=path.get(next++);
+    if(step.prerequisites().stream().anyMatch(p->!scheduledNodes.contains(p.id())))
+     throw new IllegalStateException("prerequisite ordering violated");
+    scheduledNodes.add(step.id());nodeId=step.id();
+    int remaining=minutes-allotted;
+    int concept=remaining/2,exercise=remaining-concept;
+    activities.add(new Activity("CONCEPT",step.id(),step.title(),step.href(),concept,
+      "현재 관찰: "+step.status()+" · "+step.why()));
+    String exerciseHref=practice.getOrDefault(step.id(),step.href());
+    if(Set.of("REVISIT","DUE","ONE_MODE").contains(step.status())&&step.next()!=null)
+     exerciseHref=step.next().href();
+    activities.add(new Activity("PRACTICE",step.id(),step.title(),exerciseHref,exercise,
+      (step.next()==null?"직접 구현 및 반례 검증":step.next().reason())+" · "+step.application()));
+    allotted+=remaining;
+   }else if(i>0&&i%3==0){
+    int remaining=minutes-allotted;
+    activities.add(new Activity("TRANSFER",target.id(),target.title(),"#/interview/"+target.id(),remaining,
+      "계획상 모든 선수 단원을 배치했습니다. 실제로 학습했는지 먼저 확인하고, 새로운 조건으로 설명·구현하세요."));
+    allotted+=remaining;
+   }else{
+    int remaining=minutes-allotted;
+    activities.add(new Activity("BUFFER",null,"보충 학습·휴식·미완료 과제",null,remaining,
+      "예정된 새 단원이 없습니다. 진도 미달 시 보충하고 복습 기록을 바꾼 뒤 계획을 다시 계산하세요."));
+    allotted+=remaining;
+   }
+   calendar.add(new Day(date.toString(),nodeId,allotted,List.copyOf(activities)));
+  }
+  long backlog=pending.stream().filter(r->eligible(r,start,start.plusDays(days-1))).count();
+  return new Roadmap(start.toString(),target.id(),target.title(),days,minutes,path.size(),next,reviewRecords,backlog,
+   path.subList(next,path.size()).stream().map(s->new Remaining(s.id(),s.title(),s.status())).toList(),
+   List.copyOf(calendar),"현재 기록의 읽기 전용 예상 계획입니다. 하루 한 단원, 복습 한 건당 10분 추정. 미래 신규 복습은 예측하지 않으며 예정된 학습은 완료나 숙련도를 의미하지 않습니다. 오늘 계획 및 기존 기록을 변경하지 않습니다.");
+ }
+ private static boolean eligible(UnifiedReviewService.Entry entry,LocalDate start,LocalDate date){
+  // Timestamp-based reviews that become due later today are included as a day-level estimate.
+  return (entry.due()&&!date.isBefore(start))||!LocalDate.parse(entry.dueAt().substring(0,10)).isAfter(date);
+ }
+ public record Activity(String kind,String nodeId,String title,String href,int minutes,String reason){}
+ public record Day(String date,String nodeId,int plannedMinutes,List<Activity> activities){}
+ public record Remaining(String id,String title,String status){}
+ public record Roadmap(String asOf,String targetId,String targetTitle,int days,int dailyMinutes,int totalNodes,int scheduledNodes,int scheduledReviewRecords,long remainingReviewRecords,List<Remaining> remainingNodes,List<Day> calendar,String notice){}
+}
