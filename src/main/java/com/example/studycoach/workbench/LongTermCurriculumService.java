@@ -20,15 +20,22 @@ public class LongTermCurriculumService {
  public Roadmap preview(String target,int days,int minutes){return preview(target,days,minutes,false);}
  @Transactional(readOnly=true)
  public Roadmap preview(String target,int days,int minutes,boolean skipObserved){
+  return preview(target,days,minutes,skipObserved,Set.of());
+ }
+ @Transactional(readOnly=true)
+ public Roadmap preview(String target,int days,int minutes,boolean skipObserved,Set<String> previouslyMarked){
   validateBudget(days,minutes);
   var choices=paths.catalog();
   var selected=(target==null||target.isBlank())?
     choices.recommended().stream().findFirst().orElseGet(()->choices.targets().getFirst()):
     choices.targets().stream().filter(t->t.id().equals(target)).findFirst().orElseThrow(()->new ResponseStatusException(NOT_FOUND,"학습 목표 없음"));
-  var path=paths.fullPlan(selected.id(),skipObserved);
+  var path=paths.fullPlan(selected.id(),false);
+  var deferred=path.steps().stream().filter(s->!s.id().equals(selected.id())&&((skipObserved&&s.status().equals("MULTIPLE_MODES"))||(previouslyMarked.contains(s.id())&&Set.of("ONE_MODE","MULTIPLE_MODES").contains(s.status())))).toList();
+  var deferredIds=deferred.stream().map(AdaptivePathService.Step::id).collect(java.util.stream.Collectors.toSet());
+  var remaining=path.steps().stream().filter(s->!deferredIds.contains(s.id())).toList();
   var practice=new HashMap<String,String>();
   for(var task:catalog.publicCatalog().tasks())practice.putIfAbsent(task.lessonId(),"#/practice/"+task.id());
-  return schedule(LocalDate.now(),selected,path.steps(),reviews.reviews(),practice,days,minutes,path.skipped());
+  return schedule(LocalDate.now(),selected,remaining,reviews.reviews(),practice,days,minutes,deferred);
  }
  static void validateBudget(int days,int minutes){
   if(!Set.of(7,14,28).contains(days)||minutes<30||minutes>120||minutes%15!=0)
@@ -66,14 +73,15 @@ public class LongTermCurriculumService {
      throw new IllegalStateException("prerequisite ordering violated");
     scheduledNodes.add(step.id());nodeId=step.id();
     int remaining=minutes-allotted;
-    int concept=remaining/2,exercise=remaining-concept;
+    boolean weakness=step.status().equals("REVISIT");
+    int concept=weakness?Math.max(5,remaining/3):remaining/2,exercise=remaining-concept;
     activities.add(new Activity("CONCEPT",step.id(),step.title(),step.href(),concept,
       "현재 관찰: "+step.status()+" · "+step.why()));
     String exerciseHref=practice.getOrDefault(step.id(),step.href());
     if(Set.of("REVISIT","DUE","ONE_MODE").contains(step.status())&&step.next()!=null)
      exerciseHref=step.next().href();
     activities.add(new Activity("PRACTICE",step.id(),step.title(),exerciseHref,exercise,
-      (step.next()==null?"직접 구현 및 반례 검증":step.next().reason())+" · "+step.application()));
+      (weakness?"현재 실패 신호가 있어 실습 시간을 늘립니다. ":"")+(step.next()==null?"직접 구현 및 반례 검증":step.next().reason())+" · "+step.application()));
     allotted+=remaining;
    }else if(i>0&&i%3==0){
     int remaining=minutes-allotted;
@@ -86,13 +94,20 @@ public class LongTermCurriculumService {
       "예정된 새 단원이 없습니다. 진도 미달 시 보충하고 복습 기록을 바꾼 뒤 계획을 다시 계산하세요."));
     allotted+=remaining;
    }
+   if((i+1)%7==0){
+    // A weekly checkpoint replaces a portion of concept/practice or buffer time, not additional budget.
+    int last=activities.size()-1;var a=activities.get(last);
+    int checkpoint=Math.min(10,Math.max(0,a.minutes()-5));
+    if(checkpoint>0){activities.set(last,new Activity(a.kind(),a.nodeId(),a.title(),a.href(),a.minutes()-checkpoint,a.reason()));
+     activities.add(new Activity("CHECKPOINT",target.id(),"주간 누적 인출 확인","#/retention",checkpoint,"기존 누적 인출 시험을 열어 자료 없이 먼저 답변하세요. 별도 자기평가 기록으로 남습니다."));}
+   }
    calendar.add(new Day(date.toString(),nodeId,allotted,List.copyOf(activities)));
   }
   long backlog=pending.stream().filter(r->eligible(r,start,start.plusDays(days-1))).count();
   return new Roadmap(start.toString(),target.id(),target.title(),days,minutes,path.size()+deferred.size(),next,reviewRecords,backlog,
    deferred.stream().map(s->new Remaining(s.id(),s.title(),s.status())).toList(),
    path.subList(next,path.size()).stream().map(s->new Remaining(s.id(),s.title(),s.status())).toList(),
-   List.copyOf(calendar),"현재 기록의 읽기 전용 예상 계획입니다. 하루 한 단원, 복습 한 건당 10분 추정. 미래 신규 복습은 예측하지 않으며 예정된 학습 및 여러 방식 관찰에 따른 생략은 완료나 숙련도를 의미하지 않습니다. 오늘 계획 및 기존 기록을 변경하지 않습니다.");
+   List.copyOf(calendar),"현재 기록의 읽기 전용 예상 계획입니다. 하루 한 단원, 복습 한 건당 10분 추정. 미래 신규 복습은 예측하지 않으며 예정된 학습 및 관찰·이전 활동 표시를 근거로 한 생략은 완료나 숙련도를 의미하지 않습니다. 오늘 계획 및 기존 기록을 변경하지 않습니다.");
  }
  private static boolean eligible(UnifiedReviewService.Entry entry,LocalDate start,LocalDate date){
   // Timestamp-based reviews that become due later today are included as a day-level estimate.
