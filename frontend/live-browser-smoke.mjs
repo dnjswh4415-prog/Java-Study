@@ -27,7 +27,7 @@ try{
  const failed=[];page.on("response",r=>{if(r.url().startsWith(base+"/")&&(r.status()>=500||r.url().includes("/learn/assets/")&&r.status()>=400))failed.push(r.status()+" "+r.url())});
  await page.goto(base+"/learn/#/home");
  await page.getByRole("heading",{name:"오늘의 맞춤 학습 계획"}).waitFor();
- await page.getByLabel("학습 목표").selectOption("deep-numbers");
+ await page.getByLabel("학습 목표",{exact:true}).selectOption("deep-numbers");
  await page.getByRole("button",{name:"오늘의 계획 만들기"}).click();
  await page.getByText("오늘의 활동 체크 0/4").waitFor();
  // The checkbox is controlled by an asynchronous persisted response. Click and wait for the saved count, then assert state.
