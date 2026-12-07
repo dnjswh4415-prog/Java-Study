@@ -72,10 +72,12 @@ public class CurriculumHistoryService {
  }
  private Saved view(Row row){
   var marked=marks(row.id());String today=LocalDate.now().toString();
-  long elapsed=row.plan().calendar().stream().filter(d->d.date().compareTo(today)<0).count();
-  long missed=row.plan().calendar().stream().filter(d->d.date().compareTo(today)<0&&!marked.contains(d.date())).count();
+  var successors=db.query("SELECT created_at FROM curriculum_plan_history WHERE goal_id=? AND version=?",(r,i)->r.getTimestamp(1).toLocalDateTime().toLocalDate().toString(),row.goalId(),row.version()+1);
+  String cutoff=successors.isEmpty()||successors.getFirst().compareTo(today)>0?today:successors.getFirst();
+  long elapsed=row.plan().calendar().stream().filter(d->d.date().compareTo(cutoff)<0).count();
+  long missed=row.plan().calendar().stream().filter(d->d.date().compareTo(cutoff)<0&&!marked.contains(d.date())).count();
   return new Saved(row.id(),row.goalId(),row.version(),latest(row),row.skipObserved(),row.plan(),List.copyOf(marked),elapsed,missed,
-   "활동 완료 표시는 자기 기록입니다. 미표시 날짜는 미확인으로 집계하며 실제 학습하지 않았다는 증거가 아닙니다. 재계획 시 이전 활동 표시와 현재 평가 관찰을 함께 사용합니다.");
+   "활동 완료 표시는 자기 기록입니다. 이전 버전은 교체일 전까지만 지난 날짜를 집계합니다. 미표시 날짜는 미확인으로 집계하며 실제 학습하지 않았다는 증거가 아닙니다. 재계획 시 이전 활동 표시와 현재 평가 관찰을 함께 사용합니다.");
  }
  private String encode(LongTermCurriculumService.Roadmap p){try{return mapper.writeValueAsString(p);}catch(Exception e){throw new IllegalStateException("plan serialization failed",e);}}
  private LongTermCurriculumService.Roadmap decode(String value){try{return mapper.readValue(value,LongTermCurriculumService.Roadmap.class);}catch(Exception e){throw new IllegalStateException("plan snapshot invalid",e);}}
