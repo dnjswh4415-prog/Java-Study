@@ -12,7 +12,7 @@ import static org.mockito.Mockito.*;
 class BlankExamTest{
  @Test void noAnswersInCatalogAndInfrastructureFailureDoesNotWrite()throws Exception{
   var box=mock(DockerSandbox.class);var jdbc=mock(JdbcTemplate.class);var c=new BlankExamController(box,jdbc,new ObjectMapper());
-  assertEquals(4,c.catalog().tasks().size());
+  assertEquals(8,c.catalog().tasks().size());
   var json=new ObjectMapper().writeValueAsString(c.catalog());assertFalse(json.contains("solution"));assertFalse(json.contains("cases"));
   assertThrows(org.springframework.web.server.ResponseStatusException.class,()->c.submit("stock",new BlankExamController.Submission("code")));verifyNoInteractions(jdbc);
   when(box.enabled()).thenReturn(true);
