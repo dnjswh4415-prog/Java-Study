@@ -88,7 +88,7 @@ public class ExpertCouncilController {
       // Bounded context: preserve each preceding opinion, not an unbounded conversation.
       var summaries=stages.stream().map(s->Map.of("role",s.role(),"explanation",s.explanation().substring(0,Math.min(1200,s.explanation().length())),"uncertainty",s.uncertainty(),"sourceIds",s.sourceIds())).toList();
       input+="\n검토 대상(미검증, 길이 제한): "+mapper.writeValueAsString(summaries);
-      if(r.structuredReview()&&role.equals("REVIEW_COACH"))sys+=" 위 JSON에 findings 배열을 추가하세요. 분야 전문가마다 정확히 하나씩 {\\"role\\":\\"검토 대상 역할\\",\\"quote\\":\\"대상 explanation에 실제 존재하는 짧은 원문(180자 이내)\\",\\"sourceId\\":\\"해당 역할이 인용한 ID\\",\\"evidenceQuote\\":\\"해당 summary에 실제 존재하는 짧은 원문(180자 이내)\\",\\"verdict\\":\\"SUPPORTED_BY_SUMMARY 또는 CONTRADICTED 또는 UNCERTAIN\\",\\"reason\\":\\"240자 이내 이유\\"}. 모호하면 UNCERTAIN. 따옴표와 원문을 바꾸지 마세요.";
+      if(r.structuredReview()&&role.equals("REVIEW_COACH"))sys+=" 위 JSON에 findings 배열을 추가하세요. 분야 전문가마다 정확히 하나씩 {\"role\":\"검토 대상 역할\",\"quote\":\"대상 explanation에 실제 존재하는 짧은 원문(180자 이내)\",\"sourceId\":\"해당 역할이 인용한 ID\",\"evidenceQuote\":\"해당 summary에 실제 존재하는 짧은 원문(180자 이내)\",\"verdict\":\"SUPPORTED_BY_SUMMARY 또는 CONTRADICTED 또는 UNCERTAIN\",\"reason\":\"240자 이내 이유\"}. 모호하면 UNCERTAIN. 따옴표와 원문을 바꾸지 마세요.";
       if(r.structuredReview()&&role.equals("REVISION_COACH"))input+="\n구조화된 미검증 판정: "+mapper.writeValueAsString(findings);
       if(role.equals("REVISION_COACH"))sys+=" 앞선 검토를 반영해 설명을 수정하고 남은 이견을 밝히세요. 수정안은 독립 재검증된 결과가 아닙니다.";
     }
