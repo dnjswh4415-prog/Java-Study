@@ -52,6 +52,17 @@ class LongTermCurriculumTest {
    .filter(a->"m-transaction".equals(a.nodeId())&&a.kind().equals("CONCEPT")).findFirst().orElseThrow();
   assertTrue(step.reason().contains("REVISIT"));
  }
+ @Test void deferredPrerequisiteIsSeparatedFromScheduledUnits(){
+  var path=paths.fullPlan("s-transaction").steps();
+  assertTrue(path.size()>1);
+  var target=new AdaptivePathService.Target("s-transaction","SPRING","트랜잭션","UNOBSERVED",3);
+  var plan=LongTermCurriculumService.schedule(LocalDate.of(2026,12,7),target,path.subList(1,path.size()),List.of(),Map.of(),7,60,List.of(path.getFirst()));
+  assertEquals(path.size(),plan.totalNodes());
+  assertEquals(1,plan.deferredNodes().size());
+  assertEquals(path.getFirst().id(),plan.deferredNodes().getFirst().id());
+  assertEquals(plan.totalNodes(),plan.scheduledNodes()+plan.remainingNodes().size()+plan.deferredNodes().size());
+  assertTrue(plan.calendar().stream().noneMatch(d->path.getFirst().id().equals(d.nodeId())));
+ }
  @Test void reviewsRespectDatesCapacityAndBacklog(){
   var start=LocalDate.of(2026,12,7);
   var path=paths.fullPlan("string-value").steps();
