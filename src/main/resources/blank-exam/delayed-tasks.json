@@ -1,0 +1,298 @@
+[
+  {
+    "baseline": "stock",
+    "delay": 7,
+    "task": {
+      "id": "reserve-release-7",
+      "title": "예약 취소 후 재고 복구",
+      "nodeId": "deep-invariants",
+      "description": "초기 재고 A, 예약 수량 B, 취소 수량 C(모두 0~100000). 예약은 B>0 및 B<=A, 취소는 C<=B일 때만 전체 처리한다. 유효하면 OK와 A-B+C, 아니면 REJECT와 A를 출력한다.",
+      "sampleInput": "5 3 1\n",
+      "sampleOutput": "OK 3",
+      "cases": [
+        [
+          "5 3 1\n",
+          "OK 3"
+        ],
+        [
+          "5 6 0\n",
+          "REJECT 5"
+        ],
+        [
+          "5 3 4\n",
+          "REJECT 5"
+        ],
+        [
+          "0 0 0\n",
+          "REJECT 0"
+        ],
+        [
+          "5 5 5\n",
+          "OK 5"
+        ]
+      ],
+      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);int a=s.nextInt(),b=s.nextInt(),c=s.nextInt();System.out.println(b>0&&b<=a&&c<=b?\"OK \"+(a-b+c):\"REJECT \"+a);}}",
+      "revision": "delayed-v1",
+      "total": 5
+    }
+  },
+  {
+    "baseline": "stock",
+    "delay": 30,
+    "task": {
+      "id": "reserve-two-30",
+      "title": "창고 간 이동 후 출고",
+      "nodeId": "deep-invariants",
+      "description": "두 창고의 초기 재고 A B와 이동 수량 X, 출고 수량 Y(0~100000). 먼저 A에서 B로 X개를 이동하고 B에서 Y개를 출고한다. X,Y가 양수이고 A>=X 및 B+X>=Y이면 OK A-X B+X-Y를 출력한다. 그렇지 않으면 두 재고를 변경하지 않고 REJECT A B를 출력한다.",
+      "sampleInput": "5 2 3 4\n",
+      "sampleOutput": "OK 2 1",
+      "cases": [
+        [
+          "5 2 3 4\n",
+          "OK 2 1"
+        ],
+        [
+          "5 2 3 6\n",
+          "REJECT 5 2"
+        ],
+        [
+          "5 2 6 1\n",
+          "REJECT 5 2"
+        ],
+        [
+          "5 2 0 1\n",
+          "REJECT 5 2"
+        ],
+        [
+          "5 0 5 5\n",
+          "OK 0 0"
+        ]
+      ],
+      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);int a=s.nextInt(),b=s.nextInt(),x=s.nextInt(),y=s.nextInt();System.out.println(x>0&&y>0&&x<=a&&y<=b+x?\"OK \"+(a-x)+\" \"+(b+x-y):\"REJECT \"+a+\" \"+b);}}",
+      "revision": "delayed-v1",
+      "total": 5
+    }
+  },
+  {
+    "baseline": "sum",
+    "delay": 7,
+    "task": {
+      "id": "fee-total-7",
+      "title": "수량별 금액 합계",
+      "nodeId": "deep-numbers",
+      "description": "첫 줄 N(0~100), 이후 N개 단가 P와 수량 Q(각 signed int). 둘 다 양수인 행만 long 곱으로 계산하고 각 곱을 합산한다. 입력은 양수 곱의 총합이 Long.MAX_VALUE 이하임을 보장한다. 합계를 출력한다.",
+      "sampleInput": "2\n50000 50000\n-1 2\n",
+      "sampleOutput": "2500000000",
+      "cases": [
+        [
+          "2\n50000 50000\n-1 2\n",
+          "2500000000"
+        ],
+        [
+          "0\n",
+          "0"
+        ],
+        [
+          "3\n2 3\n0 4\n1 2\n",
+          "8"
+        ],
+        [
+          "1\n2147483647 2\n",
+          "4294967294"
+        ],
+        [
+          "1\n-1 -1\n",
+          "0"
+        ]
+      ],
+      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);int n=s.nextInt();long sum=0;while(n-->0){int p=s.nextInt(),q=s.nextInt();if(p>0&&q>0)sum+=(long)p*q;}System.out.println(sum);}}",
+      "revision": "delayed-v1",
+      "total": 5
+    }
+  },
+  {
+    "baseline": "sum",
+    "delay": 30,
+    "task": {
+      "id": "signed-net-30",
+      "title": "부호별 결제 정산",
+      "nodeId": "deep-numbers",
+      "description": "첫 줄 N(0~100), 다음 N개 signed int. 양수 합계와 음수의 절댓값 합계를 각각 long으로 출력한다. 0은 무시한다.",
+      "sampleInput": "4\n2 -3 0 -2147483648\n",
+      "sampleOutput": "2 2147483651",
+      "cases": [
+        [
+          "4\n2 -3 0 -2147483648\n",
+          "2 2147483651"
+        ],
+        [
+          "0\n",
+          "0 0"
+        ],
+        [
+          "2\n2147483647 2147483647\n",
+          "4294967294 0"
+        ],
+        [
+          "2\n-1 -2\n",
+          "0 3"
+        ],
+        [
+          "3\n0 0 0\n",
+          "0 0"
+        ]
+      ],
+      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);int n=s.nextInt();long p=0,m=0;while(n-->0){long x=s.nextInt();if(x>0)p+=x;else m-=x;}System.out.println(p+\" \"+m);}}",
+      "revision": "delayed-v1",
+      "total": 5
+    }
+  },
+  {
+    "baseline": "dedup",
+    "delay": 7,
+    "task": {
+      "id": "unique-count-7",
+      "title": "최초 등장별 요청 빈도",
+      "nodeId": "deep-collections",
+      "description": "N(0~100)과 N개의 공백 없는 ID를 읽어 최초 등장 순서로 ID:횟수를 공백으로 출력한다. 대소문자 구분, N=0이면 빈 줄.",
+      "sampleInput": "5 A B A C B\n",
+      "sampleOutput": "A:2 B:2 C:1",
+      "cases": [
+        [
+          "5 A B A C B\n",
+          "A:2 B:2 C:1"
+        ],
+        [
+          "0\n",
+          ""
+        ],
+        [
+          "2 a A\n",
+          "a:1 A:1"
+        ],
+        [
+          "3 X X X\n",
+          "X:3"
+        ],
+        [
+          "3 B A C\n",
+          "B:1 A:1 C:1"
+        ]
+      ],
+      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);int n=s.nextInt();Map<String,Integer> m=new LinkedHashMap<>();while(n-->0)m.merge(s.next(),1,Integer::sum);StringJoiner j=new StringJoiner(\" \");m.forEach((k,v)->j.add(k+\":\"+v));System.out.println(j);}}",
+      "revision": "delayed-v1",
+      "total": 5
+    }
+  },
+  {
+    "baseline": "dedup",
+    "delay": 30,
+    "task": {
+      "id": "unique-last-30",
+      "title": "마지막 요청 상태 집계",
+      "nodeId": "deep-collections",
+      "description": "N(0~100), N개 ID와 상태(0 또는 1). ID별 마지막 상태만 반영한다. 최초 등장 순서를 유지하며 마지막 상태가 1인 ID만 공백으로 출력한다. 없으면 빈 줄.",
+      "sampleInput": "4 A 1 B 1 A 0 C 1\n",
+      "sampleOutput": "B C",
+      "cases": [
+        [
+          "4 A 1 B 1 A 0 C 1\n",
+          "B C"
+        ],
+        [
+          "0\n",
+          ""
+        ],
+        [
+          "3 A 0 B 1 A 1\n",
+          "A B"
+        ],
+        [
+          "2 a 1 A 0\n",
+          "a"
+        ],
+        [
+          "2 A 1 A 0\n",
+          ""
+        ]
+      ],
+      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);int n=s.nextInt();Map<String,Integer> m=new LinkedHashMap<>();while(n-->0)m.put(s.next(),s.nextInt());StringJoiner j=new StringJoiner(\" \");m.forEach((k,v)->{if(v==1)j.add(k);});System.out.println(j);}}",
+      "revision": "delayed-v1",
+      "total": 5
+    }
+  },
+  {
+    "baseline": "policy",
+    "delay": 7,
+    "task": {
+      "id": "parse-limit-7",
+      "title": "묶음 배송 수량 검사",
+      "nodeId": "parse-exception",
+      "description": "한 줄의 문자열을 공백 제거 없이 Integer.parseInt로 읽는다. 파싱 실패는 FORMAT, 정수지만 1~500 밖이면 RANGE, 범위 안이지만 5의 배수가 아니면 PACK, 나머지는 OK와 묶음 개수(수량/5)를 출력한다.",
+      "sampleInput": "25\n",
+      "sampleOutput": "OK 5",
+      "cases": [
+        [
+          "25\n",
+          "OK 5"
+        ],
+        [
+          "501\n",
+          "RANGE"
+        ],
+        [
+          " 5\n",
+          "FORMAT"
+        ],
+        [
+          "2147483648\n",
+          "FORMAT"
+        ],
+        [
+          "7\n",
+          "PACK"
+        ]
+      ],
+      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);try{int x=Integer.parseInt(s.nextLine());System.out.println(x<1||x>500?\"RANGE\":x%5!=0?\"PACK\":\"OK \"+(x/5));}catch(NumberFormatException e){System.out.println(\"FORMAT\");}}}",
+      "revision": "delayed-v1",
+      "total": 5
+    }
+  },
+  {
+    "baseline": "policy",
+    "delay": 30,
+    "task": {
+      "id": "parse-two-30",
+      "title": "두 필드의 오류 우선순위",
+      "nodeId": "parse-exception",
+      "description": "두 줄을 각각 Integer.parseInt로 읽는다. 하나라도 형식/범위 파싱 실패면 FORMAT, 둘 다 파싱 성공했지만 하나라도 1~1000 밖이면 RANGE, 아니면 OK와 합계를 출력한다. 공백 제거 금지.",
+      "sampleInput": "1\n1000\n",
+      "sampleOutput": "OK 1001",
+      "cases": [
+        [
+          "1\n1000\n",
+          "OK 1001"
+        ],
+        [
+          "0\nx\n",
+          "FORMAT"
+        ],
+        [
+          "1\n1001\n",
+          "RANGE"
+        ],
+        [
+          " 1\n2\n",
+          "FORMAT"
+        ],
+        [
+          "1\n1\n",
+          "OK 2"
+        ]
+      ],
+      "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);String a=s.nextLine(),b=s.nextLine();try{int x=Integer.parseInt(a),y=Integer.parseInt(b);System.out.println(x>=1&&x<=1000&&y>=1&&y<=1000?\"OK \"+(x+y):\"RANGE\");}catch(NumberFormatException e){System.out.println(\"FORMAT\");}}}",
+      "revision": "delayed-v1",
+      "total": 5
+    }
+  }
+]

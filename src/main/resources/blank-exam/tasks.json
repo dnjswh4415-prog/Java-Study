@@ -126,5 +126,145 @@
     "solution": "import java.io.*; public class Main{public static void main(String[] args)throws Exception{String x=new BufferedReader(new InputStreamReader(System.in)).readLine();try{int n=Integer.parseInt(x);System.out.println(n>0?\"OK \"+n:\"INVALID\");}catch(NumberFormatException e){System.out.println(\"FORMAT\");}}}",
     "revision": "blank-v1",
     "total": 6
+  },
+  {
+    "id": "refund",
+    "title": "환불 합계와 범위 검증",
+    "nodeId": "deep-numbers",
+    "description": "첫 줄 결제 금액 P(0~10^12)와 환불 요청 개수 N(0~100). 다음 N개의 정수 금액은 각 -10^12~10^12이다. 요청 금액이 모두 양수이고 합계가 P 이하이면 OK와 남은 결제액을 출력한다. 하나라도 0 이하이거나 합계가 초과하면 REJECT와 원래 P를 출력한다. Main 전체 작성.",
+    "sampleInput": "1000 3\n100 200 300\n",
+    "sampleOutput": "OK 400",
+    "cases": [
+      [
+        "1000 3\n100 200 300\n",
+        "OK 400"
+      ],
+      [
+        "1000 2\n600 500\n",
+        "REJECT 1000"
+      ],
+      [
+        "1000 2\n100 -1\n",
+        "REJECT 1000"
+      ],
+      [
+        "0 0\n",
+        "OK 0"
+      ],
+      [
+        "1000000000000 2\n500000000000 500000000000\n",
+        "OK 0"
+      ],
+      [
+        "7 1\n0\n",
+        "REJECT 7"
+      ]
+    ],
+    "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);long p=s.nextLong();int n=s.nextInt();long sum=0;boolean ok=true;for(int i=0;i<n;i++){long x=s.nextLong();if(x<=0)ok=false;sum+=x;}System.out.println(ok&&sum<=p?\"OK \"+(p-sum):\"REJECT \"+p);}}",
+    "revision": "transfer-v1",
+    "total": 6
+  },
+  {
+    "id": "inventory-batch",
+    "title": "원자적 재고 묶음 예약",
+    "nodeId": "deep-invariants",
+    "description": "첫 줄 초기 재고 A B(0~100000), 다음 줄 요청 수량 X Y(-100000~100000). 두 수량이 모두 양수이고 각 재고 이하일 때에만 둘 다 차감하고 OK A' B'를 출력한다. 그 외에는 두 재고를 변경하지 않고 REJECT A B를 출력한다.",
+    "sampleInput": "5 4\n2 3\n",
+    "sampleOutput": "OK 3 1",
+    "cases": [
+      [
+        "5 4\n2 3\n",
+        "OK 3 1"
+      ],
+      [
+        "5 4\n2 5\n",
+        "REJECT 5 4"
+      ],
+      [
+        "5 4\n0 1\n",
+        "REJECT 5 4"
+      ],
+      [
+        "5 4\n-1 1\n",
+        "REJECT 5 4"
+      ],
+      [
+        "5 4\n5 4\n",
+        "OK 0 0"
+      ],
+      [
+        "0 10\n1 2\n",
+        "REJECT 0 10"
+      ]
+    ],
+    "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);int a=s.nextInt(),b=s.nextInt(),x=s.nextInt(),y=s.nextInt();System.out.println(x>0&&y>0&&x<=a&&y<=b?\"OK \"+(a-x)+\" \"+(b-y):\"REJECT \"+a+\" \"+b);}}",
+    "revision": "transfer-v1",
+    "total": 6
+  },
+  {
+    "id": "event-replay",
+    "title": "멱등 이벤트 재처리",
+    "nodeId": "deep-collections",
+    "description": "첫 줄 N(0~100). 다음 N줄에 공백 없는 이벤트 ID와 정수 수량(-100000~100000)이 주어진다. 동일 ID는 최초 이벤트만 반영하고, 최초 수량이 양수인 경우에만 합계에 더한다. ID 비교는 대소문자를 구분한다. 고유 이벤트 수와 양수 합계를 출력한다.",
+    "sampleInput": "4\nA 2\nB -1\nA 8\nC 3\n",
+    "sampleOutput": "3 5",
+    "cases": [
+      [
+        "4\nA 2\nB -1\nA 8\nC 3\n",
+        "3 5"
+      ],
+      [
+        "0\n",
+        "0 0"
+      ],
+      [
+        "3\nA -1\nA 5\nB 0\n",
+        "2 0"
+      ],
+      [
+        "2\na 2\nA 3\n",
+        "2 5"
+      ],
+      [
+        "3\nX 4\nX 4\nX 4\n",
+        "1 4"
+      ]
+    ],
+    "solution": "import java.util.*; public class Main{public static void main(String[] args){Scanner s=new Scanner(System.in);int n=s.nextInt();Set<String> ids=new HashSet<>();long sum=0;for(int i=0;i<n;i++){String id=s.next();int q=s.nextInt();if(ids.add(id)&&q>0)sum+=q;}System.out.println(ids.size()+\" \"+sum);}}",
+    "revision": "transfer-v1",
+    "total": 5
+  },
+  {
+    "id": "shipment-buckets",
+    "title": "배송 요청 입력 오류 집계",
+    "nodeId": "parse-exception",
+    "description": "첫 줄 N(0~100). 이후 정확히 N줄의 문자열을 공백 제거 없이 Integer.parseInt로 읽는다. 1~1000이면 VALID, 파싱 성공했지만 범위 밖이면 RANGE, 파싱 실패면 FORMAT으로 분류한다. VALID RANGE FORMAT 개수를 공백으로 출력한다.",
+    "sampleInput": "5\n1\n1001\nx\n0\n1000\n",
+    "sampleOutput": "2 2 1",
+    "cases": [
+      [
+        "5\n1\n1001\nx\n0\n1000\n",
+        "2 2 1"
+      ],
+      [
+        "0\n",
+        "0 0 0"
+      ],
+      [
+        "3\n 1\n2147483648\n\n",
+        "0 0 3"
+      ],
+      [
+        "3\n-1\n+1\n0001\n",
+        "2 1 0"
+      ],
+      [
+        "2\n1000\n1001\n",
+        "1 1 0"
+      ]
+    ],
+    "solution": "import java.io.*; public class Main{public static void main(String[] args)throws Exception{var b=new BufferedReader(new InputStreamReader(System.in));int n=Integer.parseInt(b.readLine()),v=0,r=0,f=0;for(int i=0;i<n;i++){try{int x=Integer.parseInt(b.readLine());if(x>=1&&x<=1000)v++;else r++;}catch(NumberFormatException e){f++;}}System.out.println(v+\" \"+r+\" \"+f);}}",
+    "revision": "transfer-v1",
+    "total": 5
   }
 ]

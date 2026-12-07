@@ -12,7 +12,7 @@ import static org.mockito.Mockito.*;
 class BlankExamTest{
  @Test void noAnswersInCatalogAndInfrastructureFailureDoesNotWrite()throws Exception{
   var box=mock(DockerSandbox.class);var jdbc=mock(JdbcTemplate.class);var c=new BlankExamController(box,jdbc,new ObjectMapper());
-  assertEquals(4,c.catalog().tasks().size());
+  assertEquals(8,c.catalog().tasks().size());
   var json=new ObjectMapper().writeValueAsString(c.catalog());assertFalse(json.contains("solution"));assertFalse(json.contains("cases"));
   assertThrows(org.springframework.web.server.ResponseStatusException.class,()->c.submit("stock",new BlankExamController.Submission("code")));verifyNoInteractions(jdbc);
   when(box.enabled()).thenReturn(true);
@@ -23,6 +23,11 @@ class BlankExamTest{
  void allReferenceProgramsInRealContainers()throws Exception{
   var box=new DockerSandbox(true);List<BlankExamController.Task> tasks;
   try(var in=new ClassPathResource("blank-exam/tasks.json").getInputStream()){tasks=new ObjectMapper().readValue(in,new TypeReference<>(){});}
+  try(var in=new ClassPathResource("blank-exam/delayed-tasks.json").getInputStream()){
+   List<BlankExamController.Delayed> delayed=new ObjectMapper().readValue(in,new TypeReference<>(){});
+   assertEquals(8,delayed.size());
+   var all=new ArrayList<>(tasks);delayed.forEach(d->all.add(d.task()));tasks=all;
+  }
   for(var t:tasks)for(var x:t.cases()){var r=box.run(DockerSandbox.Kind.JAVA,t.solution(),"",x.get(0));assertEquals(0,r.exitCode(),r.output());assertEquals(x.get(1).strip(),r.output().strip(),t.id());}
  }
 }

@@ -578,3 +578,70 @@ it("keeps curriculum history writes explicit and displays no-data learning compa
  expect(screen.getByText("아직 첫 시험 기록이 없습니다.")).toBeInTheDocument();
  expect(fetcher.mock.calls.filter(([url,opts])=>url.includes("/curriculum-history/plan-a/days/")&&opts?.method==="PUT")).toHaveLength(1);
 });
+
+
+it("displays delayed recall and assistance evidence without inventing missing results",async()=>{
+ location.hash="#/home";
+ const day="2026-12-07";
+ const dashboard={day,plan:null,marks:[],targets:[],dueReviews:0,focusStats:{completedToday:0,plannedFocusMinutesToday:0,completedLast7Days:0,plannedFocusMinutesLast7Days:0},focusSession:null,budgets:[],activity:[],notice:"자기 기록"};
+ const report={start:"2026-11-10",end:day,delayedRecall:[{band:"24H_TO_7D",cards:1,good:0,goodPercent:0},{band:"30D_PLUS",cards:0,good:0,goodPercent:null}],mistakes:[{questionId:1,prompt:"반복 실수",currentCause:"CONCEPT",incorrect:2,attempts:3}],assistance:[{kind:"NO_AI_REPORTED",firstAttempts:1,passed:1,timedAttempts:1,reportedMinutes:15,timedPassed:1}],notice:"자기 기록이며 인과 효과는 아닙니다."};
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.includes("/learning-evidence?")?report:url.endsWith("/daily-learning")?dashboard:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const btn=await screen.findByRole("button",{name:"학습 근거 분석 조회"});
+ expect(fetcher.mock.calls.filter(([url])=>url.includes("/learning-evidence?"))).toHaveLength(0);
+ fireEvent.click(btn);
+ expect(await screen.findByText(/24시간 이상 ~ 7일 미만 · 0\/1 GOOD/)).toBeInTheDocument();
+ expect(screen.getByText(/30일 이상 · 관찰 없음 · 미측정/)).toBeInTheDocument();
+ expect(screen.getByRole("link",{name:"반복 실수"})).toBeInTheDocument();
+ expect(screen.getByText(/합계 15분/)).toBeInTheDocument();
+ fireEvent.change(screen.getByLabelText("심화 분석 기간"),{target:{value:"7"}});
+ expect(screen.queryByText(/합계 15분/)).not.toBeInTheDocument();
+});
+it("sends structured review only after consent and keeps model verdict explicitly unverified",async()=>{
+ location.hash="#/experts";
+ const plan={sources:[{id:"J21-JMM",title:"volatile",evidence:"복합 연산은 원자적이지 않다.",url:"https://docs.oracle.com/",practice:"반례",version:"Java 21"}],roles:["JAVA_EXPERT","REVIEW_COACH"],missing:[],steps:[],maxCalls:2,remaining:9,notice:"계획"};
+ const reply={status:"MODEL_REVIEW",plan,stages:[],attemptedCalls:2,maxOutputTokens:3000,notice:"모델 설명은 미검증",findings:[{role:"JAVA_EXPERT",quote:"복합 연산이 원자적이다.",sourceId:"J21-JMM",evidenceQuote:"복합 연산은 원자적이지 않다.",verdict:"CONTRADICTED",reason:"모순"}]};
+ const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/experts/status")?{localReady:true,cloudReady:false,remaining:9,dailyLimit:9}:url.endsWith("/experts/plan")?plan:url.endsWith("/experts/run")?reply:url.endsWith("/adaptive-path")?{targets:[]}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.change(await screen.findByLabelText("학습 질문"),{target:{value:"volatile"}});
+ fireEvent.change(screen.getByLabelText("첫 번째 분야 검색어"),{target:{value:"volatile"}});
+ fireEvent.click(screen.getByRole("checkbox",{name:"복합 설계·오류 검토가 필요함"}));
+ fireEvent.click(screen.getByRole("button",{name:"AI 없이 근거 및 회의 계획 확인"}));
+ const run=await screen.findByRole("button",{name:"전문가 회의 실행"});
+ expect(run).toBeDisabled();
+ expect(fetcher.mock.calls.filter(([url])=>url.endsWith("/experts/run"))).toHaveLength(0);
+ fireEvent.click(screen.getByRole("checkbox",{name:"질문·근거를 로컬 모델에 전송하는 데 동의"}));
+ fireEvent.click(run);
+ expect(await screen.findByText("JAVA_EXPERT · 요약과 모순")).toBeInTheDocument();
+ expect(screen.getByText(/의미적 판정과 수정안은 미검증/)).toBeInTheDocument();
+ const calls=fetcher.mock.calls.filter(([url])=>url.endsWith("/experts/run"));
+ expect(calls).toHaveLength(1);expect(JSON.parse(String(calls[0][1]?.body)).structuredReview).toBe(true);
+});
+
+
+it("never starts activity measurement until explicit consent and target selection",async()=>{
+ location.hash="#/home";
+ const dashboard={day:"2026-12-07",plan:null,marks:[],targets:[],dueReviews:0,focusStats:{completedToday:0,plannedFocusMinutesToday:0,completedLast7Days:0,plannedFocusMinutesLast7Days:0},focusSession:null,budgets:[],activity:[],notice:"기록"};
+ const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/study-activity")&&opts?.method==="POST"?{id:"test-session",nodeId:"deep-numbers"}:url.endsWith("/adaptive-path")?{targets:[{id:"deep-numbers",title:"수치 연산"}]}:url.endsWith("/daily-learning")?dashboard:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ expect(fetcher.mock.calls.filter(([u])=>u.includes("/study-activity"))).toHaveLength(0);
+ const button=await screen.findByText("동의하고 활동 시간 측정 시작");expect(button).toBeDisabled();
+ fireEvent.click(screen.getByText("측정 목표 불러오기"));
+ fireEvent.change(await screen.findByLabelText("시간 측정 목표"),{target:{value:"deep-numbers"}});
+ fireEvent.click(button);
+ const stop=await screen.findByRole("button",{name:"활동 시간 측정 종료"});
+ fireEvent.click(stop);
+ await waitFor(()=>expect(fetcher.mock.calls.filter(([u,o])=>u.endsWith("/study-activity/test-session")&&o?.method==="DELETE")).toHaveLength(1));
+ expect(fetcher.mock.calls.filter(([u,o])=>u.endsWith("/study-activity")&&o?.method==="POST")).toHaveLength(1);
+});
+it("displays delayed examination availability without exposing a future question",async()=>{
+ location.hash="#/blank-exam";
+ const tasks=[{id:"stock",title:"기초 재고 시험",nodeId:"deep-invariants",description:"Main 작성",sampleInput:"5",sampleOutput:"5",total:5}];
+ const rows=[{id:"future",baselineId:"stock",delayDays:30,dueAt:"2027-01-06T12:00:00",state:"WAITING",baseline:{passed:5,total:5,assistance:"UNKNOWN",createdAt:"2026-12-07"},firstAttempt:null,question:null}];
+ const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.endsWith("/blank-exam/followups")?rows:url.endsWith("/blank-exam")?{enabled:true,tasks}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.click(await screen.findByRole("button",{name:"후속 시험 일정 조회"}));
+ expect(await screen.findByText(/기한 대기/)).toBeInTheDocument();
+ expect(screen.queryByLabelText("후속 시험 백지 코드")).not.toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"후속 시험 첫 제출 저장"})).not.toBeInTheDocument();
+});

@@ -35,6 +35,7 @@ import { ProjectLab } from "./ProjectLab";
 import { ExpertCouncil } from "./ExpertCouncil";
 import { AdaptiveInterview } from "./AdaptiveInterview";
 import { DailyLearning } from "./DailyLearning";
+import { StudyActivity } from "./StudyActivity";
 import "./style.css";
 function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
@@ -128,6 +129,7 @@ export function App() {
           <span className="badge">Java 21 · 로컬 전용</span>
         </header>
         <main id="content" tabIndex={-1}>
+          <StudyActivity view={view} />
           {error ? (
             <p role="alert">
               {error}{" "}
