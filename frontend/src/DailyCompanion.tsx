@@ -1,4 +1,4 @@
-import React,{useState} from "react";
+import React,{useEffect,useState} from "react";
 import {api} from "./api";
 type Step={id:string;kind:string;title:string;href:string;minutes:number;reason:string};
 type Daily={day:string;plan:{day:string;targetTitle:string;steps:Step[]}|null;marks:string[]};
@@ -7,6 +7,7 @@ export function DailyCompanion({route}:{route:string}){
  const [data,setData]=useState<Daily|null>(null),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
  async function refresh(){const v=await api<Daily>("/daily-learning");if(!v||typeof v.day!=="string"||!Array.isArray(v.marks)||v.plan&&(!Array.isArray(v.plan.steps)||v.plan.day!==v.day))throw Error("오늘 계획 응답 오류");setData(v);}
  async function act(fn:()=>Promise<void>){if(busy)return;setBusy(true);setError("");try{await fn();}catch(e){setData(null);setError(e instanceof Error?e.message:"오늘 계획 확인 실패");}finally{setBusy(false);}}
+ useEffect(()=>{if(route==="home"){setOpen(false);setData(null);setError("");}},[route]);
  if(route==="home")return null;
  const next=data?.plan?nextDailyStep(data.plan.steps,data.marks):undefined;
  const current=data?.plan?.steps.find(s=>!data.marks.includes(s.id)&&s.href==="#/"+route);
