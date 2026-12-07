@@ -75,8 +75,9 @@ it("shows actual empty state and linked learning route", async () => {
   mockApi();
   render(<App />);
   expect(
-    await screen.findByRole("heading", { name: "개념과 실습을 함께" }),
+    await screen.findByText("기존 개념서 및 학습 기록 바로가기"),
   ).toBeInTheDocument();
+  fireEvent.click(screen.getByText("기존 개념서 및 학습 기록 바로가기"));
   expect(
     screen.getByRole("link", { name: "개념부터 시작하기 →" }),
   ).toHaveAttribute("href", "#/books/string-value");
@@ -369,7 +370,7 @@ it("adaptive interview hides references until both answers are submitted",async(
  const follow=await screen.findByRole("textbox",{name:"꼬리 질문 답변"});expect(screen.queryByText("숨겨진 참고 답안")).not.toBeInTheDocument();fireEvent.change(follow,{target:{value:"두 번째 답"}});fireEvent.click(screen.getByRole("button",{name:"꼬리 답변 제출 · 해설"}));expect(await screen.findByText("숨겨진 참고 답안")).toBeInTheDocument();expect(await screen.findByRole("button",{name:"AI 면접 답변 검토"})).toBeDisabled();
 });
 
-it("home offers a model-free daily study plan and requires backup consent",async()=>{location.hash="#/home";mockApi();render(<App/>);expect(await screen.findByRole("button",{name:"오늘의 계획 만들기"})).toBeEnabled();expect(screen.getByRole("button",{name:"학습 DB 백업"})).toBeDisabled();});
+it("home offers a model-free daily study plan and requires backup consent",async()=>{location.hash="#/home";mockApi();render(<App/>);expect(await screen.findByRole("button",{name:"오늘의 계획 만들기"})).toBeEnabled();fireEvent.click(screen.getByText("학습 기록 백업"));expect(screen.getByRole("button",{name:"학습 DB 백업"})).toBeDisabled();});
 
 it("groups all learning navigation and preserves current route",async()=>{location.hash="#/home";mockApi();render(<App/>);const nav=screen.getByRole("navigation",{name:"주 메뉴"});expect(nav.querySelectorAll(".nav-group")).toHaveLength(5);expect(nav.querySelectorAll('a[href^="#/"]')).toHaveLength(20);expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent("오늘의 학습");});
 
@@ -535,6 +536,7 @@ it("previews a long-term curriculum only on request and selects the first prereq
  const dashboard={day:"2026-12-07",plan:null,marks:[],targets:[target],dueReviews:0,focusStats:{completedToday:0,plannedFocusMinutesToday:0,completedLast7Days:0,plannedFocusMinutesLast7Days:0},focusSession:null,budgets:[],activity:[],notice:"자기 기록"};
  const fetcher=vi.fn(async(url:string,options?:RequestInit)=>new Response(JSON.stringify(url.includes("/long-term-curriculum?")?roadmap:url.endsWith("/daily-learning")?dashboard:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
  vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.click(await screen.findByText("장기 계획 및 이력"));
  const btn=await screen.findByRole("button",{name:"장기 계획 계산 / 갱신"});
  expect(fetcher.mock.calls.filter(([url])=>url.includes("/long-term-curriculum?"))).toHaveLength(0);
  fireEvent.click(btn);
@@ -563,6 +565,7 @@ it("keeps curriculum history writes explicit and displays no-data learning compa
   url.endsWith("/curriculum-history")?options?.method==="POST"?saved:[{id:saved.id,goalId:saved.goalId,version:1,targetId:plan.targetId,createdAt:day+"T00:00:00"}]:
   url.endsWith("/daily-learning")?dashboard:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
  vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.click(await screen.findByText("장기 계획 및 이력"));
  fireEvent.click(await screen.findByRole("button",{name:"장기 계획 계산 / 갱신"}));
  const save=await screen.findByRole("button",{name:"현재 기록으로 장기 목표 저장"});
  expect(fetcher.mock.calls.filter(([url,opts])=>url.endsWith("/curriculum-history")&&opts?.method==="POST")).toHaveLength(0);
@@ -573,6 +576,7 @@ it("keeps curriculum history writes explicit and displays no-data learning compa
  const mark=await screen.findByLabelText("이 날짜의 계획 활동을 수행했다고 직접 표시");
  fireEvent.click(mark);
  expect(await screen.findByText(/활동 표시 1\/7일/)).toBeInTheDocument();
+ fireEvent.click(screen.getByText("학습 성과 및 근거 분석"));
  fireEvent.click(screen.getByRole("button",{name:"성과 비교 조회"}));
  expect(await screen.findByText("공통 문항 없음 · 변화 미측정")).toBeInTheDocument();
  expect(screen.getByText("아직 첫 시험 기록이 없습니다.")).toBeInTheDocument();
@@ -587,6 +591,7 @@ it("displays delayed recall and assistance evidence without inventing missing re
  const report={start:"2026-11-10",end:day,delayedRecall:[{band:"24H_TO_7D",cards:1,good:0,goodPercent:0},{band:"30D_PLUS",cards:0,good:0,goodPercent:null}],mistakes:[{questionId:1,prompt:"반복 실수",currentCause:"CONCEPT",incorrect:2,attempts:3}],assistance:[{kind:"NO_AI_REPORTED",firstAttempts:1,passed:1,timedAttempts:1,reportedMinutes:15,timedPassed:1}],notice:"자기 기록이며 인과 효과는 아닙니다."};
  const fetcher=vi.fn(async(url:string)=>new Response(JSON.stringify(url.includes("/learning-evidence?")?report:url.endsWith("/daily-learning")?dashboard:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
  vi.stubGlobal("fetch",fetcher);render(<App/>);
+ fireEvent.click(await screen.findByText("학습 성과 및 근거 분석"));
  const btn=await screen.findByRole("button",{name:"학습 근거 분석 조회"});
  expect(fetcher.mock.calls.filter(([url])=>url.includes("/learning-evidence?"))).toHaveLength(0);
  fireEvent.click(btn);
@@ -644,4 +649,24 @@ it("displays delayed examination availability without exposing a future question
  expect(await screen.findByText(/기한 대기/)).toBeInTheDocument();
  expect(screen.queryByLabelText("후속 시험 백지 코드")).not.toBeInTheDocument();
  expect(screen.queryByRole("button",{name:"후속 시험 첫 제출 저장"})).not.toBeInTheDocument();
+});
+
+it("continues a daily plan from a lesson and marks only its explicitly selected activity",async()=>{
+ location.hash="#/books/string-value";
+ const day="2026-12-07";
+ const plan={day,targetTitle:"문자열",steps:[{id:"concept",kind:"개념",title:"문자열",href:"#/books/string-value",minutes:20,reason:"값 비교"},{id:"practice",kind:"실습",title:"문자열 실습",href:"#/practice/1",minutes:20,reason:"직접 구현"}]};
+ let marked:string[]=[];
+ const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>{
+  if(url.endsWith("/daily-learning/steps/concept")&&opts?.method==="PUT"){expect(JSON.parse(String(opts.body))).toEqual({done:true,day});marked=["concept"];}
+  return new Response(JSON.stringify(url.endsWith("/daily-learning")?{day,plan,marks:marked}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]));
+ });
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const open=await screen.findByRole("button",{name:"오늘의 학습 이어가기"});
+ expect(fetcher.mock.calls.filter(([u])=>u.endsWith("/daily-learning"))).toHaveLength(0);
+ fireEvent.click(open);
+ const mark=await screen.findByRole("button",{name:"현재 계획 활동 완료 표시"});
+ expect(fetcher.mock.calls.filter(([u,o])=>u.includes("/daily-learning/steps/")&&o?.method==="PUT")).toHaveLength(0);
+ fireEvent.click(mark);
+ expect(await screen.findByRole("link",{name:"실습 · 문자열 실습 (20분)"})).toHaveAttribute("href","#/practice/1");
+ expect(screen.queryByRole("button",{name:"현재 계획 활동 완료 표시"})).not.toBeInTheDocument();
 });
