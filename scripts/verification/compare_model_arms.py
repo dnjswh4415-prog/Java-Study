@@ -31,16 +31,33 @@ def summarize(rows, arms, groups):
     result = {}
     for arm in arms:
         scores = []
+        stages = []
+        within = []
         for group in groups:
             body = by_key.get((group, arm), {}).get("response", {}).get("body") or {}
             score = body.get("finalScore")
+            stages.extend(body.get("stages") or [])
+            pair = body.get("stages") or []
+            if body.get("status") == "COMPLETE" and len(pair) == 2 and all(s.get("score") for s in pair):
+                within.append(pair[1]["score"]["correct"] - pair[0]["score"]["correct"])
             if body.get("status") == "COMPLETE" and isinstance(score, dict):
                 scores.append(score)
         expected = 3 * len(groups)
         result[arm] = {"expected": expected, "scored": sum(s["scored"] for s in scores),
                        "correct": sum(s["correct"] for s in scores),
                        "false_support": sum(s["falseSupport"] for s in scores)}
-        result[arm]["agreement_all"] = result[arm]["correct"] / expected if expected else None
+        item = result[arm]
+        item["coverage"] = item["scored"] / expected if expected else None
+        item["agreement_all"] = item["correct"] / expected if item["scored"] else None
+        item["agreement_on_scored"] = item["correct"] / item["scored"] if item["scored"] else None
+        item["reported_stages"] = len(stages)
+        item["reported_elapsed_ms"] = sum(s["elapsedMs"] for s in stages) if stages else None
+        for field in ("inputTokens", "outputTokens"):
+            measured = [s[field] for s in stages if s.get(field) is not None]
+            item[field + "_measured_stages"] = len(measured)
+            item[field + "_sum"] = sum(measured) if measured else None
+        item["within_review_groups"] = len(within)
+        item["within_review_correct_delta"] = sum(within) if within else None
     pairs = {}
     for single, review in (("OLLAMA", "OLLAMA_REVIEW"), ("GPT", "GPT_CLAUDE_REVIEW"), ("CLAUDE", "GPT_CLAUDE_REVIEW")):
         if single not in arms or review not in arms:
