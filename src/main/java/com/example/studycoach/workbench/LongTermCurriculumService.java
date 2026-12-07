@@ -17,16 +17,18 @@ public class LongTermCurriculumService {
   this.paths=paths;this.reviews=reviews;this.catalog=catalog;
  }
  @Transactional(readOnly=true)
- public Roadmap preview(String target,int days,int minutes){
+ public Roadmap preview(String target,int days,int minutes){return preview(target,days,minutes,false);}
+ @Transactional(readOnly=true)
+ public Roadmap preview(String target,int days,int minutes,boolean skipObserved){
   validateBudget(days,minutes);
   var choices=paths.catalog();
   var selected=(target==null||target.isBlank())?
     choices.recommended().stream().findFirst().orElseGet(()->choices.targets().getFirst()):
     choices.targets().stream().filter(t->t.id().equals(target)).findFirst().orElseThrow(()->new ResponseStatusException(NOT_FOUND,"학습 목표 없음"));
-  var path=paths.fullPlan(selected.id());
+  var path=paths.fullPlan(selected.id(),skipObserved);
   var practice=new HashMap<String,String>();
   for(var task:catalog.publicCatalog().tasks())practice.putIfAbsent(task.lessonId(),"#/practice/"+task.id());
-  return schedule(LocalDate.now(),selected,path.steps(),reviews.reviews(),practice,days,minutes);
+  return schedule(LocalDate.now(),selected,path.steps(),reviews.reviews(),practice,days,minutes,path.skipped());
  }
  static void validateBudget(int days,int minutes){
   if(!Set.of(7,14,28).contains(days)||minutes<30||minutes>120||minutes%15!=0)
@@ -34,6 +36,11 @@ public class LongTermCurriculumService {
  }
  static Roadmap schedule(LocalDate start,AdaptivePathService.Target target,List<AdaptivePathService.Step> path,
                          List<UnifiedReviewService.Entry> reviews,Map<String,String> practice,int days,int minutes){
+  return schedule(start,target,path,reviews,practice,days,minutes,List.of());
+ }
+ static Roadmap schedule(LocalDate start,AdaptivePathService.Target target,List<AdaptivePathService.Step> path,
+                         List<UnifiedReviewService.Entry> reviews,Map<String,String> practice,int days,int minutes,
+                         List<AdaptivePathService.Step> deferred){
   validateBudget(days,minutes);
   // Same route may represent multiple retention cards. Count them separately; allocate one session estimate per record.
   var pending=new ArrayList<>(reviews);
@@ -41,6 +48,7 @@ public class LongTermCurriculumService {
   int reviewSlots=Math.min(3,minutes/30),next=0,reviewRecords=0;
   var calendar=new ArrayList<Day>();
   var scheduledNodes=new HashSet<String>();
+  for(var step:deferred)scheduledNodes.add(step.id());
   for(int i=0;i<days;i++){
    LocalDate date=start.plusDays(i);
    var activities=new ArrayList<Activity>();
@@ -81,9 +89,10 @@ public class LongTermCurriculumService {
    calendar.add(new Day(date.toString(),nodeId,allotted,List.copyOf(activities)));
   }
   long backlog=pending.stream().filter(r->eligible(r,start,start.plusDays(days-1))).count();
-  return new Roadmap(start.toString(),target.id(),target.title(),days,minutes,path.size(),next,reviewRecords,backlog,
+  return new Roadmap(start.toString(),target.id(),target.title(),days,minutes,path.size()+deferred.size(),next,reviewRecords,backlog,
+   deferred.stream().map(s->new Remaining(s.id(),s.title(),s.status())).toList(),
    path.subList(next,path.size()).stream().map(s->new Remaining(s.id(),s.title(),s.status())).toList(),
-   List.copyOf(calendar),"현재 기록의 읽기 전용 예상 계획입니다. 하루 한 단원, 복습 한 건당 10분 추정. 미래 신규 복습은 예측하지 않으며 예정된 학습은 완료나 숙련도를 의미하지 않습니다. 오늘 계획 및 기존 기록을 변경하지 않습니다.");
+   List.copyOf(calendar),"현재 기록의 읽기 전용 예상 계획입니다. 하루 한 단원, 복습 한 건당 10분 추정. 미래 신규 복습은 예측하지 않으며 예정된 학습 및 여러 방식 관찰에 따른 생략은 완료나 숙련도를 의미하지 않습니다. 오늘 계획 및 기존 기록을 변경하지 않습니다.");
  }
  private static boolean eligible(UnifiedReviewService.Entry entry,LocalDate start,LocalDate date){
   // Timestamp-based reviews that become due later today are included as a day-level estimate.
@@ -92,5 +101,5 @@ public class LongTermCurriculumService {
  public record Activity(String kind,String nodeId,String title,String href,int minutes,String reason){}
  public record Day(String date,String nodeId,int plannedMinutes,List<Activity> activities){}
  public record Remaining(String id,String title,String status){}
- public record Roadmap(String asOf,String targetId,String targetTitle,int days,int dailyMinutes,int totalNodes,int scheduledNodes,int scheduledReviewRecords,long remainingReviewRecords,List<Remaining> remainingNodes,List<Day> calendar,String notice){}
+ public record Roadmap(String asOf,String targetId,String targetTitle,int days,int dailyMinutes,int totalNodes,int scheduledNodes,int scheduledReviewRecords,long remainingReviewRecords,List<Remaining> deferredNodes,List<Remaining> remainingNodes,List<Day> calendar,String notice){}
 }
