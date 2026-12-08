@@ -88,7 +88,7 @@ try{
  await page.screenshot({path:path.join(output,"grounded-experiment.png"),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await page.goto(base+"/learn/#/home");
- await page.getByText("오늘의 활동 체크 1/4").waitFor();
+ await page.getByText("오늘의 활동 체크 2/4").waitFor();
  await page.getByRole("button",{name:"학습 메뉴 열기"}).click();
  await page.getByRole("navigation",{name:"주 메뉴"}).getByRole("link",{name:"개인 맞춤 기술 면접"}).click();
  await page.getByRole("heading",{name:"개인 맞춤 기술 면접",exact:true}).waitFor();
@@ -107,7 +107,7 @@ try{
   await page.waitForLoadState("networkidle");
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile overflow: "+route);
  }
- await page.goto(base+"/learn/#/home");await page.getByText("오늘의 활동 체크 1/4").waitFor();
+ await page.goto(base+"/learn/#/home");await page.getByText("오늘의 활동 체크 2/4").waitFor();
  await page.screenshot({path:path.join(output,"home-mobile.png"),fullPage:true});
  if(errors.length||failed.length)throw Error([...errors,...failed].join("\n"));
  console.log("Live browser: actual Spring/H2 daily plan persistence, two-stage interview, unified review and mobile navigation passed.");
