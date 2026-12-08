@@ -41,9 +41,12 @@ public class DailyLearningService{
   var plan=new Plan(day.toString(),minutes,target.id(),target.title(),target.status(),List.copyOf(steps));
   db.update("INSERT INTO daily_learning_plans(plan_day,minutes,target_id,snapshot) VALUES(?,?,?,?)",day,minutes,target.id(),encode(plan));return plan;
  }
- @Transactional public Plan mark(String step,boolean done){
+ @Transactional public Plan mark(String step,boolean done){return mark(step,done,null);}
+ @Transactional public Plan mark(String step,boolean done,String expectedDay){
   db.queryForObject("SELECT id FROM daily_learning_lock WHERE id=1 FOR UPDATE",Integer.class);
-  var day=LocalDate.now();var plan=load(day);
+  var day=LocalDate.now();
+  if(expectedDay!=null&&!day.toString().equals(expectedDay))throw new ResponseStatusException(CONFLICT,"학습 날짜가 변경되었습니다. 오늘 계획을 다시 조회하세요.");
+  var plan=load(day);
   if(plan==null||plan.steps().stream().noneMatch(s->s.id().equals(step)))throw new ResponseStatusException(NOT_FOUND);
   if(done)db.update("MERGE INTO daily_learning_marks(plan_day,step_id) KEY(plan_day,step_id) VALUES(?,?)",day,step);
   else db.update("DELETE FROM daily_learning_marks WHERE plan_day=? AND step_id=?",day,step);
