@@ -372,7 +372,7 @@ it("adaptive interview hides references until both answers are submitted",async(
 
 it("home offers a model-free daily study plan and requires backup consent",async()=>{location.hash="#/home";mockApi();render(<App/>);expect(await screen.findByRole("button",{name:"오늘의 계획 만들기"})).toBeEnabled();fireEvent.click(screen.getByText("학습 기록 백업"));expect(screen.getByRole("button",{name:"학습 DB 백업"})).toBeDisabled();});
 
-it("groups all learning navigation and preserves current route",async()=>{location.hash="#/home";mockApi();render(<App/>);const nav=screen.getByRole("navigation",{name:"주 메뉴"});expect(nav.querySelectorAll(".nav-group")).toHaveLength(5);expect(nav.querySelectorAll('a[href^="#/"]')).toHaveLength(20);expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent("오늘의 학습");});
+it("groups all learning navigation and preserves current route",async()=>{location.hash="#/home";mockApi();render(<App/>);const nav=screen.getByRole("navigation",{name:"주 메뉴"});expect(nav.querySelectorAll(".nav-group")).toHaveLength(5);expect(nav.querySelectorAll('a[href^="#/"]')).toHaveLength(21);expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent("오늘의 학습");});
 
 it("keeps three Spring file drafts and sends all authored files only on explicit run",async()=>{location.hash="#/spring-project";const challenge={id:"reservation-api",revision:"spring-project-v1",title:"재고 예약",description:"세 파일",requirements:["요구"],contracts:["계약"],why:"이유",aiEra:"검증",hints:["힌트"],reflection:["설명"],sourceUrls:[],files:[{name:"ReservationController.java",code:"controller"},{name:"ReservationService.java",code:"service"},{name:"ProductRepository.java",code:"repository"}],publicTests:4,fullTests:10};const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/spring-project/run")?{id:null,status:"FAIL",passed:2,total:4,saved:false,feedback:"다시 확인"}:url.endsWith("/spring-project")?{enabled:true,challenge,history:[]}:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));vi.stubGlobal("fetch",fetcher);render(<App/>);const first=await screen.findByRole("textbox",{name:"ReservationController.java 코드"});fireEvent.change(first,{target:{value:"my controller"}});fireEvent.click(screen.getByRole("button",{name:"ReservationService.java"}));fireEvent.change(screen.getByRole("textbox",{name:"ReservationService.java 코드"}),{target:{value:"my service"}});fireEvent.click(screen.getByRole("button",{name:"ReservationController.java"}));expect(screen.getByRole("textbox",{name:"ReservationController.java 코드"})).toHaveValue("my controller");expect(fetcher.mock.calls.filter(([u])=>u.endsWith("/run"))).toHaveLength(0);fireEvent.click(screen.getByRole("button",{name:"공개 계약 실행 (4)"}));expect(await screen.findByText("2/4 통과")).toBeInTheDocument();const req=fetcher.mock.calls.find(([u])=>u.endsWith("/spring-project/run"));expect(JSON.parse(String(req?.[1]?.body))).toEqual({revision:"spring-project-v1",mode:"PUBLIC",challengeId:"reservation-api",engine:"H2",files:{"ReservationController.java":"my controller","ReservationService.java":"my service","ProductRepository.java":"repository"}});});
 
@@ -669,4 +669,25 @@ it("continues a daily plan from a lesson and marks only its explicitly selected 
  fireEvent.click(mark);
  expect(await screen.findByRole("link",{name:"실습 · 문자열 실습 (20분)"})).toHaveAttribute("href","#/practice/1");
  expect(screen.queryByRole("button",{name:"현재 계획 활동 완료 표시"})).not.toBeInTheDocument();
+});
+
+it("requires explicit session start and server evidence instead of a completion checkbox",async()=>{
+ location.hash="#/guided-session";
+ const step={id:"prediction",title:"Spring 동작 예측",kind:"SPRING",href:"#/spring/transaction",instruction:"예측 제출",remediation:"#/books/deep-checked"};
+ const obs={outcome:"UNOBSERVED",eligible:false,mode:"NONE",recordId:null,passed:null,total:null,observedAt:null,detail:"기록 없음"};
+ const state={id:"guided-a",revision:"transaction-track-v1",status:"ACTIVE",stepIndex:2,enteredAt:"2026-12-07T10:00:00",steps:[step],current:step,questions:[],observation:obs,events:[],notice:"자기평가 구분"};
+ const passed={...obs,outcome:"PREDICTION_PASS",eligible:true,mode:"SPRING_PREDICTION",recordId:"9",passed:1,total:1};
+ const fetcher=vi.fn(async(url:string,opts?:RequestInit)=>new Response(JSON.stringify(url.endsWith("/guided-learning/guided-a/submit")?{...state,stepIndex:3,current:null,observation:null,events:[{stepIndex:2,evidence:passed,at:state.enteredAt}]}:url.endsWith("/guided-learning/guided-a")?{...state,observation:passed}:url.endsWith("/guided-learning")?opts?.method==="POST"?state:[]:url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[])));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ const start=await screen.findByRole("button",{name:"통합 세션 시작 / 이어가기"});
+ expect(fetcher.mock.calls.filter(([u])=>u.includes("/guided-learning"))).toHaveLength(0);
+ fireEvent.click(start);
+ const submit=await screen.findByRole("button",{name:"평가 기록 확인 및 단계 반영"});
+ expect(submit).toBeDisabled();
+ fireEvent.click(screen.getByRole("button",{name:"현재 단계 평가 기록 다시 조회"}));
+ await waitFor(()=>expect(submit).toBeEnabled());
+ fireEvent.click(submit);
+ expect(await screen.findByRole("heading",{name:"진행 중 · 3/8 단계"})).toBeInTheDocument();
+ const req=fetcher.mock.calls.find(([u])=>u.endsWith("/guided-learning/guided-a/submit"));
+ expect(JSON.parse(String(req?.[1]?.body))).toEqual({stepIndex:2,answers:null,note:null});
 });

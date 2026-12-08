@@ -86,6 +86,21 @@ try{
  await proxyCard.getByRole("button",{name:"실제 동작 검증"}).click();
  await proxyCard.getByText("관찰: external=true, self=false",{exact:true}).waitFor();
  await page.screenshot({path:path.join(output,"grounded-experiment.png"),fullPage:true});
+ await page.goto(base+"/learn/#/guided-session");
+ await page.getByRole("button",{name:"통합 세션 시작 / 이어가기"}).click();
+ await page.getByRole("heading",{name:"진행 중 · 0/8 단계"}).waitFor();
+ await page.getByRole("radio",{name:"기본적으로 롤백 대상",exact:true}).check();
+ await page.getByRole("radio",{name:"둘 중 하나가 실패하면 둘 다 반영하지 않기 위해",exact:true}).check();
+ await page.getByRole("button",{name:"답안 제출",exact:true}).click();
+ await page.getByRole("heading",{name:"진행 중 · 1/8 단계"}).waitFor();
+ await page.reload();
+ await page.getByRole("button",{name:"통합 세션 시작 / 이어가기"}).click();
+ await page.getByRole("heading",{name:"진행 중 · 1/8 단계"}).waitFor();
+ await page.getByLabel("직접 정리한 개념 설명 (20~2000자)").fill("프록시 호출 경계와 예외 전파를 확인하고 같은 트랜잭션에서 변경이 롤백되는지 검증합니다.");
+ await page.getByRole("button",{name:"자기 설명 저장"}).click();
+ await page.getByRole("heading",{name:"진행 중 · 2/8 단계"}).waitFor();
+ if(!await page.getByRole("button",{name:"평가 기록 확인 및 단계 반영"}).isDisabled())throw Error("Missing assessment incorrectly advances guided session");
+ await page.screenshot({path:path.join(output,"guided-session.png"),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await page.goto(base+"/learn/#/home");
  await page.getByText("오늘의 활동 체크 2/4").waitFor();
@@ -100,7 +115,7 @@ try{
  if(!await page.getByRole("button",{name:"전체 계약 제출 (10)"}).isDisabled())throw Error("Disabled Spring runner allows submission");
  await page.reload();await projectEditor.waitFor();if(await projectEditor.inputValue()!=="// learner draft")throw Error("Spring draft recovery failed");
  await page.goto(base+"/learn/#/spring-project/seat-cancellation/MYSQL");await projectEditor.waitFor();if(await page.getByLabel("실행 DB").inputValue()!=="MYSQL")throw Error("Wrong engine on review link");if(await page.getByRole("button",{name:"공개 계약 실행 (4)"}).count())throw Error("Transfer exam permits public runs");
- for(const route of ["home","insights","books","spring","spring-project","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
+ for(const route of ["home","guided-session","insights","books","spring","spring-project","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
   await page.goto(base+"/learn/#/"+route);
   await page.locator('nav a[aria-current="page"][href="#/'+route+'"]').waitFor({state:"attached"});
   await page.locator("main").getByRole("heading").first().waitFor();

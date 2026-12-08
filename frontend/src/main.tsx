@@ -37,6 +37,7 @@ import { AdaptiveInterview } from "./AdaptiveInterview";
 import { DailyLearning } from "./DailyLearning";
 import { StudyActivity } from "./StudyActivity";
 import { DailyCompanion } from "./DailyCompanion";
+import { GuidedLearning } from "./GuidedLearning";
 import "./style.css";
 function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
@@ -83,7 +84,7 @@ export function App() {
   const lesson = catalog?.lessons.find((x) => x.id === id),
     task = catalog?.tasks.find((x) => x.id === Number(id));
   const groups = [
-    {title:"시작",items:[["home","오늘의 학습"],["insights","내 학습 분석"],["adaptive-path","나의 학습 경로"]]},
+    {title:"시작",items:[["home","오늘의 학습"],["guided-session","통합 학습 세션"],["insights","내 학습 분석"],["adaptive-path","나의 학습 경로"]]},
     {title:"개념과 구현",items:[["books","개념서"],["spring","Spring Boot 학습실"],["spring-project","Spring 실전 구현"],["mysql","MySQL 학습실"],["practice","코딩 연습"],["grounded","공식 근거 학습실"]]},
     {title:"복습과 시험",items:[["reviews-all","통합 복습"],["retention","누적 인출 시험"],["blank-exam","백지 코딩 시험"],["interview","개인 맞춤 기술 면접"],["review","복습 노트"]]},
     {title:"실무와 AI",items:[["project-lab","실무 프로젝트 검증"],["experts","전문가 협력 학습"],["mysql-lab","MySQL 자유 실험실"],["performance","JVM·동시성 실험"]]},
@@ -132,6 +133,7 @@ export function App() {
         <main id="content" tabIndex={-1}>
           <StudyActivity view={view} />
           <DailyCompanion route={route} />
+          {view!=="home"&&view!=="guided-session"&&<p><a href="#/guided-session">통합 학습 세션으로 돌아가기 →</a></p>}
           {error ? (
             <p role="alert">
               {error}{" "}
@@ -154,6 +156,7 @@ export function App() {
                     text="개념을 읽고 → 직접 작성하고 → 테스트하고 → 다시 꺼내 보기"
                   />
                   <DailyLearning />
+                  <section className="card"><h2>실전 통합 학습</h2><p>Spring 트랜잭션 8단계 · 실제 평가 기록에 따라 이어서 진행</p><a className="button" href="#/guided-session">통합 학습 세션 열기 →</a></section>
                   <details className="card"><summary>기존 개념서 및 학습 기록 바로가기</summary><div className="dashboard">
                     <section className="continue-card">
                       <span className="eyebrow">이어서 학습하기</span>
@@ -211,6 +214,8 @@ export function App() {
                     작성·저장할 수 있습니다.
                   </p></details>
                 </>
+              ) : view === "guided-session" ? (
+                <GuidedLearning />
               ) : view === "insights" ? (
                 <LearningInsights />
               ) : view === "adaptive-path" ? (
