@@ -20,7 +20,7 @@ public class GuidedLearningService {
   new Step("concept","트랜잭션 원리 학습","REFLECTION","#/spring/transaction","자기 호출·예외 전파·커밋 경계를 읽고 자신의 말로 정리하세요.","#/grounded/SPRING/transaction"),
   new Step("prediction","Spring 동작 예측","SPRING","#/spring/transaction","현재 단계 시작 후 현행 예측 문항을 제출하고 정답을 확인하세요.","#/grounded/SPRING/self-invocation"),
   new Step("implement","예약 API 직접 구현","PROJECT_H2","#/spring-project/reservation-api/H2","전체 H2 계약을 통과해야 합니다. 공개 실행은 증거가 아닙니다.","#/spring/transaction"),
-  new Step("mysql","실제 MySQL 롤백·동시성 검증","PROJECT_MYSQL","#/spring-project/reservation-api/MYSQL","같은 구현의 실제 MySQL 전체 계약을 통과하세요.","#/mysql/transaction"),
+  new Step("mysql","실제 MySQL 롤백·동시성 검증","PROJECT_MYSQL","#/spring-project/reservation-api/MYSQL","같은 예약 과제의 실제 MySQL 전체 계약을 통과하세요. H2 제출과 코드 동일성은 확인하지 않습니다.","#/mysql/transaction"),
   new Step("review","잘못된 코드 판별","QUIZ","#/grounded/SPRING/self-invocation","트랜잭션 경계와 동시성 결함을 구별하세요.","#/grounded/MYSQL/lock%20wait%20timeout"),
   new Step("transfer","독립 응용: 좌석 취소","TRANSFER_MYSQL","#/spring-project/seat-cancellation/MYSQL","별도 요구사항의 전체 MySQL 계약을 제출하세요. 외부 도움 여부는 인증하지 않습니다.","#/spring-project/reservation-api/MYSQL"),
   new Step("interview","기술 면접 및 자기평가","INTERVIEW","#/interview/s-transaction","면접의 본답변·꼬리 답변·자기평가를 저장하세요.","#/retention/s-transaction")
@@ -66,7 +66,7 @@ public class GuidedLearningService {
  }
  @Transactional(readOnly=true) public View get(String id){return view(load(id,false));}
  @Transactional public View abandon(String id,int expected){
-  var row=load(id,true);requireActive(row,expected);
+  var row=load(id,true);if(!row.status().equals("ACTIVE")||row.index()!=expected)throw new ResponseStatusException(CONFLICT,"세션 단계가 변경되었습니다.");
   db.update("UPDATE guided_learning_sessions SET status='ABANDONED',closed_at=CURRENT_TIMESTAMP WHERE id=?",id);
   return view(load(id,false));
  }
