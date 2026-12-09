@@ -57,17 +57,17 @@ public class LearningOutcomeService {
    String mode=switch(rs.getString(4)){case "SELF"->"RETENTION_SELF";case "AI_CONSERVATIVE"->"RETENTION_AI_ASSISTED";default->null;};
    if(mode!=null)rows.add(new Observation(mode,rs.getString(1),rs.getTimestamp(5).toLocalDateTime(),rs.getString(3).equals("GOOD")));
   },from,to);
-  db.query("SELECT challenge_id,revision,engine,result,created_at FROM spring_project_attempts WHERE created_at>=? AND created_at<? ORDER BY created_at,id",rs->{
+  db.query("SELECT challenge_id,revision,engine,result,created_at,training_context FROM spring_project_attempts WHERE created_at>=? AND created_at<? ORDER BY created_at,id",rs->{
    String engine=rs.getString(3),id=rs.getString(1);
    if(current("project",id,rs.getString(2))&&Set.of("H2","MYSQL").contains(engine))
-    rows.add(new Observation((id.equals("seat-cancellation")?"INDEPENDENT_":"PROJECT_")+engine,id,rs.getTimestamp(5).toLocalDateTime(),rs.getString(4).equals("PASS")));
+    rows.add(new Observation((id.equals("seat-cancellation")&&!rs.getString(6).equals("PROGRESSIVE")?"INDEPENDENT_":"PROJECT_")+engine,id,rs.getTimestamp(5).toLocalDateTime(),rs.getString(4).equals("PASS")));
   },from,to);
   db.query("SELECT task_id,revision,passed,total,created_at FROM blank_exam_attempts WHERE created_at>=? AND created_at<? ORDER BY created_at,id",rs->{
    if(current("blank",rs.getString(1),rs.getString(2))&&rs.getInt(4)>0)rows.add(new Observation("BLANK_EXAM",rs.getString(1),rs.getTimestamp(5).toLocalDateTime(),rs.getInt(3)==rs.getInt(4)));
   },from,to);
   return new Report(start.toString(),split.minusDays(1).toString(),split.toString(),today.toString(),days,
     MODES.stream().map(mode->compareMode(mode,rows,split.atStartOfDay())).toList(),firstExams(),
-    "각 기간의 같은 현행 버전 문항별 마지막 결과를 비교합니다. 공통 문항이 없으면 변화는 미측정입니다. 반복 시험은 기억 효과가 있을 수 있고 학습 방식별 인과적 효과나 실무 숙련도는 입증하지 않습니다. 인출 자기평가와 AI 보조 평가는 별도입니다. 오늘은 아직 진행 중인 날짜입니다.");
+    "각 기간의 같은 현행 버전 문항별 마지막 결과를 비교합니다. 공통 문항이 없으면 변화는 미측정입니다. 반복 시험은 기억 효과가 있을 수 있고 학습 방식별 인과적 효과나 실무 숙련도는 입증하지 않습니다. 인출 자기평가와 AI 보조 평가는 별도입니다. 연속 프로젝트로 표시된 취소 과제는 일반 프로젝트 학습으로 분류합니다. 오늘은 아직 진행 중인 날짜입니다.");
  }
  private boolean current(String type,String id,String rev){return Objects.equals(versions.get(type+":"+id),rev)&&rev!=null;}
  private List<FirstExam> firstExams(){
@@ -76,7 +76,7 @@ public class LearningOutcomeService {
    String id=rs.getString(1);if(current("blank",id,rs.getString(2)))
     result.putIfAbsent("blank:"+id,new FirstExam("BLANK_EXAM",id,rs.getInt(3),rs.getInt(4),rs.getTimestamp(5).toLocalDateTime().toString()));
   });
-  db.query("SELECT revision,engine,passed,total,created_at FROM spring_project_attempts WHERE challenge_id='seat-cancellation' ORDER BY created_at,id",rs->{
+  db.query("SELECT revision,engine,passed,total,created_at FROM spring_project_attempts WHERE challenge_id='seat-cancellation' AND training_context='STANDALONE' ORDER BY created_at,id",rs->{
    String engine=rs.getString(2);
    if(current("project","seat-cancellation",rs.getString(1))&&Set.of("H2","MYSQL").contains(engine))
     result.putIfAbsent("seat:"+engine,new FirstExam("INDEPENDENT_"+engine,"seat-cancellation",rs.getInt(3),rs.getInt(4),rs.getTimestamp(5).toLocalDateTime().toString()));
