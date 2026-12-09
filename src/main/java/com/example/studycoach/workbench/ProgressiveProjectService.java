@@ -102,7 +102,7 @@ public class ProgressiveProjectService {
   var anchor=current!=null&&row.stage()%2==1?lastFor(events,row.stage()-1):null;
   List<Candidate> candidates=current==null?List.of():candidates(current,row.entered(),anchor);
   List<Candidate> replacements=anchor==null?List.of():candidates(stages.get(row.stage()-1),row.entered(),null);
-  String href=current==null?null:"#/spring-project/"+current.challengeId()+"/"+current.engine()+(last==null?"":"/"+last.attemptId());
+  String href=current==null?null:"#/spring-project/"+current.challengeId()+"/"+current.engine()+(last==null?"/-":"/"+last.attemptId());
   return new View(row.id(),row.revision(),row.status(),row.stage(),checkpoint,row.entered().toString(),compatible?stages:List.of(),current,href,anchor,candidates,replacements,events,
    "동일 코드 확인은 세 파일의 내용에 대한 SHA-256 비교입니다. V2는 기존 별도 취소 과제를 이용한 요구사항 전환 훈련이며 V1 API의 호환성이나 코드 계보를 증명하지 않습니다. 자동 채점·AI 호출 없음.");
  }
