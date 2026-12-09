@@ -31,6 +31,17 @@ class DockerSandboxSmokeTest {
         assertEquals(0,next.exitCode(),next.output());assertEquals("42",next.output());
     }
     @Test
+    void runawayJavaStopsAndNextRunStillWorks() {
+        var runaway = sandbox.run(DockerSandbox.Kind.JAVA,
+                "public class Main {public static void main(String[] a){while(true){} }}", "", "");
+        assertEquals(-1, runaway.exitCode(), runaway.output());
+        org.junit.jupiter.api.Assertions.assertTrue(runaway.output().contains("시간"), runaway.output());
+        var next = sandbox.run(DockerSandbox.Kind.JAVA,
+                "public class Main {public static void main(String[] a){System.out.println(42);}}", "", "");
+        assertEquals(0, next.exitCode(), next.output());
+        assertEquals("42", next.output());
+    }
+    @Test
     void sqlReadOnlyUserProducesFixtureRowsAndRejectsWrites() {
         var correct = sandbox.run(DockerSandbox.Kind.SQL,
                 "SELECT department, COUNT(*) FROM employees GROUP BY department", "A", "");
