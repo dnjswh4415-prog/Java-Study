@@ -19,10 +19,13 @@ import java.util.concurrent.TimeoutException;
 @Component
 public class DockerSandbox {
     private static final int OUTPUT_LIMIT = 4096;
+    private static final int JAVA_RUN_SECONDS = 12;
+    private static final int JAVA_WALL_SECONDS = 35;
+    private static final int SQL_WALL_SECONDS = 12;
     private static final String IMAGE = "java-study-judge:0.6.0";
     private static final String JAVA_SCRIPT = "cat > /tmp/Main.java && "
-            + "javac -J-Xmx160m -proc:none -encoding UTF-8 -d /tmp /tmp/Main.java && "
-            + "printf '%s' \"$TEST_INPUT\" | java -Xmx160m -cp /tmp Main";
+            + "timeout -k 1s 15s javac -J-Xmx160m -J-XX:ActiveProcessorCount=1 -proc:none -encoding UTF-8 -d /tmp /tmp/Main.java && "
+            + "printf '%s' \"$TEST_INPUT\" | timeout -k 1s " + JAVA_RUN_SECONDS + "s java -Xmx160m -XX:ActiveProcessorCount=1 -cp /tmp Main";
     private final boolean enabled;
     private final java.util.concurrent.Semaphore execution = new java.util.concurrent.Semaphore(1);
     public DockerSandbox(@Value("${coach.grader.enabled:false}") boolean enabled) { this.enabled = enabled; }
@@ -52,7 +55,7 @@ public class DockerSandbox {
         try {
             process = new ProcessBuilder(command).redirectErrorStream(true).start();
             final Process child = process;
-            final long deadline = System.nanoTime() + Duration.ofSeconds(12).toNanos();
+            final long deadline = System.nanoTime() + Duration.ofSeconds(kind == Kind.JAVA ? JAVA_WALL_SECONDS : SQL_WALL_SECONDS).toNanos();
             // Drain stdout while the program is running. Waiting before draining can deadlock a full pipe.
             var outputTask = new FutureTask<byte[]>(() -> child.getInputStream().readNBytes(OUTPUT_LIMIT + 1));
             var inputTask = new FutureTask<Void>(() -> {
@@ -70,13 +73,17 @@ public class DockerSandbox {
                 }
                 if (!child.waitFor(Math.max(1, deadline-System.nanoTime()),TimeUnit.NANOSECONDS))
                     throw new TimeoutException();
+                if (kind == Kind.JAVA && (child.exitValue() == 124 || child.exitValue() == 137))
+                    return new RunResult(-1, "Java 컴파일/실행 시간 또는 자원 제한을 초과했습니다.");
                 if (child.exitValue() >= 125 && child.exitValue() <= 127)
                     throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Docker 실행 실패: 로컬 이미지와 데몬 상태를 확인해 주세요.");
                 // A terminated program can close stdin before the writer finishes. Nonzero is still a failed run.
                 if (child.exitValue()==0) inputTask.get(Math.max(1,deadline-System.nanoTime()),TimeUnit.NANOSECONDS);
             } catch (TimeoutException e) {
                 child.destroyForcibly();
-                return new RunResult(-1, "실행 시간 제한(12초)을 초과했습니다.");
+                return new RunResult(-1, kind == Kind.JAVA
+                        ? "Java 컨테이너 전체 시간 제한(" + JAVA_WALL_SECONDS + "초)을 초과했습니다."
+                        : "실행 시간 제한(12초)을 초과했습니다.");
             } catch (ExecutionException e) {
                 throw new IOException("격리 프로세스 입출력 실패",e);
             } finally {

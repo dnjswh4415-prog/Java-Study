@@ -28,6 +28,6 @@ class BlankExamTest{
    assertEquals(8,delayed.size());
    var all=new ArrayList<>(tasks);delayed.forEach(d->all.add(d.task()));tasks=all;
   }
-  for(var t:tasks)for(var x:t.cases()){var r=box.run(DockerSandbox.Kind.JAVA,t.solution(),"",x.get(0));assertEquals(0,r.exitCode(),r.output());assertEquals(x.get(1).strip(),r.output().strip(),t.id());}
+  for(var t:tasks)for(var x:t.cases()){var r=box.run(DockerSandbox.Kind.JAVA,t.solution(),"",x.get(0));assertEquals(0,r.exitCode(),()->t.id()+" case "+(t.cases().indexOf(x)+1)+": "+r.output());assertEquals(x.get(1).strip(),r.output().strip(),()->t.id()+" case "+(t.cases().indexOf(x)+1));}
  }
 }

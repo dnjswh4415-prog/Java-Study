@@ -102,11 +102,11 @@ public class GuidedLearningService {
    boolean transfer=row.index()==6;String engine=row.index()==3?"H2":"MYSQL";
    String challenge=transfer?"seat-cancellation":"reservation-api",rev=transfer?transferRevision:reservationRevision;
    int total=transfer?transferTotal:reservationTotal;
-   return db.query("SELECT id,result,passed,total,created_at FROM spring_project_attempts WHERE challenge_id=? AND revision=? AND engine=? AND created_at>=? ORDER BY created_at DESC,id DESC LIMIT 1",
+   return db.query("SELECT id,result,passed,total,created_at FROM spring_project_attempts WHERE challenge_id=? AND revision=? AND engine=? AND created_at>=? AND (training_context=\'STANDALONE\' OR ?=FALSE) ORDER BY created_at DESC,id DESC LIMIT 1",
     (r,i)->{
      String result=r.getString(2);boolean pass=result.equals("PASS")&&r.getInt(3)==total&&r.getInt(4)==total;
      return new Evidence(pass?"CONTRACT_PASS":Set.of("PASS","FAIL").contains(result)?"REVISIT":"EXECUTION_UNCONFIRMED",pass,"PROJECT_"+engine,r.getString(1),r.getInt(3),r.getInt(4),r.getTimestamp(5).toLocalDateTime().toString(),"저장된 전체 계약 결과: "+result+" · "+challenge+" · "+rev);
-    },challenge,rev,engine,row.entered()).stream().findFirst().orElseGet(GuidedLearningService::missing);
+    },challenge,rev,engine,row.entered(),transfer).stream().findFirst().orElseGet(GuidedLearningService::missing);
   }
   if(row.index()==7){
    return db.query("SELECT id,review_rating,accuracy,reasoning,application_score,verification,assessed_at FROM adaptive_interviews WHERE node_id='s-transaction' AND status='DONE' AND created_at>=? AND assessed_at>=? ORDER BY assessed_at DESC,id DESC LIMIT 1",

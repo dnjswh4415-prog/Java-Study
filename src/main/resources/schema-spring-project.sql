@@ -8,3 +8,5 @@ CREATE INDEX IF NOT EXISTS idx_spring_project_attempts ON spring_project_attempt
 
 ALTER TABLE spring_project_attempts ADD COLUMN IF NOT EXISTS engine VARCHAR(10) DEFAULT 'H2' NOT NULL;
 ALTER TABLE spring_project_attempts ADD COLUMN IF NOT EXISTS case_json CLOB;
+
+ALTER TABLE spring_project_attempts ADD COLUMN IF NOT EXISTS training_context VARCHAR(20) DEFAULT 'STANDALONE' NOT NULL;

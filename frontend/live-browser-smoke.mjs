@@ -101,6 +101,16 @@ try{
  await page.getByRole("heading",{name:"진행 중 · 2/8 단계"}).waitFor();
  if(!await page.getByRole("button",{name:"평가 기록 확인 및 단계 반영"}).isDisabled())throw Error("Missing assessment incorrectly advances guided session");
  await page.screenshot({path:path.join(output,"guided-session.png"),fullPage:true});
+ await page.goto(base+"/learn/#/progressive-project");
+ await page.getByRole("button",{name:"연속 프로젝트 시작 / 이어가기"}).click();
+ await page.getByRole("heading",{name:"진행 중 · 0/4 프로젝트 단계"}).waitFor();
+ await page.getByText("해당 버전 및 DB의 새 전체 제출 기록이 없습니다.",{exact:true}).waitFor();
+ await page.reload();
+ await page.getByRole("button",{name:"연속 프로젝트 시작 / 이어가기"}).click();
+ await page.getByRole("heading",{name:"진행 중 · 0/4 프로젝트 단계"}).waitFor();
+ await page.getByRole("link",{name:"현재 구현 학습실 열기 →"}).click();
+ await page.getByRole("textbox",{name:"ReservationController.java 코드"}).waitFor();
+ await page.getByRole("link",{name:"연속 프로젝트로 돌아가기 →"}).waitFor();
  await page.setViewportSize({width:390,height:844});
  await page.goto(base+"/learn/#/home");
  await page.getByText("오늘의 활동 체크 2/4").waitFor();
@@ -115,7 +125,7 @@ try{
  if(!await page.getByRole("button",{name:"전체 계약 제출 (10)"}).isDisabled())throw Error("Disabled Spring runner allows submission");
  await page.reload();await projectEditor.waitFor();if(await projectEditor.inputValue()!=="// learner draft")throw Error("Spring draft recovery failed");
  await page.goto(base+"/learn/#/spring-project/seat-cancellation/MYSQL");await projectEditor.waitFor();if(await page.getByLabel("실행 DB").inputValue()!=="MYSQL")throw Error("Wrong engine on review link");if(await page.getByRole("button",{name:"공개 계약 실행 (4)"}).count())throw Error("Transfer exam permits public runs");
- for(const route of ["home","guided-session","insights","books","spring","spring-project","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
+ for(const route of ["home","guided-session","progressive-project","insights","books","spring","spring-project","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
   await page.goto(base+"/learn/#/"+route);
   await page.locator('nav a[aria-current="page"][href="#/'+route+'"]').waitFor({state:"attached"});
   await page.locator("main").getByRole("heading").first().waitFor();

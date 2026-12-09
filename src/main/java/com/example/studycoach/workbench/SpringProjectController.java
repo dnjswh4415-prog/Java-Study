@@ -33,6 +33,8 @@ public class SpringProjectController{
   return new Detail(row.revision(),mapper.readValue(row.source(),new TypeReference<Map<String,String>>(){}),row.challengeId(),row.engine(),row.status(),row.passed(),row.total(),row.cases()==null?List.of():mapper.readValue(row.cases(),new TypeReference<List<SpringProjectRunner.CaseResult>>(){}));
  }
  @PostMapping("/run") public Result run(@Valid @RequestBody Submission request)throws IOException{
+  String context=request.trainingContext()==null?"STANDALONE":request.trainingContext();
+  if(!Set.of("STANDALONE","PROGRESSIVE").contains(context))throw new ResponseStatusException(BAD_REQUEST,"훈련 기록 유형 오류");
   var c=challenge(request.challengeId()==null?"reservation-api":request.challengeId());
   var engine=request.engine()==null?SpringProjectRunner.Engine.H2:request.engine();
   if(!c.revision().equals(request.revision()))throw new ResponseStatusException(CONFLICT,"실습 버전 변경");
@@ -41,7 +43,7 @@ public class SpringProjectController{
   var result=runner.run(c.id(),engine,request.mode(),request.files());String id=null;
   if(request.mode()==SpringProjectRunner.Mode.FULL&&Set.of("PASS","FAIL").contains(result.status())){
    id=UUID.randomUUID().toString();
-   db.update("INSERT INTO spring_project_attempts(id,challenge_id,revision,source_json,result,passed,total,engine,case_json) VALUES(?,?,?,?,?,?,?,?,?)",id,c.id(),c.revision(),mapper.writeValueAsString(request.files()),result.status(),result.passed(),result.total(),engine.name(),mapper.writeValueAsString(result.cases()));
+   db.update("INSERT INTO spring_project_attempts(id,challenge_id,revision,source_json,result,passed,total,engine,case_json,training_context) VALUES(?,?,?,?,?,?,?,?,?,?)",id,c.id(),c.revision(),mapper.writeValueAsString(request.files()),result.status(),result.passed(),result.total(),engine.name(),mapper.writeValueAsString(result.cases()),context);
   }
   return new Result(id,result.status(),result.passed(),result.total(),result.feedback(),id!=null,engine.name(),result.cases());
  }
@@ -52,6 +54,6 @@ public class SpringProjectController{
  public record History(String id,String challengeId,String revision,String status,int passed,int total,String createdAt,String engine){}
  private record Stored(String source,String revision,String challengeId,String engine,String status,int passed,int total,String cases){}
  public record Detail(String revision,Map<String,String> files,String challengeId,String engine,String status,int passed,int total,List<SpringProjectRunner.CaseResult> cases){}
- public record Submission(@NotBlank @Size(max=80) String revision,@NotNull SpringProjectRunner.Mode mode,@NotNull @Size(min=3,max=3) Map<String,String> files,@Size(max=80) String challengeId,SpringProjectRunner.Engine engine){}
+ public record Submission(@NotBlank @Size(max=80) String revision,@NotNull SpringProjectRunner.Mode mode,@NotNull @Size(min=3,max=3) Map<String,String> files,@Size(max=80) String challengeId,SpringProjectRunner.Engine engine,@Size(max=20) String trainingContext){public Submission(String revision,SpringProjectRunner.Mode mode,Map<String,String> files,String challengeId,SpringProjectRunner.Engine engine){this(revision,mode,files,challengeId,engine,null);}}
  public record Result(String id,String status,int passed,int total,String feedback,boolean saved,String engine,List<SpringProjectRunner.CaseResult> cases){}
 }
