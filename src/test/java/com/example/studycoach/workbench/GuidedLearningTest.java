@@ -57,6 +57,9 @@ class GuidedLearningTest {
   project("seat-cancellation","seat-v1","H2","PASS",10,10,entered.plusSeconds(1));
   assertEquals("UNOBSERVED",service.get(id).observation().outcome());
   project("seat-cancellation","seat-v1","MYSQL","PASS",10,10,entered.plusSeconds(2));
+  db.update("UPDATE spring_project_attempts SET training_context=\'PROGRESSIVE\' WHERE challenge_id=\'seat-cancellation\' AND engine=\'MYSQL\'");
+  assertEquals("UNOBSERVED",service.get(id).observation().outcome());
+  project("seat-cancellation","seat-v1","MYSQL","PASS",10,10,entered.plusSeconds(3));
   assertEquals(7,service.submit(id,6,null,null).stepIndex());
   entered=prepare(id);
   db.update("INSERT INTO adaptive_interviews(id,case_id,node_id,title,domain,snapshot,status,accuracy,reasoning,application_score,verification,review_rating,created_at,assessed_at) VALUES(?,?,?,?,?,?,'DONE',1,1,1,1,'GOOD',?,?)",UUID.randomUUID().toString(),"s-transaction","s-transaction","면접","SPRING","{}",entered.plusSeconds(1),entered.plusSeconds(2));
