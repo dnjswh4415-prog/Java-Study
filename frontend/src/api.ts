@@ -71,7 +71,7 @@ export async function api<T>(
       body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!response.ok && path.startsWith("/guided-learning")) {
+  if (!response.ok && (path.startsWith("/guided-learning")||path.startsWith("/progressive-project"))) {
     const errors:Record<number,string>={400:"답안 또는 자기 설명을 확인하세요.",409:"세션 단계가 변경됐거나 새로운 평가 기록이 없습니다. 저장된 세션을 다시 열어 주세요.",429:"다른 요청이 진행 중입니다.",503:"학습 서버 상태를 확인하세요."};
     throw new Error(errors[response.status]||`통합 세션 요청 실패 (${response.status})`);
   }
