@@ -40,6 +40,7 @@ class LearningOutcomeTest {
   db.update("INSERT INTO mysql_course_attempts(unit_id,revision,passed,total,created_at) VALUES(?,?,?,?,?)","transaction","mysql84-v1",2,2,day.minusDays(1).atStartOfDay());
   db.update("INSERT INTO mysql_course_attempts(unit_id,revision,passed,total,created_at) VALUES(?,?,?,?,?)","transaction","obsolete",0,2,day.atStartOfDay());
   for(String engine:List.of("H2","MYSQL")){
+   db.update("INSERT INTO spring_project_attempts(id,challenge_id,revision,source_json,result,passed,total,engine,created_at,training_context) VALUES(?,?,?,?,?,?,?,?,?,?)",UUID.randomUUID().toString(),"seat-cancellation","seat-v1","{}","PASS",10,10,engine,day.minusDays(9).atStartOfDay(),"PROGRESSIVE");
    db.update("INSERT INTO spring_project_attempts(id,challenge_id,revision,source_json,result,passed,total,engine,created_at) VALUES(?,?,?,?,?,?,?,?,?)",UUID.randomUUID().toString(),"seat-cancellation","seat-v1","{}","FAIL",1,8,engine,day.minusDays(8).atStartOfDay());
    db.update("INSERT INTO spring_project_attempts(id,challenge_id,revision,source_json,result,passed,total,engine,created_at) VALUES(?,?,?,?,?,?,?,?,?)",UUID.randomUUID().toString(),"seat-cancellation","seat-v1","{}","PASS",8,8,engine,day.minusDays(1).atStartOfDay());
   }
