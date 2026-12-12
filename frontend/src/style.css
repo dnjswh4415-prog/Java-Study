@@ -594,3 +594,24 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 .spring-project .lesson-card[aria-current=page]{border-color:#5261bc;background:#f2f4ff}.project-cases .task-row{padding:9px 0;border-bottom:1px solid #e5e7eb}.project-cases small{display:block;color:#526176}.spring-project select{max-width:100%}
 
 .java-depth{margin:24px 0}.java-depth .depth-question{border-top:1px solid #e0e6f0;margin-top:16px;padding-top:12px}.java-depth .depth-question h4{margin:0 0 6px}.java-depth textarea{display:block;margin:6px 0 10px}.java-depth pre{overflow:auto;white-space:pre;max-width:100%}
+
+/* Local visual learning components; no global theme override. */
+.visual-concept-library { margin-block: 1rem; }
+.visual-concept-library > details, .visual-concept { margin-block: .75rem; }
+.visual-concept-library summary { cursor:pointer; font-weight:600; }
+.visual-concept { padding:1rem; border:1px solid #a2abb7; border-radius:12px; min-width:0; }
+.visual-concept-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.visual-concept-column { border:1px solid #a2abb7; padding:12px; border-radius:8px; min-width:0; }
+.visual-concept-column:first-child { border-top:4px solid #ad6951; }
+.visual-concept-column:last-child { border-top:4px solid #278478; }
+.visual-concept-column pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.85rem; }
+.visual-concept-column dl { margin:12px 0 0; }
+.visual-concept-state { display:flex; justify-content:space-between; align-items:baseline; gap:10px; border-bottom:1px solid #a2abb7; padding:8px 0; }
+.visual-concept-state dt { font-size:.88rem; }
+.visual-concept-state dd { margin:0; font-weight:650; text-align:right; overflow-wrap:anywhere; }
+.visual-concept-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+.visual-concept progress { display:block; width:100%; accent-color:#278478; }
+.visual-concept-note { border-left:3px solid #8291a0; padding-left:10px; }
+.visual-concept-predict { display:block; min-width:0; margin:12px 0; }
+.visual-concept-predict label { display:block; margin-block:6px; }
+@media(max-width:720px) { .visual-concept-grid { grid-template-columns:1fr; } }
