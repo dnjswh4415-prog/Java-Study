@@ -94,3 +94,20 @@ it("loads repeated-failure review only on explicit request without grading or AI
  expect(mock).toHaveBeenCalledWith("/commerce-evolution/reviews");
  expect(mock).toHaveBeenCalledTimes(2);
 });
+
+it("selects the V4 revision as V5 baseline and submits only on request",async()=>{
+ const mock=vi.mocked(api);
+ const previous={id:"v4",stage:4,revision:"r4",engine:"MYSQL",status:"PASS",passed:26,total:26,sourceHash:"a".repeat(64),baselineId:"v3",createdAt:"2026-12-12"};
+ mock.mockResolvedValueOnce({enabled:true,revision:"r1",stage4Revision:"r4",stage5Revision:"r5",starter:{"A.java":"class A {}"},history:[previous]});
+ mock.mockResolvedValueOnce({id:"v5",sourceHash:"b".repeat(64),result:{status:"PASS",passed:34,total:34,cases:[]}});
+ mock.mockResolvedValueOnce([previous]);
+ render(<CommerceEvolution/>);
+ fireEvent.change(await screen.findByLabelText("연속 프로젝트 단계"),{target:{value:"5"}});
+ expect(screen.getByRole("button",{name:"전체 계약 제출"})).toBeDisabled();
+ fireEvent.change(screen.getByLabelText("이전 단계 기준 제출"),{target:{value:"v4"}});
+ expect(mock).toHaveBeenCalledTimes(1);
+ fireEvent.click(screen.getByRole("button",{name:"전체 계약 제출"}));
+ await screen.findByText("PASS · 34/34");
+ expect(mock).toHaveBeenCalledWith("/commerce-evolution/run","POST",expect.objectContaining({stage:5,revision:"r5",baselineId:"v4"}));
+ await waitFor(()=>expect(mock).toHaveBeenCalledTimes(3));
+});

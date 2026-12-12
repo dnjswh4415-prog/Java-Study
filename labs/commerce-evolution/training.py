@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parent
 WORK = ROOT / "workspace"
 REFERENCE = ROOT / "src/main/java"
 PACKAGE = Path("com/example/evolution")
-EXPECTED = {"ProductV1ContractTest": 5, "MemberV2ContractTest": 6, "AuthV3ContractTest": 7, "OrderV4ContractTest": 8}
-TESTS = {1: "ProductV1ContractTest", 2: "ProductV1ContractTest,MemberV2ContractTest", 3: "ProductV1ContractTest,MemberV2ContractTest,AuthV3ContractTest", 4: "ProductV1ContractTest,MemberV2ContractTest,AuthV3ContractTest,OrderV4ContractTest"}
+EXPECTED = {"ProductV1ContractTest": 5, "MemberV2ContractTest": 6, "AuthV3ContractTest": 7, "OrderV4ContractTest": 8, "ConcurrencyV5ContractTest": 8}
+TESTS = {1: "ProductV1ContractTest", 2: "ProductV1ContractTest,MemberV2ContractTest", 3: "ProductV1ContractTest,MemberV2ContractTest,AuthV3ContractTest", 4: "ProductV1ContractTest,MemberV2ContractTest,AuthV3ContractTest,OrderV4ContractTest", 5: "ProductV1ContractTest,MemberV2ContractTest,AuthV3ContractTest,OrderV4ContractTest,ConcurrencyV5ContractTest"}
 
 def digest_tree(path):
     if not path.is_dir() or path.is_symlink():
@@ -36,7 +36,7 @@ def digest_tree(path):
 
 def contract_hash(stage=3):
     paths = [ROOT / "pom.xml"] + sorted((ROOT / "src/test").rglob("*.java")) + sorted((ROOT / "src/main/resources").rglob("*"))
-    manifest = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file() and (stage >= 4 or p.name != "OrderV4ContractTest.java")}
+    manifest = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file() and (stage >= 4 or p.name != "OrderV4ContractTest.java") and (stage >= 5 or p.name != "ConcurrencyV5ContractTest.java")}
     return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
 
 def complete_reports(directory, stage):
@@ -87,7 +87,7 @@ def verify(stage, mysql, reference, baseline):
     contracts = contract_hash(stage)
     if stage > 1 and not reference:
         if not baseline or not mysql:
-            raise ValueError("V2/V3/V4 require --baseline ID and --mysql (both engines)")
+            raise ValueError("V2/V3/V4/V5 require --baseline ID and --mysql (both engines)")
         baseline = str(uuid.UUID(baseline))
         saved = WORK / "history" / baseline
         record = json.loads((saved / "report.json").read_text(encoding="utf-8"))
@@ -151,7 +151,7 @@ def main():
     sub.add_parser("init")
     sub.add_parser("upgrade")
     v = sub.add_parser("verify")
-    v.add_argument("--stage", type=int, choices=[1, 2, 3, 4], required=True)
+    v.add_argument("--stage", type=int, choices=[1, 2, 3, 4, 5], required=True)
     v.add_argument("--mysql", action="store_true", help="Explicitly allow disposable local MySQL tests")
     v.add_argument("--reference", action="store_true")
     v.add_argument("--baseline", help="Accepted preceding-stage local report UUID")

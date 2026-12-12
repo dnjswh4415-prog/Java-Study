@@ -13,20 +13,22 @@ import static org.springframework.http.HttpStatus.*;
 /** Only fixed offline lab image, no host mounts or learner build scripts. */
 @Component
 public class CommerceEvolutionRunner {
- static final String IMAGE="java-study-commerce-evolution:1.1.0";
+ static final String IMAGE="java-study-commerce-evolution:1.2.0";
  static final String REVISION="commerce-evolution-v3-r1";
  static final String V4_REVISION="commerce-evolution-v4-r1";
- static String revision(int stage){total(stage);return stage==4?V4_REVISION:REVISION;}
+ static final String V5_REVISION="commerce-evolution-v5-r1";
+ static String revision(int stage){total(stage);return stage==5?V5_REVISION:stage==4?V4_REVISION:REVISION;}
  static List<String> cases(int stage){return CASES.subList(0,total(stage));}
  private static final List<String> CASES=List.of("activeProductsAreSortedAndPageIsStable","detailHasExactPublicValues","inactiveAndUnknownAreNotFound","invalidPaginationIsBadRequest","emptyPageReturnsEmptyArray",
   "registrationStoresBcryptNotPlaintext","canonicalEmailCannotRegisterTwice","correctPasswordAndNormalizedEmailAuthenticate","incorrectAndMissingUserAreRejected","invalidRegistrationDoesNotPersist","simultaneousRegistrationHasExactlyOneWinner",
   "issuedTokenIdentifiesAuthenticatedMember","anonymousAndMalformedTokenAreRejected","badCredentialsCannotIssueToken","registeredUserCannotEscalateToAdmin","signedAdminFixtureCanAccessAdmin","expiredWrongIssuerAndMissingExpiryAreRejected","modifiedSignatureIsRejected",
-  "multiItemOrderPersistsAndDeductsStock","serverPriceOverridesClientAndSnapshotSurvivesPriceChange","insufficientSecondItemRollsBackFirstDeduction","invalidItemsNeverChangeStock","inactiveOrUnknownProductsCannotBeOrdered","anonymousOrderRequestsAreRejected","onlyOwnerCanReadOrderAndMissingOrderReturns404","exactStockThenSoldOutIsConsistent");
+  "multiItemOrderPersistsAndDeductsStock","serverPriceOverridesClientAndSnapshotSurvivesPriceChange","insufficientSecondItemRollsBackFirstDeduction","invalidItemsNeverChangeStock","inactiveOrUnknownProductsCannotBeOrdered","anonymousOrderRequestsAreRejected","onlyOwnerCanReadOrderAndMissingOrderReturns404","exactStockThenSoldOutIsConsistent",
+  "simultaneousDistinctOrdersNeverOversell","sameKeyConcurrentRequestsCreateExactlyOneOrder","sequentialReplayReturnsOriginalOrderEvenWhenSoldOut","changedPayloadWithSameKeyIsConflict","keysAreScopedToMemberAndCaseSensitive","failedOrderDoesNotConsumeKeyOrStock","oppositeItemOrderUsesConsistentLockOrderAndCanonicalReplay","invalidKeyAndLegacyUnkeyedContractStayDistinct");
  private final boolean enabled;
  private final Semaphore slot=new Semaphore(1);
  public CommerceEvolutionRunner(@Value("${coach.commerce-evolution.enabled:false}") boolean enabled){this.enabled=enabled;}
  public boolean enabled(){return enabled;}
- static int total(int stage){return switch(stage){case 1->5;case 2->11;case 3->18;case 4->26;default->throw new ResponseStatusException(BAD_REQUEST,"Invalid stage");};}
+ static int total(int stage){return switch(stage){case 1->5;case 2->11;case 3->18;case 4->26;case 5->34;default->throw new ResponseStatusException(BAD_REQUEST,"Invalid stage");};}
  static void validate(Map<String,String> files){
   if(files==null||files.isEmpty()||files.size()>30)throw new ResponseStatusException(BAD_REQUEST,"1–30 Java files");
   int bytes=0;

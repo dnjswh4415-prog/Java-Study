@@ -46,3 +46,13 @@ POST /api/members/login: 정상 204, 잘못된 자격증명 401. JWT/세션 발�
 - V4 기록은 별도 commerce_evolution_v4_attempts 테이블에 저장하며 기존 V1~V3 테이블/행을 변경하지 않는다. 읽기용 통합 뷰 commerce_evolution_all_attempts와 신규 단계 revision을 사용한다. 실제 사용자 DB를 적용하거나 백업/복원한 것은 아니며 업데이트 전 백업 필요.
 - "복습 추천 조회"는 H2/MySQL 각각 최근 최대 100건의 현재 계약 기록에서 마지막 PASS 이후 동일 계약의 서로 다른 소스 해시 FAIL이 2개 이상인 경우만 추천(최대 12개). 중복 소스와 ERROR/컴파일/인프라 문제는 실패 횟수에서 제외. 이후 실제 PASS는 해당 엔진의 추천을 해제한다. 학습 개념과 재현 질문만 제공하며 AI 호출, 자동 답안, 지연 복습 예약 또는 숙련도 인증은 하지 않는다.
 - 실제 사용자 Windows/Docker, 운영 보안, 독립 구현 능력과 학습 효과는 별도 검증 필요.
+
+## V5 동시 주문·멱등성 (#50)
+- V4의 API 계약을 유지한다. POST /api/orders에 선택적인 Idempotency-Key 헤더를 추가한다. 1~64자의 ASCII 영문·숫자·밑줄·하이픈, 대소문자 구분. 헤더 없는 정상 요청은 각각 독립 주문이다.
+- 같은 회원과 키, 정규화한 상품 ID/수량 목록이 같으면 원래 주문 ID와 가격 스냅샷을 201로 다시 반환한다. 같은 키로 다른 품목/수량은 409. 다른 회원의 키는 독립적이다. 실패 주문은 키를 소비하지 않으며 재고와 함께 롤백한다. 상품 배열 순서만 바뀌어도 동일 요청이다.
+- 참고 구현은 회원 행을 먼저 비관적으로 잠그고 상품 ID 오름차순으로 재고 행을 잠근다. 회원별 키의 SHA-256을 저장하고 DB 복합 unique 제약을 사용한다. 모든 주문이 동일 잠금 순서를 사용하여 키 없는 요청과도 충돌 순서를 줄인다. 회원별 직렬화는 처리량을 제한할 수 있으며, 모든 교착 상태가 방지됨을 증명하지 않는다. 낙관적 락, 교착 재시도, 격리 수준 비교, 성능 측정은 후속이다.
+- V4 통과 소스를 복원한 뒤 OrderController, OrderService, PurchaseOrder, PurchaseOrderRepository, MemberRepository를 직접 확장한다. 신규 코드 자동 덮어쓰기 없음. 신입 학습자용 초기 파일의 주문 서비스에는 TODO를 유지한다.
+- CLI: `python labs/commerce-evolution/training.py verify --stage 5 --mysql --baseline <V4 UUID>`. V1~V4 계약 해시는 이전과 동일하게 유지하며 V5는 8개 새 계약을 추가한다. 각 DB 총 34개. 웹은 V4 MySQL 통과 기록을 선택하고 같은 코드 H2/MySQL 검증 후 저장한다.
+- 새 Docker 이미지: `docker build -t java-study-commerce-evolution:1.2.0 labs/commerce-evolution`. 기존 opt-in 설정 및 격리 한도 유지. CI는 V1~V5 양 DB, 키 무시 오답(기존 26개 통과 및 V5 실패), 기존 컴파일 오류·오답을 검증한다.
+- 학습 기록용 DB에는 별도 commerce_evolution_v5_attempts와 읽기 뷰 commerce_evolution_v5_all_attempts만 추가하고 기존 테이블과 뷰를 변경하지 않는다. 실제 사용자 DB 백업/복원/적용은 미수행. V5 계약 결과는 기존 DB별 성과 및 반복 실패 추천에 포함한다.
+- 코드와 실제 계약 결과를 근거로 하는 선택형 AI 리뷰는 다음 단계이며 이번 변경에 모델 호출은 없다.

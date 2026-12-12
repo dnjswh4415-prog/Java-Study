@@ -13,11 +13,13 @@ it("enforces UTF-8 bytes rather than character count and rejects empty or unsafe
  expect(sourceSize({"../A.java":"code"}).valid).toBe(false);
  expect(sourceSize(Object.fromEntries(Array.from({length:8},(_,i)=>["A"+i+".java","x".repeat(16000)]))).valid).toBe(false);
 });
-it("maps all 26 known contracts to stage and concept with no fabricated unknown hint",()=>{
+it("maps all 34 known contracts to stage and concept with no fabricated unknown hint",()=>{
  expect(Object.values(caseHints).filter(x=>x.stage===1)).toHaveLength(5);
  expect(Object.values(caseHints).filter(x=>x.stage===2)).toHaveLength(6);
  expect(Object.values(caseHints).filter(x=>x.stage===3)).toHaveLength(7);
  expect(Object.values(caseHints).filter(x=>x.stage===4)).toHaveLength(8);
+ expect(Object.values(caseHints).filter(x=>x.stage===5)).toHaveLength(8);
+ expect(failureHint("sameKeyConcurrentRequestsCreateExactlyOneOrder")?.href).toBe("#/spring/transaction");
  expect(failureHint("insufficientSecondItemRollsBackFirstDeduction")?.href).toBe("#/spring/transaction");
  expect(failureHint("modifiedSignatureIsRejected")?.href).toBe("#/spring/security");
  expect(failureHint("unknown")).toBeUndefined();
