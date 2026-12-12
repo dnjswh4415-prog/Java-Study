@@ -32,6 +32,8 @@ jobs:
         run: python -m unittest discover -s scripts/verification/tests -p "test_*.py" -v
       - name: Check local evaluation script syntax
         run: python -m py_compile scripts/verification/check_hybrid_local.py scripts/verification/check_grounded_local.py scripts/verification/check_local_environment.py scripts/verification/check_commerce_project.py scripts/verification/check_expert_local.py scripts/verification/restore_study_backup.py scripts/verification/check_release_local.py scripts/verification/compare_model_arms.py
+      - name: Reproduce Java execution visualizer JDI snapshots
+        run: python scripts/verification/verify_java_execution_trace.py
       - name: Execute all Java 21 textbook depth examples
         run: python scripts/verification/check_java_depth.py
       - name: Check existing JavaScript
