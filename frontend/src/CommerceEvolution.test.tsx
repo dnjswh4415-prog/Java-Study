@@ -4,11 +4,13 @@ import {render,screen,fireEvent,waitFor,cleanup} from "@testing-library/react";
 import {CommerceEvolution} from "./CommerceEvolution";
 import {api} from "./api";
 vi.mock("./api",()=>({api:vi.fn()}));
+vi.mock("@uiw/react-codemirror",()=>({default:({value,onChange,editable}:any)=><textarea aria-label="Java 소스 편집기" value={value} disabled={!editable} onChange={e=>onChange(e.target.value)}/>}));
 afterEach(()=>{cleanup();vi.resetAllMocks();localStorage.clear();});
 it("edits multiple files without automatic grading and requires a prior stage",async()=>{
  const mock=vi.mocked(api);
  mock.mockResolvedValueOnce({enabled:true,revision:"r1",starter:{"A.java":"class A {}","B.java":"class B {}"},history:[]});
  render(<CommerceEvolution/>);
+ fireEvent.click(await screen.findByRole("button",{name:"기본 편집기로 전환"}));
  await screen.findByLabelText("Java 소스 편집");
  fireEvent.change(screen.getByLabelText("Java 소스 편집"),{target:{value:"class A {int i;}"}});
  fireEvent.change(screen.getByLabelText("Java 파일 선택"),{target:{value:"B.java"}});
@@ -29,5 +31,34 @@ it("only submits explicitly and displays server result",async()=>{
  fireEvent.click(screen.getByRole("button",{name:"전체 계약 제출"}));
  await screen.findByText("FAIL · 1/5");
  expect(mock).toHaveBeenCalledWith("/commerce-evolution/run","POST",{stage:1,engine:"H2",revision:"r1",baselineId:null,files:{"A.java":"class A {}"}});
+ await waitFor(()=>expect(mock).toHaveBeenCalledTimes(3));
+});
+
+it("compares a stored snapshot without replacing current edits",async()=>{
+ const mock=vi.mocked(api);
+ const old={id:"old",stage:1,revision:"r1",engine:"MYSQL",status:"PASS",passed:5,total:5,sourceHash:"a".repeat(64),baselineId:null,createdAt:"2026-12-12"};
+ mock.mockResolvedValueOnce({enabled:true,revision:"r1",starter:{"A.java":"class A {int current;}","C.java":"class C {}"},history:[old]});
+ mock.mockResolvedValueOnce({files:{"A.java":"class A {int previous;}","B.java":"class B {}"}});
+ render(<CommerceEvolution/>);
+ fireEvent.change(await screen.findByLabelText("비교 기준 제출"),{target:{value:"old"}});
+ fireEvent.click(screen.getByRole("button",{name:"파일 변경 비교"}));
+ await screen.findByRole("heading",{name:"이전 · A.java"});
+ expect(screen.getByLabelText("Java 소스 편집기")).toHaveValue("class A {int current;}");
+ expect(screen.getByText("class A {int previous;}")).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"B.java"}).parentElement).toHaveTextContent("삭제");
+ expect(screen.getByRole("button",{name:"C.java"}).parentElement).toHaveTextContent("추가");
+});
+it("shows only an explicit rule-based hint after a real failed case",async()=>{
+ const mock=vi.mocked(api);
+ mock.mockResolvedValueOnce({enabled:true,revision:"r1",starter:{"A.java":"class A {}"},history:[]});
+ mock.mockResolvedValueOnce({id:"attempt",sourceHash:"a".repeat(64),result:{status:"FAIL",passed:4,total:5,cases:[{id:"inactiveAndUnknownAreNotFound",status:"FAIL"}]}});
+ mock.mockResolvedValueOnce([]);
+ render(<CommerceEvolution/>);
+ fireEvent.click(await screen.findByRole("button",{name:"전체 계약 제출"}));
+ const hint=await screen.findByRole("button",{name:"실패 점검 안내"});
+ expect(screen.queryByText(/확정된 오류 원인은 아님/)).not.toBeInTheDocument();
+ fireEvent.click(hint);
+ expect(screen.getByText(/확정된 오류 원인은 아님/)).toBeInTheDocument();
+ expect(screen.getByRole("link",{name:/개념 복습/})).toHaveAttribute("href","#/spring/mvc");
  await waitFor(()=>expect(mock).toHaveBeenCalledTimes(3));
 });

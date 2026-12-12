@@ -15,9 +15,20 @@ try {
   });
   const errors = [];
   const coachRequests = [];
+  const evolutionRequests = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("http://workbench.test/**", async (route) => {
     const url = new URL(route.request().url());
+    if (url.pathname === "/api/workbench/commerce-evolution") {
+      return route.fulfill({contentType:"application/json",body:JSON.stringify({enabled:true,revision:"browser-fixture",starter:{"A.java":"class A {}","B.java":"class B {}"},history:[{id:"old",stage:1,revision:"browser-fixture",engine:"MYSQL",status:"PASS",passed:5,total:5,sourceHash:"a".repeat(64),baselineId:null,createdAt:"2026-12-12"}]})});
+    }
+    if (url.pathname === "/api/workbench/commerce-evolution/history/old") {
+      return route.fulfill({contentType:"application/json",body:JSON.stringify({files:{"A.java":"class A { int previous; }","B.java":"class B {}"},cases:[]})});
+    }
+    if (url.pathname === "/api/workbench/commerce-evolution/run") {
+      evolutionRequests.push(route.request().postDataJSON());
+      return route.fulfill({contentType:"application/json",body:JSON.stringify({id:"attempt",sourceHash:"a".repeat(64),result:{status:"FAIL",passed:4,total:5,cases:[{id:"inactiveAndUnknownAreNotFound",status:"FAIL"}]}})});
+    }
     if (url.pathname === "/api/workbench/mysql-course") {
       const raw=JSON.parse(await readFile("../src/main/resources/mysql-course/catalog.json","utf8"));
       return route.fulfill({contentType:"application/json",body:JSON.stringify({enabled:true,units:raw.map(unit=>({unit,read:false,latest:null,gradable:!!unit.starter}))})});
@@ -175,6 +186,27 @@ try {
   await page.getByText("1/1 · 공개 데이터 통과").waitFor();
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("MySQL course mobile overflow");
   await page.screenshot({path:"../target/browser-check/mysql-course-mobile.png",fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto("http://workbench.test/learn/#/project-lab");
+  await page.getByRole("button",{name:"웹 학습실 열기"}).click();
+  const evolutionEditor=page.locator(".cm-content");
+  await evolutionEditor.waitFor();
+  await evolutionEditor.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type("class A { int KEEP_EVOLUTION; }");
+  await page.getByLabel("Java 파일 선택").selectOption("B.java");
+  await page.getByLabel("Java 파일 선택").selectOption("A.java");
+  if(!(await evolutionEditor.innerText()).includes("KEEP_EVOLUTION"))throw Error("Evolution file switch lost code");
+  await page.getByLabel("비교 기준 제출").selectOption("old");
+  await page.getByRole("button",{name:"파일 변경 비교"}).click();
+  await page.getByRole("heading",{name:"이전 · A.java"}).waitFor();
+  if(!(await evolutionEditor.innerText()).includes("KEEP_EVOLUTION")||evolutionRequests.length)throw Error("Comparison mutated code or ran grader");
+  await page.getByRole("button",{name:"전체 계약 제출"}).click();
+  await page.getByRole("button",{name:"실패 점검 안내"}).click();
+  await page.getByRole("link",{name:/개념 복습/}).waitFor();
+  if(evolutionRequests.length!==1||!evolutionRequests[0].files["A.java"].includes("KEEP_EVOLUTION"))throw Error("Evolution submitted incorrect snapshot");
+  await page.getByRole("button",{name:"초안 저장"}).click();
+  await page.screenshot({path:"../target/browser-check/evolution-editor-desktop.png",fullPage:true});
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Chromium: built app search, real editor retention, staged hint, disabled grader, reload recovery AI consent, learner code retention, stale analysis clearing and mobile overflow checks passed. API responses mocked.",
