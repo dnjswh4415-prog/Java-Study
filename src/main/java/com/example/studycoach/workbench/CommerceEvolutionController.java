@@ -39,11 +39,11 @@ public class CommerceEvolutionController {
   if(stage==1&&baseline!=null)throw new ResponseStatusException(BAD_REQUEST);
   if(stage>1){
    if(baseline==null||baseline.length()>36)throw new ResponseStatusException(CONFLICT,"Previous stage required");
-   var hashes=db.queryForList("SELECT source_hash FROM commerce_evolution_attempts WHERE id=? AND stage=? AND revision=? AND engine='MYSQL' AND result='PASS' AND passed=total AND total=?",String.class,baseline,stage-1,CommerceEvolutionRunner.revision(stage-1),CommerceEvolutionRunner.total(stage-1));
+   var hashes=db.queryForList("SELECT source_hash FROM commerce_evolution_all_attempts WHERE id=? AND stage=? AND revision=? AND engine='MYSQL' AND result='PASS' AND passed=total AND total=?",String.class,baseline,stage-1,CommerceEvolutionRunner.revision(stage-1),CommerceEvolutionRunner.total(stage-1));
    if(hashes.size()!=1||hash.equals(hashes.getFirst()))throw new ResponseStatusException(CONFLICT,"Previous passing code and changed source required");
   }
   if(request.engine().equals("MYSQL")){
-   Integer n=db.queryForObject("SELECT COUNT(*) FROM commerce_evolution_attempts WHERE stage=? AND revision=? AND engine='H2' AND result='PASS' AND passed=total AND total=? AND source_hash=? AND (baseline_id=? OR (baseline_id IS NULL AND ? IS NULL))",Integer.class,stage,revision,expected,hash,baseline,baseline);
+   Integer n=db.queryForObject("SELECT COUNT(*) FROM commerce_evolution_all_attempts WHERE stage=? AND revision=? AND engine='H2' AND result='PASS' AND passed=total AND total=? AND source_hash=? AND (baseline_id=? OR (baseline_id IS NULL AND ? IS NULL))",Integer.class,stage,revision,expected,hash,baseline,baseline);
    if(n==null||n==0)throw new ResponseStatusException(CONFLICT,"Pass H2 with identical source first");
   }
   var result=runner.run(stage,request.engine(),files);String id=null;
