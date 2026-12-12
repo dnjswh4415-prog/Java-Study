@@ -1,0 +1,35 @@
+import React from "react";
+import {it,expect,vi,afterEach} from "vitest";
+import {render,screen,fireEvent,cleanup} from "@testing-library/react";
+import {CounterexampleExam} from "./CounterexampleExam";
+import {api} from "./api";
+vi.mock("./api",()=>({api:vi.fn()}));
+afterEach(()=>{cleanup();vi.resetAllMocks();});
+const tasks=[{id:"wallet-key",title:"지갑",requirements:"요구사항",candidate:"class Main {}"},{id:"job-state",title:"작업",requirements:"작업 요구사항",candidate:"class Main {}"}];
+it("does not execute automatically and requires input plus prediction before explicit submission",async()=>{
+ const mock=vi.mocked(api);
+ mock.mockResolvedValueOnce({enabled:true,tasks}).mockResolvedValueOnce({status:"PASS",predictionCorrect:true,counterexampleFound:true,referenceOutput:"OK\nCONFLICT",candidateOutput:"OK\nREPLAY",notice:"별도 검증"});
+ render(<CounterexampleExam/>);
+ expect(mock).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole("button",{name:"결함 탐색 문제 열기"}));
+ await screen.findByLabelText("반례 입력");
+ const run=screen.getByRole("button",{name:"반례 실제 실행"});
+ expect(run).toBeDisabled();fireEvent.change(screen.getByLabelText("반례 입력"),{target:{value:"5 0 2\nx A 1\nx A 2"}});
+ expect(run).toBeDisabled();fireEvent.change(screen.getByLabelText("반례 예상 출력"),{target:{value:"OK\nCONFLICT"}});
+ expect(mock).toHaveBeenCalledTimes(1);fireEvent.click(run);
+ expect(await screen.findByText("반례 검증 성공")).toBeInTheDocument();
+ expect(mock).toHaveBeenLastCalledWith("/counterexample-exam/wallet-key","POST",{input:"5 0 2\nx A 1\nx A 2",expectedOutput:"OK\nCONFLICT"});
+ fireEvent.change(screen.getByLabelText("결함 탐색 문제"),{target:{value:"job-state"}});
+ expect(screen.getByLabelText("반례 입력")).toHaveValue("");
+ expect(screen.queryByText("반례 검증 성공")).not.toBeInTheDocument();
+ expect(mock).toHaveBeenCalledTimes(2);
+});
+it("disables execution if Docker is disabled",async()=>{
+ vi.mocked(api).mockResolvedValueOnce({enabled:false,tasks});
+ render(<CounterexampleExam/>);fireEvent.click(screen.getByRole("button",{name:"결함 탐색 문제 열기"}));
+ await screen.findByLabelText("반례 입력");
+ fireEvent.change(screen.getByLabelText("반례 입력"),{target:{value:"0"}});
+ fireEvent.change(screen.getByLabelText("반례 예상 출력"),{target:{value:"0 0"}});
+ expect(screen.getByRole("button",{name:"반례 실제 실행"})).toBeDisabled();
+ expect(api).toHaveBeenCalledTimes(1);
+});

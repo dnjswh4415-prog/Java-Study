@@ -20,7 +20,7 @@ class DelayedExamTest {
  @Test void hidesFutureFormsAndOnlySavesFirstDueAttempt()throws Exception{
   var sandbox=mock(DockerSandbox.class);when(sandbox.enabled()).thenReturn(true);
   var c=new BlankExamController(sandbox,db,mapper);
-  assertEquals(8,c.catalog().tasks().size());
+  assertEquals(10,c.catalog().tasks().size());
   assertEquals("BASELINE_REQUIRED",find(c,"reserve-release-7").state());
   insert("stock","obsolete",LocalDateTime.now().minusDays(40));
   assertEquals("BASELINE_REQUIRED",find(c,"reserve-release-7").state());
