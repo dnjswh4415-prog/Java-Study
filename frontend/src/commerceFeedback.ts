@@ -15,6 +15,7 @@ const product=(label:string,question:string,check:string,unit="jpa"):Hint=>({sta
 const member=(label:string,question:string,check:string,unit="security"):Hint=>({stage:2,label,question,check,concept:"Spring · "+unit,href:"#/spring/"+unit});
 const auth=(label:string,question:string,check:string):Hint=>({stage:3,label,question,check,concept:"Spring Security 인증·인가",href:"#/spring/security"});
 const order=(label:string,question:string,check:string,unit="transaction"):Hint=>({stage:4,label,question,check,concept:"Spring · "+unit,href:"#/spring/"+unit});
+const concurrency=(label:string,question:string,check:string):Hint=>({stage:5,label,question,check,concept:"Spring · transaction",href:"#/spring/transaction"});
 export const caseHints:Record<string,Hint>={
  activeProductsAreSortedAndPageIsStable:product("활성 상품·정렬·페이징","조회 순서와 필터 조건이 DB 쿼리에 반영됐나요?","활성/비활성 데이터를 섞고 연속 두 페이지의 ID 순서·중복을 비교하세요.","performance"),
  detailHasExactPublicValues:product("상품 상세 DTO","엔티티 전체를 노출하지 않고 공개 필드를 반환하나요?","응답 JSON의 id/name/price와 불필요한 필드를 비교하세요.","layers"),
@@ -41,6 +42,14 @@ export const caseHints:Record<string,Hint>={
  inactiveOrUnknownProductsCannotBeOrdered:order("주문 가능 상품","조회 대상이 실제 판매 가능한 상품인가요?","비활성 및 없는 상품의 상태와 재고 변화를 확인하세요.","jpa"),
  anonymousOrderRequestsAreRejected:order("주문 인증","토큰 없이 주문을 생성하거나 읽을 수 있나요?","인증 헤더 없는 요청이 401인지 확인하세요.","security"),
  onlyOwnerCanReadOrderAndMissingOrderReturns404:order("주문 소유권","토큰 사용자와 주문 소유자가 일치하는지 확인하나요?","다른 회원 및 없는 주문에 404를 반환하는지 확인하세요.","security"),
- exactStockThenSoldOutIsConsistent:order("품절 경계","재고와 수량이 정확히 같을 때와 이후 요청을 구분하나요?","재고가 0일 때 추가 주문이 실패하고 DB가 유지되는지 확인하세요.")
+ exactStockThenSoldOutIsConsistent:order("품절 경계","재고와 수량이 정확히 같을 때와 이후 요청을 구분하나요?","재고가 0일 때 추가 주문이 실패하고 DB가 유지되는지 확인하세요."),
+ simultaneousDistinctOrdersNeverOversell:concurrency("동시 재고 차감","재고를 읽는 시점과 차감 시점 사이에 다른 요청이 들어올 수 있나요?","동시 요청의 성공 수, 재고, 주문 행 수를 비교하세요."),
+ sameKeyConcurrentRequestsCreateExactlyOneOrder:concurrency("동일 키 동시 재시도","두 요청이 동시에 기존 주문 없음으로 판단할 수 있나요?","같은 키로 동시에 실행하고 반환 ID와 재고를 비교하세요."),
+ sequentialReplayReturnsOriginalOrderEvenWhenSoldOut:concurrency("품절 이후 재시도","기존 주문 확인과 재고 검증 중 무엇을 먼저 해야 하나요?","품절된 상태에서 같은 키로 기존 주문 ID가 반환되는지 확인하세요."),
+ changedPayloadWithSameKeyIsConflict:concurrency("키와 요청 충돌","동일 키가 다른 품목 또는 수량에 재사용되면 어떻게 처리해야 하나요?","같은 키로 수량을 바꾸고 409 및 DB 불변 여부를 확인하세요."),
+ keysAreScopedToMemberAndCaseSensitive:concurrency("키의 범위 및 대소문자","DB collation과 사용자 범위는 키 유일성에 어떤 영향을 주나요?","두 회원과 대소문자 변형 키로 주문 ID를 비교하세요."),
+ failedOrderDoesNotConsumeKeyOrStock:concurrency("실패 이후 재시도","멱등성 기록과 재고 차감이 동일 트랜잭션에 있나요?","실패 후 재고를 보충하고 같은 키로 다시 요청하세요."),
+ oppositeItemOrderUsesConsistentLockOrderAndCanonicalReplay:concurrency("잠금 순서 및 요청 정규화","요청 배열 순서에 따라 잠금 순서가 달라지나요?","반대 순서의 다품목 주문을 동시에 실행하고 순서 변경 재시도를 확인하세요."),
+ invalidKeyAndLegacyUnkeyedContractStayDistinct:concurrency("키 검증 및 기존 API","선택 헤더의 유무와 형식 오류를 구분하나요?","잘못된 키는 400, 헤더 없는 두 정상 주문은 별도 주문인지 확인하세요.")
 };
 export function failureHint(id:string):Hint|undefined{return Object.hasOwn(caseHints,id)?caseHints[id]:undefined;}
