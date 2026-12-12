@@ -96,7 +96,13 @@ try{
  await page.reload();
  await page.getByRole("button",{name:"통합 세션 시작 / 이어가기"}).click();
  await page.getByRole("heading",{name:"진행 중 · 1/8 단계"}).waitFor();
- await page.getByLabel("직접 정리한 개념 설명 (20~2000자)").fill("프록시 호출 경계와 예외 전파를 확인하고 같은 트랜잭션에서 변경이 롤백되는지 검증합니다.");
+ const reflection=page.getByLabel("직접 정리한 개념 설명 (20~2000자)");
+ // Wait for the asynchronous session/history refresh before entering the explanation.
+ await reflection.locator("xpath=self::textarea[not(@disabled)]").waitFor();
+ const explanation="프록시 호출 경계와 예외 전파를 확인하고 같은 트랜잭션에서 변경이 롤백되는지 검증합니다.";
+ await reflection.fill("");
+ await reflection.pressSequentially(explanation);
+ if(await reflection.inputValue()!==explanation)throw Error("Guided reflection input did not survive session hydration");
  await page.getByRole("button",{name:"자기 설명 저장"}).click();
  await page.getByRole("heading",{name:"진행 중 · 2/8 단계"}).waitFor();
  if(!await page.getByRole("button",{name:"평가 기록 확인 및 단계 반영"}).isDisabled())throw Error("Missing assessment incorrectly advances guided session");
