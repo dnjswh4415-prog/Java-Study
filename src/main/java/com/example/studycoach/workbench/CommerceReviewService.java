@@ -13,7 +13,7 @@ public class CommerceReviewService {
  public List<Review> recommendations(){
   var observations=new ArrayList<Observation>();
   for(String engine:List.of("H2","MYSQL")){
-   db.query("SELECT stage,revision,source_hash,case_json,created_at FROM commerce_evolution_all_attempts WHERE engine=? AND result IN ('PASS','FAIL') AND ((stage BETWEEN 1 AND 3 AND revision=?) OR (stage=4 AND revision=?)) ORDER BY created_at DESC,id DESC LIMIT 100",rs->{
+   db.query("SELECT stage,revision,source_hash,case_json,created_at FROM commerce_evolution_v5_all_attempts WHERE engine=? AND result IN ('PASS','FAIL') AND ((stage BETWEEN 1 AND 3 AND revision=?) OR (stage=4 AND revision=?) OR (stage=5 AND revision=?)) ORDER BY created_at DESC,id DESC LIMIT 100",rs->{
     int stage=rs.getInt(1);
     try{
      var cases=mapper.readTree(rs.getString(4));
@@ -27,7 +27,7 @@ public class CommerceReviewService {
      }
      observations.addAll(parsed);
     }catch(com.fasterxml.jackson.core.JsonProcessingException ignored){}
-   },engine,CommerceEvolutionRunner.REVISION,CommerceEvolutionRunner.V4_REVISION);
+   },engine,CommerceEvolutionRunner.REVISION,CommerceEvolutionRunner.V4_REVISION,CommerceEvolutionRunner.V5_REVISION);
   }
   return summarize(observations);
  }
