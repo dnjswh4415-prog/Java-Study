@@ -111,3 +111,19 @@ it("selects the V4 revision as V5 baseline and submits only on request",async()=
  expect(mock).toHaveBeenCalledWith("/commerce-evolution/run","POST",expect.objectContaining({stage:5,revision:"r5",baselineId:"v4"}));
  await waitFor(()=>expect(mock).toHaveBeenCalledTimes(3));
 });
+
+it("opens a related visual lesson from a failed actual contract without an extra server call",async()=>{
+ const mock=vi.mocked(api);
+ mock.mockResolvedValueOnce({enabled:true,revision:"r1",starter:{"A.java":"class A {}"},history:[]});
+ mock.mockResolvedValueOnce({id:"attempt",sourceHash:"a".repeat(64),result:{status:"FAIL",passed:4,total:5,cases:[{id:"activeProductsAreSortedAndPageIsStable",status:"FAIL"}]}});
+ mock.mockResolvedValueOnce([]);
+ render(<CommerceEvolution/>);
+ fireEvent.click(await screen.findByRole("button",{name:"전체 계약 제출"}));
+ fireEvent.click(await screen.findByRole("button",{name:"실패 점검 안내"}));
+ fireEvent.click(screen.getByText("관련 개념 시각화 · 조회 · 필터와 정렬, 페이징 순서"));
+ expect(screen.getByText(/선택한 실제 계약 상태: FAIL/)).toBeInTheDocument();
+ fireEvent.click(screen.getByRole("button",{name:"다음 동작"}));
+ expect(screen.getByText("단계 2/3")).toBeInTheDocument();
+ expect(screen.getByLabelText("Java 소스 편집기")).toHaveValue("class A {}");
+ await waitFor(()=>expect(mock).toHaveBeenCalledTimes(3));
+});
