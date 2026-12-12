@@ -35,11 +35,12 @@ export function parseScenario(mode:Mode){
  return {steps,output};
 }
 export function JavaExecutionTrace(){
- const [mode,setMode]=useState<Mode>("overload"),[index,setIndex]=useState(0),[prediction,setPrediction]=useState(""),[checked,setChecked]=useState(false);
+ const [mode,setMode]=useState<Mode>("overload"),[index,setIndex]=useState(0),[prediction,setPrediction]=useState(""),[checked,setChecked]=useState(false),[playing,setPlaying]=useState(false),[delay,setDelay]=useState(1500);
  const data=parseScenario(mode),step=data.steps[index],previous=data.steps[index-1],done=index===data.steps.length;
  const sourceRef=useRef<HTMLDivElement>(null),activeRef=useRef<HTMLDivElement>(null);
  useEffect(()=>{const pane=sourceRef.current,row=activeRef.current;if(pane&&row&&row.offsetTop!==undefined)pane.scrollTop=Math.max(0,row.offsetTop-pane.clientHeight/2);},[mode,index]);
- function go(n:number){setIndex(n);setPrediction("");setChecked(false);}
+ useEffect(()=>{if(!playing||done)return;const timer=window.setTimeout(()=>{setIndex(index+1);setPrediction("");setChecked(false);if(index+1===data.steps.length)setPlaying(false);},delay);return()=>window.clearTimeout(timer);},[playing,done,index,delay,data.steps.length]);
+ function go(n:number){setPlaying(false);setIndex(n);setPrediction("");setChecked(false);}
  const next=data.steps[index+1];
  const predict=["overloadCall","parentCall","overrideCall","stringCall","superCall","parentString","childReturn"].includes(step?.mark||"")&&!!next;
  const choices=predict?[...new Set([next.line,4,7,13,17,18,35])].sort((a,b)=>a-b):[];
@@ -50,7 +51,7 @@ export function JavaExecutionTrace(){
  <p>컴파일 시 메서드 시그니처 선택과 실행 시 구현 선택, 호출과 반환을 구분해 보세요. 이 화면은 고정 예제를 실제 JVM에서 실행해 수집한 기록의 재생입니다. 임의 코드 디버거는 아닙니다.</p>
  <label>실행 예제 <select aria-label="실행 예제" value={mode} onChange={e=>{setMode(e.target.value as Mode);go(0);}}>{Object.entries(modes).map(([key,v])=><option key={key} value={key}>{v.title}</option>)}</select></label>
  <p className="trace-intro">{modes[mode].intro}</p>
- <div className="trace-controls"><button disabled={index===0} onClick={()=>go(index-1)}>이전 실행 위치</button><span aria-live="polite">{done?"실행 종료":`중단점 ${index+1}/${data.steps.length} · ${step.line}줄`}</span><button disabled={done} onClick={()=>go(index+1)}>다음 실행 위치</button><button onClick={()=>go(0)}>처음부터</button></div>
+ <div className="trace-controls"><button disabled={index===0} onClick={()=>go(index-1)}>이전 실행 위치</button><span aria-live="polite">{done?"실행 종료":`중단점 ${index+1}/${data.steps.length} · ${step.line}줄`}</span><button disabled={done} onClick={()=>go(index+1)}>다음 실행 위치</button><button onClick={()=>go(0)}>처음부터</button><button disabled={done} onClick={()=>setPlaying(v=>!v)}>{playing?"일시 정지":"자동 재생"}</button><label>재생 속도 <select aria-label="재생 속도" value={delay} onChange={e=>setDelay(Number(e.target.value))}><option value={2500}>느리게 (2.5초)</option><option value={1500}>보통 (1.5초)</option><option value={800}>빠르게 (0.8초)</option></select></label></div>
  <progress aria-label="실행 흐름 진행" value={index} max={data.steps.length}/>
  <div className="trace-grid">
  <div><h3>실제 소스 코드</h3><p className="trace-legend"><span className="trace-active-key">▶ 초록: 현재 실행 직전</span> · <span className="trace-wait-key">↳ 파랑: 반환 대기 호출 위치</span></p>
@@ -62,7 +63,7 @@ export function JavaExecutionTrace(){
  <h3>현재 프레임의 지역 변수</h3>{step?.locals.length?<dl className="trace-vars">{step.locals.map(v=><div key={v.name}><dt>{v.name}</dt><dd>{v.value}</dd></div>)}</dl>:<p>표시할 지역 변수 없음</p>}
  <p className="muted small">객체 참조는 관찰된 실제 클래스명, String은 내용으로 표시합니다. 선언 타입은 소스에서 확인하세요. args 및 예제 외 프레임은 생략합니다.</p>
  </div></div>
- <div className="trace-explanation" aria-live="polite"><h3>왜 여기로 이동했나요?</h3>{transition&&<p><strong>{transition}</strong></p>}<p>{done?"마지막 표시 중단점 이후 실행을 완료했고 JVM 프로세스가 정상 종료했습니다.":explanations[step.mark]}</p></div>
+ <div className="trace-explanation" aria-live="polite"><h3>왜 여기로 이동했나요?</h3>{transition&&<p><strong>{transition}</strong></p>}{predict?<details key={step.mark}><summary>현재 동작과 다음 이동 이유 보기</summary><p>{explanations[step.mark]}</p></details>:<p>{done?"마지막 표시 중단점 이후 실행을 완료했고 JVM 프로세스가 정상 종료했습니다.":explanations[step.mark]}</p>}</div>
  {predict&&<fieldset className="trace-prediction"><legend>다음 표시 실행 위치를 먼저 예측하기</legend><label>다음 위치 <select aria-label="다음 실행 위치 예측" value={prediction} onChange={e=>{setPrediction(e.target.value);setChecked(false);}}><option value="">선택</option>{choices.map(n=><option key={n} value={String(n)}>{n}줄 · {evidence.source[n-1].trim().split("// @")[0]}</option>)}</select></label><button disabled={!prediction} onClick={()=>setChecked(true)}>이동 예측 확인</button>{checked&&<p role="status">{Number(prediction)===next.line?"예측 일치":"다시 생각해 보세요"} · 실제 다음 표시 중단점: {next.line}줄</p>}</fieldset>}
  {done&&<section><h3>실제 JVM 최종 표준 출력</h3><pre>{data.output.join("\n")}</pre></section>}
  <p className="muted">초록은 해당 줄의 실행 완료가 아니라 중단점에서 멈춘 실행 직전입니다. 표시된 줄만 수집하며 분기 조건·생성자·라이브러리 등 모든 내부 명령을 추적하지 않습니다. 반환 대기는 호출식 위치이지 반드시 같은 줄을 다시 실행한다는 뜻이 아닙니다. 최종 출력은 종료 후 수집했습니다. AI 호출·점수 저장 없음.</p>
