@@ -1,6 +1,6 @@
 import React from "react";
 import {it,expect,afterEach} from "vitest";
-import {render,screen,fireEvent,cleanup,within} from "@testing-library/react";
+import {render,screen,fireEvent,cleanup} from "@testing-library/react";
 import {VisualConcept,CaseVisualConcept,UnitVisualConcepts} from "./VisualConcept";
 import {byId,scenes,caseScenes,unitScenes,sceneForCase,scenesForUnit} from "./visualConcepts";
 import {caseHints} from "./commerceFeedback";
