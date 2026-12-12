@@ -151,7 +151,7 @@ def main():
     sub.add_parser("init")
     sub.add_parser("upgrade")
     v = sub.add_parser("verify")
-    v.add_argument("--stage", type=int, choices=[1, 2, 3], required=True)
+    v.add_argument("--stage", type=int, choices=[1, 2, 3, 4], required=True)
     v.add_argument("--mysql", action="store_true", help="Explicitly allow disposable local MySQL tests")
     v.add_argument("--reference", action="store_true")
     v.add_argument("--baseline", help="Accepted preceding-stage local report UUID")
