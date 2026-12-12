@@ -615,3 +615,9 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 .visual-concept-predict { display:block; min-width:0; margin:12px 0; }
 .visual-concept-predict label { display:block; margin-block:6px; }
 @media(max-width:720px) { .visual-concept-grid { grid-template-columns:1fr; } }
+
+.sql-result-scroll { overflow-x:auto; max-width:100%; }
+.sql-result-comparison { width:100%; border-collapse:collapse; text-align:left; }
+.sql-result-comparison th,.sql-result-comparison td { padding:8px; border-bottom:1px solid #a2abb7; vertical-align:top; overflow-wrap:anywhere; }
+.sql-result-comparison td span { display:block; white-space:pre-wrap; font-family:monospace; }
+.sql-cell-diff { border-left:3px solid #ad6951; padding-left:6px; font-weight:650; }
