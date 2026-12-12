@@ -36,7 +36,7 @@ def digest_tree(path):
 
 def contract_hash(stage=3):
     paths = [ROOT / "pom.xml"] + sorted((ROOT / "src/test").rglob("*.java")) + sorted((ROOT / "src/main/resources").rglob("*"))
-    manifest = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file() and (stage >= 4 or p.name != "OrderV4ContractTest.java") and (stage >= 5 or p.name != "ConcurrencyV5ContractTest.java")}
+    manifest = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file() and p.name != "ConcurrencyExperimentTest.java" and (stage >= 4 or p.name != "OrderV4ContractTest.java") and (stage >= 5 or p.name != "ConcurrencyV5ContractTest.java")}
     return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
 
 def complete_reports(directory, stage):

@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from "react";
 import {api} from "./api";
 import {CommerceCodeReview} from "./CommerceCodeReview";
+import {CommerceFollowup} from "./CommerceFollowup";
 import CodeMirror from "@uiw/react-codemirror";
 import {java} from "@codemirror/lang-java";
 import {compareFiles,sourceSize,failureHint} from "./commerceFeedback";
@@ -78,6 +79,7 @@ export function CommerceEvolution(){
  <button disabled={!compareId||busy} onClick={previewComparison}>파일 변경 비교</button>
  {comparison&&<div><ul>{compareFiles(comparison.files,files).map(c=><li key={c.name}><button aria-pressed={compareFile===c.name} onClick={()=>setCompareFile(c.name)}>{c.name}</button> · {{added:"추가",deleted:"삭제",modified:"수정",unchanged:"동일"}[c.kind]}</li>)}</ul>{compareFile&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,280px),1fr))",gap:12}}><div><h4>이전 · {compareFile}</h4><pre style={{overflow:"auto",maxHeight:360}}>{comparison.files[compareFile]??"(파일 없음)"}</pre></div><div><h4>현재 · {compareFile}</h4><pre style={{overflow:"auto",maxHeight:360}}>{files[compareFile]??"(파일 없음)"}</pre></div></div>}</div>}
  <CommerceCodeReview history={catalog.history}/>
+ <CommerceFollowup history={catalog.history}/>
  <h3>최근 서버 제출 기록</h3><p>독립 시험 점수와 구분하며 장기 성과 분석에서 DB별로 비교합니다. 코드 계보·독립 작성·모든 결함 부재를 보장하지 않습니다.</p>
  {catalog.history.map(h=><div key={h.id}><span>V{h.stage} · {h.engine} · {h.status} {h.passed}/{h.total} · {h.createdAt} </span><button disabled={busy} onClick={()=>restore(h.id)}>코드 복원</button></div>)}
  </section>;

@@ -1,0 +1,20 @@
+import React from "react";
+import {it,expect,vi,afterEach} from "vitest";
+import {render,screen,fireEvent,cleanup} from "@testing-library/react";
+import {CommerceFollowup} from "./CommerceFollowup";
+import {api} from "./api";
+vi.mock("./api",()=>({api:vi.fn()}));
+afterEach(()=>{cleanup();vi.resetAllMocks();});
+it("does not call on mount, only accepts V5 MySQL complete records and displays missing separately",async()=>{
+ const entry={id:"v5",stage:5,revision:"commerce-evolution-v5-r1",engine:"MYSQL",status:"PASS",passed:34,total:34,createdAt:"2026-12-01"};
+ const mock=vi.mocked(api);
+ mock.mockResolvedValueOnce({attemptId:"v5",anchor:"2026-12-01",asOf:"2026-12-05",windows:[{day:1,start:"2026-12-02",endExclusive:"2026-12-04",status:"MISSED",firstSelfRatings:[]},{day:3,start:"2026-12-04",endExclusive:"2026-12-08",status:"OBSERVED",firstSelfRatings:[{cardId:"s-transaction-recall",nodeId:"s-transaction",kind:"RECALL",rating:"AGAIN",at:"2026-12-04"}]}],firstStandaloneExams:[{engine:"H2",passed:3,total:10,at:"2026-11-30"}],notice:"자기평가"});
+ render(<CommerceFollowup history={[entry,{...entry,id:"h2",engine:"H2"},{...entry,id:"fail",status:"FAIL",passed:33}]}/>);
+ expect(mock).not.toHaveBeenCalled();expect(screen.getAllByRole("option")).toHaveLength(2);
+ fireEvent.change(screen.getByLabelText("지연 복습 기준 제출"),{target:{value:"v5"}});
+ fireEvent.click(screen.getByRole("button",{name:"지연 학습 기록 조회"}));
+ expect(await screen.findByText("1일 · 미측정")).toBeInTheDocument();
+ expect(screen.getByText(/s-transaction-recall.*AGAIN/)).toBeInTheDocument();
+ expect(screen.getByText(/H2 · 3\/10/)).toBeInTheDocument();
+ expect(mock).toHaveBeenCalledTimes(1);
+});
