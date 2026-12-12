@@ -12,7 +12,7 @@ public class JudgeReport {
    var lines=new ArrayList<String>();var names=new HashSet<String>();int passed=0;
    for(String suite:args[0].split(",")){
     var root=factory.newDocumentBuilder().parse(Path.of("target/surefire-reports/TEST-com.example.evolution."+suite+".xml").toFile()).getDocumentElement();
-    var cases=root.getElementsByTagName("testcase");int expected=switch(suite){case "ProductV1ContractTest"->5;case "MemberV2ContractTest"->6;case "AuthV3ContractTest"->7;default->throw new IllegalArgumentException();};
+    var cases=root.getElementsByTagName("testcase");int expected=switch(suite){case "ProductV1ContractTest"->5;case "MemberV2ContractTest"->6;case "AuthV3ContractTest"->7;case "OrderV4ContractTest"->8;default->throw new IllegalArgumentException();};
     if(cases.getLength()!=expected||Integer.parseInt(root.getAttribute("tests"))!=expected||Integer.parseInt(root.getAttribute("skipped"))!=0)throw new IllegalStateException();
     for(int i=0;i<cases.getLength();i++){
      var c=(Element)cases.item(i);String id=c.getAttribute("name");
