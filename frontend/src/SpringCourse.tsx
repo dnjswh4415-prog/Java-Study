@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from "react";
 import {api} from "./api";
 import {BackendDepth} from "./BackendDepth";
+import {UnitVisualConcepts} from "./VisualConcept";
 type Attempt={choice:number;correct:boolean;attempts:number;explanation:string};
 type Unit={id:string;title:string;whyLearn:string;whyUse:string;mechanism:string;code:string;application:string;aiEra:string;pitfall:string;prompt:string;options:string[];exercise:string;verify:string;sourceUrl:string;revision:string;read:boolean;latest:Attempt|null};
 export function SpringCourse({unitId}:{unitId?:string}){
@@ -29,7 +30,7 @@ export function SpringCourse({unitId}:{unitId?:string}){
  <div className="lesson-grid">{units.map(u=><a className="card lesson-card" key={u.id} href={"#/spring/"+u.id}><h2>{u.title}</h2><p>{u.whyLearn}</p><small>{u.read?"읽기 표시 · ":""}{u.latest?(u.latest.correct?"최근 예측 정답":"최근 예측 다시 확인"):"예측 미시도"} →</small></a>)}</div></>}
  {unit&&<><a href="#/spring">← 단원 목록</a><article className="reader spring-reader">
  {([["왜 배우나요?",unit.whyLearn],["왜 사용하고 언제 다른 방법을 선택하나요?",unit.whyUse],["동작 원리",unit.mechanism]] as [string,string][]).map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}
- <h2>코드로 이해하기</h2><pre>{unit.code}</pre>
+ <h2>코드로 이해하기</h2><pre>{unit.code}</pre><UnitVisualConcepts key={unit.id} domain="SPRING" unitId={unit.id}/>
  <h2>실무 백엔드에서는?</h2><p>{unit.application}</p><h2>AI 시대에는 어떻게 응용하고 검증하나요?</h2><p>{unit.aiEra}</p>
  <div className="notice warm"><strong>주의할 점</strong><p>{unit.pitfall}</p></div>
  <BackendDepth key={unit.id} domain="SPRING" unitId={unit.id} sourceUrl={unit.sourceUrl} verifyText={"기존 Spring 실습: "+unit.verify}/>
