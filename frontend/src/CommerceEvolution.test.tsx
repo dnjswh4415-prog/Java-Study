@@ -1,0 +1,33 @@
+import React from "react";
+import {it,expect,vi,afterEach} from "vitest";
+import {render,screen,fireEvent,waitFor,cleanup} from "@testing-library/react";
+import {CommerceEvolution} from "./CommerceEvolution";
+import {api} from "./api";
+vi.mock("./api",()=>({api:vi.fn()}));
+afterEach(()=>{cleanup();vi.resetAllMocks();localStorage.clear();});
+it("edits multiple files without automatic grading and requires a prior stage",async()=>{
+ const mock=vi.mocked(api);
+ mock.mockResolvedValueOnce({enabled:true,revision:"r1",starter:{"A.java":"class A {}","B.java":"class B {}"},history:[]});
+ render(<CommerceEvolution/>);
+ await screen.findByLabelText("Java 소스 편집");
+ fireEvent.change(screen.getByLabelText("Java 소스 편집"),{target:{value:"class A {int i;}"}});
+ fireEvent.change(screen.getByLabelText("Java 파일 선택"),{target:{value:"B.java"}});
+ expect(screen.getByLabelText("Java 소스 편집")).toHaveValue("class B {}");
+ fireEvent.change(screen.getByLabelText("Java 파일 선택"),{target:{value:"A.java"}});
+ expect(screen.getByLabelText("Java 소스 편집")).toHaveValue("class A {int i;}");
+ expect(mock).toHaveBeenCalledTimes(1);
+ fireEvent.change(screen.getByLabelText("연속 프로젝트 단계"),{target:{value:"2"}});
+ expect(screen.getByRole("button",{name:"전체 계약 제출"})).toBeDisabled();
+});
+it("only submits explicitly and displays server result",async()=>{
+ const mock=vi.mocked(api);
+ mock.mockResolvedValueOnce({enabled:true,revision:"r1",starter:{"A.java":"class A {}"},history:[]});
+ mock.mockResolvedValueOnce({id:"attempt",sourceHash:"a".repeat(64),result:{status:"FAIL",passed:1,total:5,cases:[{id:"fixture",status:"FAIL"}]}});
+ mock.mockResolvedValueOnce([]);
+ render(<CommerceEvolution/>);
+ await screen.findByRole("button",{name:"전체 계약 제출"});
+ fireEvent.click(screen.getByRole("button",{name:"전체 계약 제출"}));
+ await screen.findByText("FAIL · 1/5");
+ expect(mock).toHaveBeenCalledWith("/commerce-evolution/run","POST",{stage:1,engine:"H2",revision:"r1",baselineId:null,files:{"A.java":"class A {}"}});
+ await waitFor(()=>expect(mock).toHaveBeenCalledTimes(3));
+});
