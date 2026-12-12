@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parent
 WORK = ROOT / "workspace"
 REFERENCE = ROOT / "src/main/java"
 PACKAGE = Path("com/example/evolution")
-EXPECTED = {"ProductV1ContractTest": 5, "MemberV2ContractTest": 6, "AuthV3ContractTest": 7}
-TESTS = {1: "ProductV1ContractTest", 2: "ProductV1ContractTest,MemberV2ContractTest", 3: "ProductV1ContractTest,MemberV2ContractTest,AuthV3ContractTest"}
+EXPECTED = {"ProductV1ContractTest": 5, "MemberV2ContractTest": 6, "AuthV3ContractTest": 7, "OrderV4ContractTest": 8}
+TESTS = {1: "ProductV1ContractTest", 2: "ProductV1ContractTest,MemberV2ContractTest", 3: "ProductV1ContractTest,MemberV2ContractTest,AuthV3ContractTest", 4: "ProductV1ContractTest,MemberV2ContractTest,AuthV3ContractTest,OrderV4ContractTest"}
 
 def digest_tree(path):
     if not path.is_dir() or path.is_symlink():
@@ -34,9 +34,9 @@ def digest_tree(path):
     encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest(), manifest
 
-def contract_hash():
+def contract_hash(stage=3):
     paths = [ROOT / "pom.xml"] + sorted((ROOT / "src/test").rglob("*.java")) + sorted((ROOT / "src/main/resources").rglob("*"))
-    manifest = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file()}
+    manifest = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths if p.is_file() and (stage >= 4 or p.name != "OrderV4ContractTest.java")}
     return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
 
 def complete_reports(directory, stage):
@@ -53,7 +53,7 @@ def init():
     if WORK.exists():
         raise ValueError("Workspace already exists; it will never be overwritten")
     shutil.copytree(REFERENCE, WORK / "source")
-    for name in ("ProductService.java", "MemberService.java", "AuthService.java", "SecurityConfig.java"):
+    for name in ("ProductService.java", "MemberService.java", "AuthService.java", "SecurityConfig.java", "OrderService.java"):
         shutil.copyfile(ROOT / "starter" / name, WORK / "source" / PACKAGE / name)
     print("Edit", WORK / "source", "in your IDE. Do not edit contract tests.")
 
@@ -65,7 +65,11 @@ def upgrade():
         origin = (REFERENCE / PACKAGE if name == "AuthController.java" else ROOT / "starter") / name
         if not (target / name).exists():
             shutil.copyfile(origin, target / name)
-    print("V3 missing files added; existing sources unchanged.")
+    for name in ("Inventory.java", "InventoryRepository.java", "PurchaseOrder.java", "PurchaseLine.java", "PurchaseOrderRepository.java", "OrderController.java", "OrderService.java"):
+        origin = (ROOT / "starter" if name == "OrderService.java" else REFERENCE / PACKAGE) / name
+        if not (target / name).exists():
+            shutil.copyfile(origin, target / name)
+    print("Missing V3/V4 files added; existing sources unchanged.")
 
 def diff(before, after):
     return {
@@ -80,15 +84,15 @@ def verify(stage, mysql, reference, baseline):
     if stage == 1 and baseline:
         raise ValueError("V1 does not use a baseline")
     baseline_manifest = None
-    contracts = contract_hash()
+    contracts = contract_hash(stage)
     if stage > 1 and not reference:
         if not baseline or not mysql:
-            raise ValueError("V2/V3 require --baseline ID and --mysql (both engines)")
+            raise ValueError("V2/V3/V4 require --baseline ID and --mysql (both engines)")
         baseline = str(uuid.UUID(baseline))
         saved = WORK / "history" / baseline
         record = json.loads((saved / "report.json").read_text(encoding="utf-8"))
         old_hash, baseline_manifest = digest_tree(saved / "source")
-        if record.get("stage") != stage - 1 or record.get("reference") or record.get("sourceHash") != old_hash or record.get("contractHash") != contracts or record.get("engines") != {"H2": 0, "MYSQL": 0}:
+        if record.get("stage") != stage - 1 or record.get("reference") or record.get("sourceHash") != old_hash or record.get("contractHash") != contract_hash(stage - 1) or record.get("engines") != {"H2": 0, "MYSQL": 0}:
             raise ValueError("Baseline must be the preceding stage snapshot passing both engines with current contracts")
     origin = REFERENCE if reference else WORK / "source"
     digest_tree(origin)
@@ -100,6 +104,9 @@ def verify(stage, mysql, reference, baseline):
         if reference and stage < 3:
             for name in ("AuthService.java", "SecurityConfig.java"):
                 shutil.copyfile(ROOT / "starter" / name, frozen / PACKAGE / name)
+        if reference and stage < 4:
+            for name in ("Inventory.java", "InventoryRepository.java", "PurchaseOrder.java", "PurchaseLine.java", "PurchaseOrderRepository.java", "OrderController.java", "OrderService.java"):
+                (frozen / PACKAGE / name).unlink()
         source_hash, manifest = digest_tree(frozen)
         changes = diff(baseline_manifest, manifest) if baseline_manifest is not None else None
         if changes is not None and not any(changes.values()):
@@ -144,7 +151,7 @@ def main():
     sub.add_parser("init")
     sub.add_parser("upgrade")
     v = sub.add_parser("verify")
-    v.add_argument("--stage", type=int, choices=[1, 2, 3], required=True)
+    v.add_argument("--stage", type=int, choices=[1, 2, 3, 4], required=True)
     v.add_argument("--mysql", action="store_true", help="Explicitly allow disposable local MySQL tests")
     v.add_argument("--reference", action="store_true")
     v.add_argument("--baseline", help="Accepted preceding-stage local report UUID")

@@ -35,3 +35,14 @@ POST /api/members/login: 정상 204, 잘못된 자격증명 401. JWT/세션 발�
 - H2는 네트워크 없음, MySQL은 별도 무포트 임시 DB와 네트워크 네임스페이스 공유; 읽기 전용 컨테이너, 비루트, 자원/출력/120초 실행 제한, 테스트 파일 고정. Docker 런타임 권한 및 임의 JVM 코드에 의한 테스트 결과 위조 위험까지 완전히 제거하지 못함. 학습용 로컬 코드만 제출하고 인증 없는 학습 앱을 외부에 공개하지 말 것. 격리 이미지 준비 전 편집만 가능.
 - 신규 테이블 commerce_evolution_attempts를 IF NOT EXISTS로 추가한다. 기존 테이블 변경·삭제 없음. 실제 사용자 H2 파일의 마이그레이션/복원은 별도 검증이 필요하다. 학습 성과에는 EVOLUTION_H2 / EVOLUTION_MYSQL을 별도 비교하며 참조 CI나 CLI 가져온 보고서, 컴파일·인프라 오류는 점수에 포함하지 않는다. 독립 시험 점수로 인정하지 않음. 출처/독립 작성/실제 성장의 인증이 아님.
 - 전용 CI에서 CLI V1~V3와 격리 채점기 V1~V3 양 DB, 잘못된 구현 및 컴파일 오류를 검증하고 기존 Java CI는 유지한다.
+
+## V4 주문·재고 및 반복 실패 복습 (#49)
+- V3의 기존 회원/상품/JWT 계약을 유지하며, 사용자 scope를 가진 토큰으로만 POST /api/orders 및 GET /api/orders/{id}를 호출한다.
+- 요청은 {"items":[{"productId":10,"quantity":2}]} 형식. 최대 10종, 수량 1~100, 같은 상품 중복 금지. 서버 상품 가격으로 합계를 계산하며 주문의 단가는 스냅샷으로 저장한다. 없는/비활성 상품 404, 재고 부족 409, 잘못된 입력 400, 비소유자 주문 조회 404.
+- 학습자는 OrderService의 TODO와 SecurityConfig의 주문 권한을 구현한다. Inventory/InventoryRepository/PurchaseOrder/PurchaseLine/PurchaseOrderRepository/OrderController는 실습용 제공 구조. 재고는 임시 실습 DB의 테스트 픽스처에서 준비한다. 운영 재고 관리 화면이나 실제 판매 DB 연결은 아님.
+- 여러 품목을 동일 트랜잭션에서 차감하며 한 품목이라도 실패하면 모두 롤백한다. 재고 행에 비관적 잠금을 사용하고 상품 ID 정렬 순서로 접근하지만 V5의 실제 동시 주문, 교착 복구, 멱등성은 별도 검증 대상이다.
+- 기존 workspace의 파일을 덮어쓰지 않고 누락된 V4 파일만 추가하려면 `python labs/commerce-evolution/training.py upgrade`. 기존 V3 통과 보고서가 현재 이전 계약 해시와 일치하면 그대로 사용한다. V4: `python labs/commerce-evolution/training.py verify --stage 4 --mysql --baseline <V3 UUID>`. 각 엔진 26개(기존 18 + 신규 8).
+- 웹 학습실에서 V4를 선택하고 V3 MySQL 통과 코드 복원 후 "누락된 V4 템플릿 추가"를 누른다. 기존 파일 및 초안 보존. H2 전체 통과 후 같은 코드/같은 기준으로 MySQL 제출. 새 전용 이미지 `docker build -t java-study-commerce-evolution:1.1.0 labs/commerce-evolution`로 재빌드해야 한다(기본 비활성 유지).
+- V4 기록은 별도 commerce_evolution_v4_attempts 테이블에 저장하며 기존 V1~V3 테이블/행을 변경하지 않는다. 읽기용 통합 뷰 commerce_evolution_all_attempts와 신규 단계 revision을 사용한다. 실제 사용자 DB를 적용하거나 백업/복원한 것은 아니며 업데이트 전 백업 필요.
+- "복습 추천 조회"는 H2/MySQL 각각 최근 최대 100건의 현재 계약 기록에서 마지막 PASS 이후 동일 계약의 서로 다른 소스 해시 FAIL이 2개 이상인 경우만 추천(최대 12개). 중복 소스와 ERROR/컴파일/인프라 문제는 실패 횟수에서 제외. 이후 실제 PASS는 해당 엔진의 추천을 해제한다. 학습 개념과 재현 질문만 제공하며 AI 호출, 자동 답안, 지연 복습 예약 또는 숙련도 인증은 하지 않는다.
+- 실제 사용자 Windows/Docker, 운영 보안, 독립 구현 능력과 학습 효과는 별도 검증 필요.

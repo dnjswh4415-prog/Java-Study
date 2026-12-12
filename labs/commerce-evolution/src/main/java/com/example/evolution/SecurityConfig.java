@@ -21,6 +21,8 @@ public class SecurityConfig {
    .requestMatchers(HttpMethod.POST,"/api/members","/api/members/login","/api/auth/token").permitAll()
    .requestMatchers(HttpMethod.GET,"/api/auth/me").authenticated()
    .requestMatchers(HttpMethod.GET,"/api/admin/health").hasAuthority("SCOPE_admin")
+   .requestMatchers(HttpMethod.POST,"/api/orders").hasAuthority("SCOPE_user")
+   .requestMatchers(HttpMethod.GET,"/api/orders/*").hasAuthority("SCOPE_user")
    .anyRequest().denyAll()).oauth2ResourceServer(o->o.jwt(j->{})).build();
  }
 }

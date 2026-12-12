@@ -14,6 +14,7 @@ type Hint={stage:number;label:string;question:string;check:string;concept:string
 const product=(label:string,question:string,check:string,unit="jpa"):Hint=>({stage:1,label,question,check,concept:"Spring · "+unit,href:"#/spring/"+unit});
 const member=(label:string,question:string,check:string,unit="security"):Hint=>({stage:2,label,question,check,concept:"Spring · "+unit,href:"#/spring/"+unit});
 const auth=(label:string,question:string,check:string):Hint=>({stage:3,label,question,check,concept:"Spring Security 인증·인가",href:"#/spring/security"});
+const order=(label:string,question:string,check:string,unit="transaction"):Hint=>({stage:4,label,question,check,concept:"Spring · "+unit,href:"#/spring/"+unit});
 export const caseHints:Record<string,Hint>={
  activeProductsAreSortedAndPageIsStable:product("활성 상품·정렬·페이징","조회 순서와 필터 조건이 DB 쿼리에 반영됐나요?","활성/비활성 데이터를 섞고 연속 두 페이지의 ID 순서·중복을 비교하세요.","performance"),
  detailHasExactPublicValues:product("상품 상세 DTO","엔티티 전체를 노출하지 않고 공개 필드를 반환하나요?","응답 JSON의 id/name/price와 불필요한 필드를 비교하세요.","layers"),
@@ -32,6 +33,14 @@ export const caseHints:Record<string,Hint>={
  registeredUserCannotEscalateToAdmin:auth("일반 회원 권한 제한","가입 요청의 역할 값이 토큰 권한에 영향을 주나요?","일반 토큰의 scope와 관리자 경로에서 반환되는 403을 확인하세요."),
  signedAdminFixtureCanAccessAdmin:auth("관리자 접근 계약","서명 검증과 인가 검증의 역할은 어떻게 다른가요?","테스트용 admin scope의 유효 토큰과 일반 토큰의 결과를 비교하세요."),
  expiredWrongIssuerAndMissingExpiryAreRejected:auth("JWT 만료·발급자","서명 외에 어떤 클레임 검증이 필요한가요?","만료, issuer 불일치, exp 누락 각각의 401을 확인하세요."),
- modifiedSignatureIsRejected:auth("JWT 서명 변조","payload를 읽는 것과 서명을 검증하는 것은 어떻게 다른가요?","변경 전후의 토큰이 같은 키로 검증되는지 확인하세요.")
+ modifiedSignatureIsRejected:auth("JWT 서명 변조","payload를 읽는 것과 서명을 검증하는 것은 어떻게 다른가요?","변경 전후의 토큰이 같은 키로 검증되는지 확인하세요."),
+ multiItemOrderPersistsAndDeductsStock:order("복수 상품 주문","주문과 주문 항목, 재고는 어떻게 연결되나요?","두 상품의 DB 재고와 주문 항목 수, 합계를 비교하세요.","jpa"),
+ serverPriceOverridesClientAndSnapshotSurvivesPriceChange:order("서버 가격과 주문 스냅샷","가격은 신뢰할 수 있는 서버 데이터에서 가져오나요?","클라이언트 가격 변조와 주문 뒤 상품 가격 변경 전후를 비교하세요.","layers"),
+ insufficientSecondItemRollsBackFirstDeduction:order("재고 차감 롤백","두 번째 차감 실패 시 첫 번째 변경도 같은 트랜잭션에 포함되나요?","요청 실패 뒤 두 재고와 주문 행 수를 DB에서 직접 확인하세요."),
+ invalidItemsNeverChangeStock:order("주문 입력 검증","수량 범위, 중복 상품, 누락 값이 저장 전에 차단되나요?","잘못된 여러 입력을 실행하고 재고와 주문 수가 불변인지 확인하세요.","validation"),
+ inactiveOrUnknownProductsCannotBeOrdered:order("주문 가능 상품","조회 대상이 실제 판매 가능한 상품인가요?","비활성 및 없는 상품의 상태와 재고 변화를 확인하세요.","jpa"),
+ anonymousOrderRequestsAreRejected:order("주문 인증","토큰 없이 주문을 생성하거나 읽을 수 있나요?","인증 헤더 없는 요청이 401인지 확인하세요.","security"),
+ onlyOwnerCanReadOrderAndMissingOrderReturns404:order("주문 소유권","토큰 사용자와 주문 소유자가 일치하는지 확인하나요?","다른 회원 및 없는 주문에 404를 반환하는지 확인하세요.","security"),
+ exactStockThenSoldOutIsConsistent:order("품절 경계","재고와 수량이 정확히 같을 때와 이후 요청을 구분하나요?","재고가 0일 때 추가 주문이 실패하고 DB가 유지되는지 확인하세요.")
 };
 export function failureHint(id:string):Hint|undefined{return Object.hasOwn(caseHints,id)?caseHints[id]:undefined;}

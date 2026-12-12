@@ -6,6 +6,7 @@ case "${1:-}" in
  1) suite=ProductV1ContractTest; expected=5;;
  2) suite=ProductV1ContractTest,MemberV2ContractTest; expected=11;;
  3) suite=ProductV1ContractTest,MemberV2ContractTest,AuthV3ContractTest; expected=18;;
+ 4) suite=ProductV1ContractTest,MemberV2ContractTest,AuthV3ContractTest,OrderV4ContractTest; expected=26;;
  *) exit 125;;
 esac
 mkdir -p /tmp/lab

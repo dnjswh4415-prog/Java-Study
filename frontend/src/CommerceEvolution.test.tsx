@@ -62,3 +62,35 @@ it("shows only an explicit rule-based hint after a real failed case",async()=>{
  expect(screen.getByRole("link",{name:/개념 복습/})).toHaveAttribute("href","#/spring/mvc");
  await waitFor(()=>expect(mock).toHaveBeenCalledTimes(3));
 });
+
+it("adds only missing V4 starter files and submits with V4 revision and prior MySQL checkpoint",async()=>{
+ const mock=vi.mocked(api);
+ const previous={id:"v3",stage:3,revision:"r1",engine:"MYSQL",status:"PASS",passed:18,total:18,sourceHash:"a".repeat(64),baselineId:"v2",createdAt:"2026-12-12"};
+ mock.mockResolvedValueOnce({enabled:true,revision:"r1",stage4Revision:"r4",starter:{"A.java":"class A {}","OrderService.java":"class OrderService {}","Inventory.java":"class Inventory {}"},history:[previous]});
+ mock.mockResolvedValueOnce({id:"attempt",sourceHash:"b".repeat(64),result:{status:"PASS",passed:26,total:26,cases:[]}});
+ mock.mockResolvedValueOnce([previous]);
+ render(<CommerceEvolution/>);
+ fireEvent.change(await screen.findByLabelText("연속 프로젝트 단계"),{target:{value:"4"}});
+ fireEvent.change(screen.getByLabelText("이전 단계 기준 제출"),{target:{value:"v3"}});
+ fireEvent.change(screen.getByLabelText("Java 파일 선택"),{target:{value:"OrderService.java"}});
+ fireEvent.change(screen.getByLabelText("Java 소스 편집기"),{target:{value:"class OrderService {int myCode;}"}});
+ fireEvent.click(screen.getByRole("button",{name:"누락된 V4 템플릿 추가"}));
+ expect(screen.getByLabelText("Java 소스 편집기")).toHaveValue("class OrderService {int myCode;}");
+ fireEvent.click(screen.getByRole("button",{name:"전체 계약 제출"}));
+ await screen.findByText("PASS · 26/26");
+ expect(mock).toHaveBeenCalledWith("/commerce-evolution/run","POST",expect.objectContaining({stage:4,revision:"r4",baselineId:"v3",files:expect.objectContaining({"OrderService.java":"class OrderService {int myCode;}"})}));
+ await waitFor(()=>expect(mock).toHaveBeenCalledTimes(3));
+});
+it("loads repeated-failure review only on explicit request without grading or AI",async()=>{
+ const mock=vi.mocked(api);
+ mock.mockResolvedValueOnce({enabled:true,revision:"r1",starter:{"A.java":"class A {}"},history:[]});
+ mock.mockResolvedValueOnce([{engine:"MYSQL",caseId:"insufficientSecondItemRollsBackFirstDeduction",distinctFailedSources:2,lastFailure:"2026-12-12T10:00:00"}]);
+ render(<CommerceEvolution/>);
+ const button=await screen.findByRole("button",{name:"복습 추천 조회"});
+ expect(mock).toHaveBeenCalledTimes(1);
+ fireEvent.click(button);
+ expect(await screen.findByText("MYSQL · 재고 차감 롤백")).toBeInTheDocument();
+ expect(screen.getByRole("link",{name:/복습 →/})).toHaveAttribute("href","#/spring/transaction");
+ expect(mock).toHaveBeenCalledWith("/commerce-evolution/reviews");
+ expect(mock).toHaveBeenCalledTimes(2);
+});

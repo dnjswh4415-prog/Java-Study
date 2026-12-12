@@ -1,0 +1,33 @@
+package com.example.evolution;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.*;
+import static org.springframework.http.HttpStatus.*;
+@Service
+public class OrderService {
+ private final MemberRepository members;private final ProductRepository products;private final InventoryRepository inventory;private final PurchaseOrderRepository orders;
+ public OrderService(MemberRepository members,ProductRepository products,InventoryRepository inventory,PurchaseOrderRepository orders){this.members=members;this.products=products;this.inventory=inventory;this.orders=orders;}
+ public record Item(Long productId,Integer quantity){}
+ public record Line(long productId,int quantity,long unitPrice){}
+ public record View(long id,long total,List<Line> items){}
+ @Transactional public View create(String email,List<Item> items){
+  if(items==null||items.isEmpty()||items.size()>10)throw new ResponseStatusException(BAD_REQUEST);
+  var sorted=new TreeMap<Long,Integer>();
+  for(var item:items){
+   if(item==null||item.productId()==null||item.productId()<1||item.quantity()==null||item.quantity()<1||item.quantity()>100||sorted.putIfAbsent(item.productId(),item.quantity())!=null)throw new ResponseStatusException(BAD_REQUEST);
+  }
+  var member=members.findByEmail(email).orElseThrow(()->new ResponseStatusException(UNAUTHORIZED));
+  var order=new PurchaseOrder(member);
+  for(var item:sorted.entrySet()){
+   var product=products.findByIdAndActiveTrue(item.getKey()).orElseThrow(()->new ResponseStatusException(NOT_FOUND));
+   var stock=inventory.lockStock(item.getKey()).orElseThrow(()->new ResponseStatusException(CONFLICT,"Stock unavailable"));
+   if(stock.getStock()<item.getValue())throw new ResponseStatusException(CONFLICT,"Insufficient stock");
+   stock.deduct(item.getValue());
+   try{order.add(product,item.getValue());}catch(ArithmeticException e){throw new ResponseStatusException(BAD_REQUEST,"Total overflow");}
+  }
+  return view(orders.saveAndFlush(order));
+ }
+ @Transactional(readOnly=true) public View find(String email,long id){return orders.findByIdAndMember_Email(id,email).map(OrderService::view).orElseThrow(()->new ResponseStatusException(NOT_FOUND));}
+ private static View view(PurchaseOrder order){return new View(order.getId(),order.getTotal(),order.getLines().stream().map(l->new Line(l.getProductId(),l.getQuantity(),l.getUnitPrice())).toList());}
+}
