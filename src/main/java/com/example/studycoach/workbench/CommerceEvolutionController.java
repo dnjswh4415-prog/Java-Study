@@ -25,7 +25,7 @@ public class CommerceEvolutionController {
   return db.query("SELECT id,stage,revision,engine,result,passed,total,source_hash,baseline_id,created_at FROM commerce_evolution_all_attempts ORDER BY created_at DESC,id DESC LIMIT 100", (r,i)->new History(r.getString(1),r.getInt(2),r.getString(3),r.getString(4),r.getString(5),r.getInt(6),r.getInt(7),r.getString(8),r.getString(9),r.getTimestamp(10).toLocalDateTime().toString()));
  }
  @GetMapping("/history/{id}") public ResponseEntity<Detail> detail(@PathVariable String id)throws IOException{
-  var rows=db.query("SELECT source_json,case_json FROM commerce_evolution_attempts WHERE id=?",(r,i)->new String[]{r.getString(1),r.getString(2)},id);
+  var rows=db.query("SELECT source_json,case_json FROM commerce_evolution_all_attempts WHERE id=?",(r,i)->new String[]{r.getString(1),r.getString(2)},id);
   if(rows.isEmpty())throw new ResponseStatusException(NOT_FOUND);
   return reply(new Detail(mapper.readValue(rows.getFirst()[0],new TypeReference<Map<String,String>>(){}),mapper.readValue(rows.getFirst()[1],new TypeReference<List<CommerceEvolutionRunner.CaseResult>>(){})));
  }
