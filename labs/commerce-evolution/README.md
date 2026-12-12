@@ -27,3 +27,11 @@ POST /api/members/login: 정상 204, 잘못된 자격증명 401. JWT/세션 발�
 동일 동결 소스의 SHA-256 매니페스트로 H2/MySQL을 검증한다. V2는 두 DB를 통과한 V1 로컬 보고서 UUID 및 동일 계약 버전, 달라진 소스가 필요하다. 이전 소스 추가/수정/삭제 목록을 출력한다. Maven 결과뿐 아니라 지정된 테스트 XML의 개수 및 실패/오류/스킵 0을 확인한다. 이 보고서는 로컬 파일로 위조 가능하며 코드의 실제 계보, 독립 작성, 모든 입력의 정확성 또는 학습 효과를 증명하지 않는다. JVM은 격리되지 않으므로 본인 코드만 실행하고 외부 코드를 검토 없이 실행하지 않는다. AI 호출 없음.
 
 참고 구현 CI: `python labs/commerce-evolution/training.py verify --stage 1 --mysql --reference` (V2 서비스는 TODO로 교체), 이어 `python labs/commerce-evolution/training.py verify --stage 2 --mysql --reference`. 참고 검증 결과는 학습자 기록과 분리한다.
+
+## V3 및 웹 학습실 (#47)
+- V3: 기존 /api/members/login의 204 계약 유지. 별도 POST /api/auth/token의 이메일·비밀번호 확인 후 HS256 access JWT 발급(15분, 프로세스 임의 키), GET /api/auth/me는 유효한 bearer 토큰만 허용. GET /api/admin/health는 admin scope 필요. 신규 가입자는 USER scope만 받으며 admin 발급은 테스트 픽스처에 한정한다. 운영 관리자 계정 관리, refresh/revocation, rate limit, TLS 및 운영 보안은 미구현. 브라우저/서버 세션 인증을 의미하지 않는다.
+- 신규 workspace에는 V1/V2/V3 TODO를 넣는다. #46 workspace를 유지하려면 `python labs/commerce-evolution/training.py upgrade`로 없던 V3 파일만 추가한다. 기존 파일은 덮어쓰지 않는다. POM/계약 버전 변경으로 과거 보고서를 보존하되 현행 계약으로 V1/V2 검증을 새로 실행해야 한다. V3는 `python labs/commerce-evolution/training.py verify --stage 3 --mysql --baseline <V2 UUID>` (누적 18개 계약/DB).
+- 로컬 앱의 실무 프로젝트 검증 → 웹 학습실 열기. `docker pull mysql:8.4.6` 및 `docker build -t java-study-commerce-evolution:1.0.0 labs/commerce-evolution`, PowerShell `$env:COMMERCE_EVOLUTION_ENABLED="true"` 후 기존 Spring 학습 서버 실행. 기본 비활성. 수동 제출만 실행하며 최대 30개 Java 파일(같은 package, 16KB/파일·120KB 전체), 별도 로컬 초안과 서버 제출 복원. 이전 단계 MySQL 통과 제출 및 변경된 코드 필요; MySQL은 동일 H2 통과 소스·같은 기준 제출 필요.
+- H2는 네트워크 없음, MySQL은 별도 무포트 임시 DB와 네트워크 네임스페이스 공유; 읽기 전용 컨테이너, 비루트, 자원/출력/120초 실행 제한, 테스트 파일 고정. Docker 런타임 권한 및 임의 JVM 코드에 의한 테스트 결과 위조 위험까지 완전히 제거하지 못함. 학습용 로컬 코드만 제출하고 인증 없는 학습 앱을 외부에 공개하지 말 것. 격리 이미지 준비 전 편집만 가능.
+- 신규 테이블 commerce_evolution_attempts를 IF NOT EXISTS로 추가한다. 기존 테이블 변경·삭제 없음. 실제 사용자 H2 파일의 마이그레이션/복원은 별도 검증이 필요하다. 학습 성과에는 EVOLUTION_H2 / EVOLUTION_MYSQL을 별도 비교하며 참조 CI나 CLI 가져온 보고서, 컴파일·인프라 오류는 점수에 포함하지 않는다. 독립 시험 점수로 인정하지 않음. 출처/독립 작성/실제 성장의 인증이 아님.
+- 전용 CI에서 CLI V1~V3와 격리 채점기 V1~V3 양 DB, 잘못된 구현 및 컴파일 오류를 검증하고 기존 Java CI는 유지한다.
