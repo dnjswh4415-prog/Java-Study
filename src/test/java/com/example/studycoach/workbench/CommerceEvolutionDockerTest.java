@@ -13,7 +13,7 @@ class CommerceEvolutionDockerTest{
   try(var stream=Files.list(root.resolve("src/main/java/com/example/evolution"))){
    for(var file:stream.filter(p->p.toString().endsWith(".java")).toList())reference.put(file.getFileName().toString(),Files.readString(file));
   }
-  for(int stage=1;stage<=4;stage++){
+  for(int stage=1;stage<=5;stage++){
    var sources=new TreeMap<>(reference);
    if(stage==1)sources.put("MemberService.java",Files.readString(root.resolve("starter/MemberService.java")));
    if(stage<3)for(String name:List.of("AuthService.java","SecurityConfig.java"))sources.put(name,Files.readString(root.resolve("starter").resolve(name)));
