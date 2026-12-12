@@ -10,5 +10,6 @@ public class OrderService {
  public record Line(long productId,int quantity,long unitPrice){}
  public record View(long id,long total,List<Line> items){}
  public View create(String email,List<Item> items){throw new ResponseStatusException(NOT_IMPLEMENTED,"TODO V4");}
+ public View create(String email,List<Item> items,String key){throw new ResponseStatusException(NOT_IMPLEMENTED,"TODO V5");}
  public View find(String email,long id){throw new ResponseStatusException(NOT_IMPLEMENTED,"TODO V4");}
 }
