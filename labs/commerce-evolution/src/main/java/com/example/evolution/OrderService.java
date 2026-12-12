@@ -20,9 +20,9 @@ public class OrderService {
   for(var item:items){
    if(item==null||item.productId()==null||item.productId()<1||item.quantity()==null||item.quantity()<1||item.quantity()>100||sorted.putIfAbsent(item.productId(),item.quantity())!=null)throw new ResponseStatusException(BAD_REQUEST);
   }
-  // Keyed requests acquire the member lock before any non-locking database read.
+  // Every order acquires the member lock before stock locks or non-locking reads.
   // This serializes a member\u0027s retries and avoids a stale MySQL repeatable-read snapshot.
-  var member=(requestKey==null?members.findByEmail(email):members.lockByEmail(email)).orElseThrow(()->new ResponseStatusException(UNAUTHORIZED));
+  var member=members.lockByEmail(email).orElseThrow(()->new ResponseStatusException(UNAUTHORIZED));
   if(requestKey!=null){
    var previous=orders.findByMember_EmailAndRequestKey(email,requestKey);
    if(previous.isPresent()){
