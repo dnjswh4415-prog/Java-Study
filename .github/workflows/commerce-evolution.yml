@@ -32,6 +32,10 @@ jobs:
         run: python labs/commerce-evolution/ci_retry.py --log-dir target/evolution-ci/v4 -- python labs/commerce-evolution/training.py verify --stage 4 --mysql --reference
       - name: Verify V5 including all previous contracts on both engines
         run: python labs/commerce-evolution/ci_retry.py --log-dir target/evolution-ci/v5 -- python labs/commerce-evolution/training.py verify --stage 5 --mysql --reference
+      - name: Measure isolated JDBC concurrency experiments on H2
+        run: EVOLUTION_EXPERIMENTS=true EVOLUTION_MYSQL=false python labs/commerce-evolution/ci_retry.py --log-dir target/evolution-ci/experiments-h2 -- mvn -B -f labs/commerce-evolution/pom.xml -Dtest=ConcurrencyExperimentTest test
+      - name: Measure isolated JDBC concurrency experiments on MySQL
+        run: EVOLUTION_EXPERIMENTS=true EVOLUTION_MYSQL=true python labs/commerce-evolution/ci_retry.py --log-dir target/evolution-ci/experiments-mysql -- mvn -B -f labs/commerce-evolution/pom.xml -Dtest=ConcurrencyExperimentTest test
       - name: Stop disposable evolution MySQL
         if: always()
         run: docker compose -f labs/commerce-evolution/compose.yml down
