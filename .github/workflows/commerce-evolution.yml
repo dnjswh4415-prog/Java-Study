@@ -19,23 +19,23 @@ jobs:
           python-version: '3.11'
       - name: Verify snapshot and evidence gate
         working-directory: labs/commerce-evolution
-        run: python -m unittest -v test_training
+        run: python -m unittest -v test_training test_ci_retry
       - name: Start disposable evolution MySQL
         run: docker compose -f labs/commerce-evolution/compose.yml up -d --wait --wait-timeout 180
       - name: Verify V1 on both engines
-        run: python labs/commerce-evolution/training.py verify --stage 1 --mysql --reference
+        run: python labs/commerce-evolution/ci_retry.py --log-dir target/evolution-ci/v1 -- python labs/commerce-evolution/training.py verify --stage 1 --mysql --reference
       - name: Verify V2 including all V1 contracts on both engines
-        run: python labs/commerce-evolution/training.py verify --stage 2 --mysql --reference
+        run: python labs/commerce-evolution/ci_retry.py --log-dir target/evolution-ci/v2 -- python labs/commerce-evolution/training.py verify --stage 2 --mysql --reference
       - name: Verify V3 including all V1 and V2 contracts on both engines
-        run: python labs/commerce-evolution/training.py verify --stage 3 --mysql --reference
+        run: python labs/commerce-evolution/ci_retry.py --log-dir target/evolution-ci/v3 -- python labs/commerce-evolution/training.py verify --stage 3 --mysql --reference
       - name: Stop disposable evolution MySQL
         if: always()
         run: docker compose -f labs/commerce-evolution/compose.yml down
       - name: Build offline evolution judge and execute real submissions on both engines
         run: |
           docker pull mysql:8.4.6
-          docker build -t java-study-commerce-evolution:1.0.0 labs/commerce-evolution
-          EVOLUTION_DOCKER_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=CommerceEvolutionDockerTest test
+          python labs/commerce-evolution/ci_retry.py --log-dir target/evolution-ci/docker -- docker build --progress=plain -t java-study-commerce-evolution:1.0.0 labs/commerce-evolution
+          EVOLUTION_DOCKER_SMOKE=true python labs/commerce-evolution/ci_retry.py --log-dir target/evolution-ci/smoke -- mvn -B -Dskip.frontend=true -Dtest=CommerceEvolutionDockerTest test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,4 +43,5 @@ jobs:
           path: |
             labs/commerce-evolution/target/reference-evidence/
             target/surefire-reports/
+            target/evolution-ci/
           if-no-files-found: warn
