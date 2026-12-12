@@ -37,6 +37,30 @@ class CommerceEvolutionTest {
   when(runner.run(2,"H2",changed)).thenReturn(new CommerceEvolutionRunner.Run("EXECUTION_ERROR",0,0,List.of()));
   assertNull(controller.run(new CommerceEvolutionController.Submission(2,rev,"H2",m.id(),changed)).getBody().id());
  }
+ @Test void v4UsesExistingV3CheckpointAndPreservesPriorRecords()throws Exception{
+  var runner=mock(CommerceEvolutionRunner.class);
+  var controller=new CommerceEvolutionController(runner,db,mapper);
+  when(runner.run(anyInt(),anyString(),anyMap())).thenAnswer(i->{int stage=i.getArgument(0);return new CommerceEvolutionRunner.Run("PASS",CommerceEvolutionRunner.total(stage),CommerceEvolutionRunner.total(stage),CommerceEvolutionRunner.cases(stage).stream().map(id->new CommerceEvolutionRunner.CaseResult(id,"PASS")).toList());});
+  String rev=CommerceEvolutionRunner.REVISION,base=null;
+  for(int stage=1;stage<=3;stage++){
+   var files=Map.of("A.java","class A { int v"+stage+"; }");
+   controller.run(new CommerceEvolutionController.Submission(stage,rev,"H2",base,files));
+   base=controller.run(new CommerceEvolutionController.Submission(stage,rev,"MYSQL",base,files)).getBody().id();
+  }
+  final String previous=base;var files=Map.of("A.java","class A {int v4;}");
+  String r4=CommerceEvolutionRunner.V4_REVISION;
+  assertThrows(ResponseStatusException.class,()->controller.run(new CommerceEvolutionController.Submission(4,rev,"H2",previous,files)));
+  assertThrows(ResponseStatusException.class,()->controller.run(new CommerceEvolutionController.Submission(4,r4,"MYSQL",previous,files)));
+  assertThrows(ResponseStatusException.class,()->controller.run(new CommerceEvolutionController.Submission(4,r4,"H2",previous,Map.of("A.java","class A { int v3; }"))));
+  var h=controller.run(new CommerceEvolutionController.Submission(4,r4,"H2",previous,files)).getBody();
+  assertThrows(ResponseStatusException.class,()->controller.run(new CommerceEvolutionController.Submission(4,r4,"MYSQL",previous,Map.of("A.java","changed"))));
+  var m=controller.run(new CommerceEvolutionController.Submission(4,r4,"MYSQL",previous,files)).getBody();
+  assertEquals(h.sourceHash(),m.sourceHash());
+  assertEquals(files,controller.detail(m.id()).getBody().files());
+  assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM commerce_evolution_attempts WHERE id=?",Integer.class,previous));
+  assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM commerce_evolution_v4_attempts WHERE id=?",Integer.class,m.id()));
+  assertTrue(outcomes.compare(7).modes().stream().anyMatch(v->v.mode().equals("EVOLUTION_MYSQL")&&v.recentItems()>=4));
+ }
  @Test void rejectsUnsafeFileNamesAndIncompleteCaseOutput(){
   assertThrows(ResponseStatusException.class,()->CommerceEvolutionRunner.validate(Map.of("../A.java","class A{}")));
   assertThrows(ResponseStatusException.class,()->CommerceEvolutionRunner.parse(1,"RESULT|PASS|5|5"));
