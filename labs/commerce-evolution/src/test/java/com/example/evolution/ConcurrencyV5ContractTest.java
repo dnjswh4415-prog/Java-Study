@@ -54,7 +54,7 @@ class ConcurrencyV5ContractTest extends EvolutionContractSupport {
  }
  @Test void simultaneousDistinctOrdersNeverOversell()throws Exception{
   var other=register();var tasks=new ArrayList<Callable<MvcResult>>();
-  for(int i=0;i<8;i++){String who=i%2==0?token:other;String key="order-"+i;tasks.add(()->send(who,key,ONE));}
+  for(int i=0;i<8;i++){String who=i%2==0?token:other;String key=i%3==0?null:"order-"+i;tasks.add(()->send(who,key,ONE));}
   var result=concurrent(tasks);
   assertEquals(5,result.stream().filter(r->code(r)==201).count());assertEquals(3,result.stream().filter(r->code(r)==409).count());
   assertEquals(0,stock(10));assertEquals(5,orders());
