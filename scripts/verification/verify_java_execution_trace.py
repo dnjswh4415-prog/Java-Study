@@ -51,6 +51,25 @@ def main():
         if normal.stdout.splitlines() != [r[4:] for r in ctor["rows"] if r.startswith("OUT\t")]:
             raise AssertionError("Constructor normal output mismatch")
         print("constructor: PASS (16 breakpoints, identity and fields)")
+    flow = json.loads((FIXTURE.parent / "flowTrace.json").read_text(encoding="utf-8"))
+    if (LAB / "FlowDemo.java").read_text(encoding="utf-8").splitlines() != flow["source"]:
+        raise AssertionError("Flow source mismatch")
+    if set(flow["scenarios"]) != {"loop", "recursion", "exception"}:
+        raise AssertionError("Unexpected flow modes")
+    with tempfile.TemporaryDirectory(prefix="java-control-flow-") as tmp:
+        for name in ("FlowDemo.java", "FlowProbe.java"):
+            shutil.copyfile(LAB / name, pathlib.Path(tmp) / name)
+        subprocess.run(["javac", "-g", "FlowDemo.java", "FlowProbe.java"], cwd=tmp, check=True, timeout=30)
+        for mode, rows in flow["scenarios"].items():
+            actual = subprocess.run(["java", "--add-modules", "jdk.jdi", "FlowProbe", mode],
+                                    cwd=tmp, check=True, capture_output=True, text=True, timeout=30)
+            if actual.stdout.splitlines() != rows:
+                raise AssertionError(f"{mode}: control flow trace mismatch: {actual.stdout!r}")
+            normal = subprocess.run(["java", "FlowDemo", mode], cwd=tmp, check=True,
+                                    capture_output=True, text=True, timeout=10)
+            if normal.stdout.splitlines() != [r[4:] for r in rows if r.startswith("OUT\t")]:
+                raise AssertionError(f"{mode}: normal stdout mismatch")
+            print(f"{mode}: PASS ({sum(not r.startswith('OUT' + chr(9)) for r in rows)} recorded events)")
     return 0
 
 if __name__ == "__main__":
