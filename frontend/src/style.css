@@ -667,3 +667,15 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 .flow-array > div { display:grid;gap:6px;min-width:65px;padding:10px;border:1px solid #8694a5;border-radius:8px;text-align:center; }
 .flow-array > div strong { font-size:1.25rem; }
 .flow-array > .flow-array-active { background:#d8f5e5;color:#153c2c;border:2px solid #16805b; }
+
+/* Collection comparison: actual observed states, not physical memory addresses. */
+.collection-comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px;}
+.collection-comparison > section {min-width:0;}
+.collection-slots,.collection-nodes {display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.collection-slots > div,.collection-nodes > div {display:grid;gap:4px;padding:10px;border:1px solid #8694a5;border-radius:7px;min-width:62px;text-align:center;}
+.collection-slots strong,.collection-nodes strong {font-size:1.15rem;}
+.collection-buckets {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;}
+.collection-buckets > div {border:1px solid #8694a5;border-radius:6px;padding:10px;overflow-wrap:anywhere;}
+.collection-buckets > div > div {margin-top:6px;}
+.collection-slots > .collection-changed,.collection-nodes > .collection-changed,.collection-buckets > .collection-changed {background:#d8f5e5;color:#153c2c;border-color:#16805b;}
+@media(max-width:800px){.collection-comparison{grid-template-columns:1fr;}}
