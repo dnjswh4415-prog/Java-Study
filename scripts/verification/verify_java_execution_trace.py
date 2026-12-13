@@ -70,6 +70,21 @@ def main():
             if normal.stdout.splitlines() != [r[4:] for r in rows if r.startswith("OUT\t")]:
                 raise AssertionError(f"{mode}: normal stdout mismatch")
             print(f"{mode}: PASS ({sum(not r.startswith('OUT' + chr(9)) for r in rows)} recorded events)")
+    collections = json.loads((FIXTURE.parent / "collectionTrace.json").read_text(encoding="utf-8"))
+    if (LAB / "CollectionDemo.java").read_text(encoding="utf-8").splitlines() != collections["source"]:
+        raise AssertionError("Collection source mismatch")
+    if set(collections["scenarios"]) != {"array", "linked", "hash"}:
+        raise AssertionError("Unexpected collection modes")
+    with tempfile.TemporaryDirectory(prefix="java-collections-trace-") as tmp:
+        shutil.copyfile(LAB / "CollectionDemo.java", pathlib.Path(tmp) / "CollectionDemo.java")
+        subprocess.run(["javac", "CollectionDemo.java"], cwd=tmp, check=True, timeout=30)
+        for mode, rows in collections["scenarios"].items():
+            actual = subprocess.run(["java", "--add-opens", "java.base/java.util=ALL-UNNAMED",
+                                     "CollectionDemo", mode], cwd=tmp, check=True,
+                                    capture_output=True, text=True, timeout=15)
+            if actual.stdout.splitlines() != rows:
+                raise AssertionError(f"{mode}: collection snapshot mismatch: {actual.stdout!r}")
+            print(f"{mode}: PASS ({sum(not r.startswith('OUT' + chr(9)) for r in rows)} measured snapshots)")
     return 0
 
 if __name__ == "__main__":
