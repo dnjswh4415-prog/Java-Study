@@ -34,6 +34,23 @@ def main():
             if output.stdout.splitlines() != [r[4:] for r in rows if r.startswith("OUT\t")]:
                 raise AssertionError(f"{mode}: normal stdout mismatch")
             print(f"{mode}: PASS ({sum(not r.startswith('OUT' + chr(9)) for r in rows)} breakpoints)")
+    ctor = json.loads((FIXTURE.parent / "constructorTrace.json").read_text(encoding="utf-8"))
+    if (LAB / "ConstructorDemo.java").read_text(encoding="utf-8").splitlines() != ctor["source"]:
+        raise AssertionError("Constructor source mismatch")
+    with tempfile.TemporaryDirectory(prefix="java-constructor-trace-") as tmp:
+        for name in ("ConstructorDemo.java", "ConstructorProbe.java"):
+            shutil.copyfile(LAB / name, pathlib.Path(tmp) / name)
+        subprocess.run(["javac", "-g", "ConstructorDemo.java", "ConstructorProbe.java"],
+                       cwd=tmp, check=True, timeout=30)
+        actual = subprocess.run(["java", "--add-modules", "jdk.jdi", "ConstructorProbe"],
+                                cwd=tmp, check=True, capture_output=True, text=True, timeout=30)
+        if actual.stdout.splitlines() != ctor["rows"]:
+            raise AssertionError(f"Constructor debugger mismatch: {actual.stdout!r}")
+        normal = subprocess.run(["java", "ConstructorDemo"], cwd=tmp, check=True,
+                                capture_output=True, text=True, timeout=10)
+        if normal.stdout.splitlines() != [r[4:] for r in ctor["rows"] if r.startswith("OUT\t")]:
+            raise AssertionError("Constructor normal output mismatch")
+        print("constructor: PASS (16 breakpoints, identity and fields)")
     return 0
 
 if __name__ == "__main__":

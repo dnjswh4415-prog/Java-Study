@@ -729,4 +729,6 @@ it("opens the actual Java trace route and retains the navigation selection",asyn
  expect(await screen.findByRole("heading",{name:"코드가 어디로 움직이는지 읽기"})).toBeInTheDocument();
  expect(screen.getByRole("navigation",{name:"주 메뉴"}).querySelector('[aria-current="page"]')).toHaveTextContent("코드 실행 흐름");
  expect(screen.getByRole("button",{name:"다음 실행 위치"})).toBeEnabled();
+ expect(screen.getByRole("heading",{name:"생성자와 객체 참조가 움직이는 과정"})).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"다음 생성자 동작"})).toBeEnabled();
 });
