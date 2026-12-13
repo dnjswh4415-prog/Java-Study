@@ -35,7 +35,7 @@ it("visualizes alias mutation versus a separate object and displays only actual 
  const next=screen.getByRole("button",{name:"다음 생성자 동작"});
  for(let i=0;i<8;i++)fireEvent.click(next);
  expect(container.querySelectorAll(".object-ref.O1")).toHaveLength(2);
- fireEvent.click(screen.getByRole("button",{name:"20",exact:true}));
+ fireEvent.click(screen.getByRole("button",{name:/^20$/}));
  fireEvent.click(screen.getByRole("button",{name:"생성자 예측 확인"}));
  expect(screen.getByRole("status")).toHaveTextContent("예측 일치");
  fireEvent.click(next);
