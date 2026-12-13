@@ -101,8 +101,11 @@ try{
  await reflection.locator("xpath=self::textarea[not(@disabled)]").waitFor();
  const explanation="프록시 호출 경계와 예외 전파를 확인하고 같은 트랜잭션에서 변경이 롤백되는지 검증합니다.";
  await reflection.fill("");
- await reflection.pressSequentially(explanation);
- if(await reflection.inputValue()!==explanation)throw Error("Guided reflection input did not survive session hydration");
+ // ASCII keyboard events and Korean text insertion are separate checks; this does not emulate an IME.
+ await reflection.pressSequentially("proxy boundary");
+ if(await reflection.inputValue()!=="proxy boundary")throw Error("Guided reflection keyboard input did not survive session hydration");
+ await reflection.fill(explanation);
+ if(await reflection.inputValue()!==explanation)throw Error("Guided reflection Korean input did not survive session hydration");
  await page.getByRole("button",{name:"자기 설명 저장"}).click();
  await page.getByRole("heading",{name:"진행 중 · 2/8 단계"}).waitFor();
  if(!await page.getByRole("button",{name:"평가 기록 확인 및 단계 반영"}).isDisabled())throw Error("Missing assessment incorrectly advances guided session");

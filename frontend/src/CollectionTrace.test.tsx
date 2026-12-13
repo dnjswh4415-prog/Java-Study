@@ -1,0 +1,74 @@
+import React from "react";
+import {it,expect,afterEach,vi} from "vitest";
+import {render,screen,fireEvent,cleanup,act} from "@testing-library/react";
+import {CollectionTrace,parseCollections} from "./CollectionTrace";
+import evidence from "./collectionTrace.json";
+afterEach(()=>{cleanup();vi.useRealTimers();});
+it("matches the source marks, actual final list outputs and observed capacities",()=>{
+ const array=parseCollections("array"),linked=parseCollections("linked"),hash=parseCollections("hash");
+ expect(array.steps).toHaveLength(8);expect(linked.steps).toHaveLength(8);expect(hash.steps).toHaveLength(9);
+ for(const data of [array,linked,hash])for(const s of data.steps)expect(evidence.source[s.line-1]).toContain("// @"+s.mark);
+ expect(array.steps.map(s=>s.capacity)).toEqual([3,3,3,3,4,6,6,6]);
+ expect(array.output).toEqual(linked.output);
+ expect(array.output).toEqual(["[10, 99, 30, 40];get(2)=30"]);
+ expect(hash.output).toEqual(["size=4;old=10;found=20"]);
+ for(const s of linked.steps){
+  const nodes=s.items.map(x=>x.split(":"));
+  expect(nodes.length).toBe(s.size);
+  nodes.forEach((n,i)=>{expect(n[2]).toBe(nodes[i-1]?.[0]??"-");expect(n[3]).toBe(nodes[i+1]?.[0]??"-");});
+ }
+ expect(hash.steps[2].detail).toContain("equals(B,A)=false");
+ expect(hash.steps[3].size).toBe(2);expect(hash.steps[3].detail).toContain("equals(A,A)=true");
+ expect(hash.steps[8].capacity).toBe(8);
+});
+it("compares the same operations, highlights array growth and preserves linked node identity",()=>{
+ const {container}=render(<CollectionTrace/>);
+ const next=screen.getByRole("button",{name:"다음 자료구조 동작"});
+ for(let i=0;i<3;i++)fireEvent.click(next);
+ fireEvent.click(screen.getByRole("button",{name:"용량이 증가한다"}));
+ fireEvent.click(screen.getByRole("button",{name:"자료구조 예측 확인"}));
+ expect(screen.getByRole("status")).toHaveTextContent("예측 일치");
+ fireEvent.click(next);
+ expect(screen.getByText("size 4 / capacity 4")).toBeInTheDocument();
+ fireEvent.click(next);
+ expect(screen.getByText("size 5 / capacity 6")).toBeInTheDocument();
+ expect(container.querySelector(".trace-active")?.textContent).toContain("list.add(1,99)");
+ expect(screen.getByText("index 1 · N5")).toBeInTheDocument();
+ expect(screen.getByText("index 2 · N2")).toBeInTheDocument();
+ fireEvent.click(next);
+ expect(screen.queryByText(/index .* · N2/)).not.toBeInTheDocument();
+ expect(screen.getByText("index 2 · N3")).toBeInTheDocument();
+ fireEvent.click(next);fireEvent.click(next);
+ expect(screen.getByText("자료구조 실제 최종 출력")).toBeInTheDocument();
+ expect(container.querySelector("pre")?.textContent).toContain("get(2)=30");
+});
+it("shows collision, equivalent key update, actual equals calls and resize",()=>{
+ const {container}=render(<CollectionTrace/>);
+ fireEvent.change(screen.getByLabelText("자료구조 예제"),{target:{value:"hash"}});
+ const next=screen.getByRole("button",{name:"다음 자료구조 동작"});
+ expect(screen.getByText("테이블 미할당")).toBeInTheDocument();
+ fireEvent.click(next);fireEvent.click(next);
+ expect(screen.getByText("equals(B,A)=false")).toBeInTheDocument();
+ fireEvent.click(next);
+ expect(screen.getByText("equals(A,A)=true")).toBeInTheDocument();
+ expect(screen.getByText("size 2 / table capacity 4")).toBeInTheDocument();
+ fireEvent.click(next);
+ expect(screen.getByText("equals(B,B)=true")).toBeInTheDocument();
+ for(let i=0;i<4;i++)fireEvent.click(next);
+ expect(screen.getByText("size 4 / table capacity 8")).toBeInTheDocument();
+ expect(screen.getByText("bucket 5")).toBeInTheDocument();
+ expect(container.querySelector(".trace-active")?.textContent).toContain('new Key("E",5)');
+ fireEvent.click(next);
+ expect(container.querySelector("pre")?.textContent).toBe("size=4;old=10;found=20");
+});
+it("pauses replay on manual navigation and clears state on mode change",()=>{
+ vi.useFakeTimers();render(<CollectionTrace/>);
+ fireEvent.click(screen.getByRole("button",{name:"자료구조 자동 재생"}));
+ act(()=>vi.advanceTimersByTime(1500));
+ expect(screen.getByText("기록 2/8")).toBeInTheDocument();
+ fireEvent.click(screen.getByRole("button",{name:"다음 자료구조 동작"}));
+ act(()=>vi.advanceTimersByTime(3000));
+ expect(screen.getByText("기록 3/8")).toBeInTheDocument();
+ fireEvent.change(screen.getByLabelText("자료구조 예제"),{target:{value:"hash"}});
+ expect(screen.getByText("기록 1/9")).toBeInTheDocument();
+});
