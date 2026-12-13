@@ -22,6 +22,7 @@ import { LearningInsights } from "./LearningInsights";
 import { SpringCourse } from "./SpringCourse";
 import { SpringProject } from "./SpringProject";
 import { JavaDepth } from "./JavaDepth";
+import { JavaExecutionTrace } from "./JavaExecutionTrace";
 import { BackendDepth } from "./BackendDepth";
 import { MysqlCourse } from "./MysqlCourse";
 import { UnifiedReviews } from "./UnifiedReviews";
