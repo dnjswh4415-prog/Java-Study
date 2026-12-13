@@ -647,3 +647,14 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 .trace-explanation { border-left:3px solid #16805b; margin-block:12px; padding:6px 12px; }
 .trace-prediction { min-width:0; }
 @media(max-width:800px) { .trace-grid { grid-template-columns:1fr; } .trace-source { max-height:400px; } }
+
+/* Observed object identities, not raw memory addresses. */
+.constructor-memory { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px; }
+.constructor-memory > div {min-width:0;}
+.object-ref {display:block;border-radius:5px;padding:3px 8px;font-family:monospace;color:#203244;}
+.object-ref.O1,.memory-object.O1 {border-left:4px solid #258578;background:#e0f4ed;color:#173d34;}
+.object-ref.O2,.memory-object.O2 {border-left:4px solid #9465ae;background:#f1e7f8;color:#462c55;}
+.memory-object {padding:12px;border-radius:8px;margin-block:8px;overflow-wrap:anywhere;}
+.trace-field-changed {background:#fff1ca;color:#614700;border-radius:4px;padding-inline:6px!important;}
+.trace-prediction button[aria-pressed="true"] {outline:3px solid #16805b;outline-offset:1px;}
+@media(max-width:800px){.constructor-memory{grid-template-columns:1fr;}}
