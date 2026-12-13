@@ -658,3 +658,12 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 .trace-field-changed {background:#fff1ca;color:#614700;border-radius:4px;padding-inline:6px!important;}
 .trace-prediction button[aria-pressed="true"] {outline:3px solid #16805b;outline-offset:1px;}
 @media(max-width:800px){.constructor-memory{grid-template-columns:1fr;}}
+
+/* Control flow events use text markers in addition to colors. */
+.trace-exception { background:#fff1da;color:#683b13;border-left:4px solid #c77a2a;padding:8px;border-radius:5px; }
+.trace-line.trace-exception { padding:4px 8px 4px 2px; }
+.trace-skipped { background:#e9edf1;color:#4c5663;border-left:4px dashed #8996a5; }
+.flow-array { display:flex;flex-wrap:wrap;gap:8px; }
+.flow-array > div { display:grid;gap:6px;min-width:65px;padding:10px;border:1px solid #8694a5;border-radius:8px;text-align:center; }
+.flow-array > div strong { font-size:1.25rem; }
+.flow-array > .flow-array-active { background:#d8f5e5;color:#153c2c;border:2px solid #16805b; }

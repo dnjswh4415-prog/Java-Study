@@ -731,4 +731,6 @@ it("opens the actual Java trace route and retains the navigation selection",asyn
  expect(screen.getByRole("button",{name:"다음 실행 위치"})).toBeEnabled();
  expect(screen.getByRole("heading",{name:"생성자와 객체 참조가 움직이는 과정"})).toBeInTheDocument();
  expect(screen.getByRole("button",{name:"다음 생성자 동작"})).toBeEnabled();
+ expect(screen.getByRole("heading",{name:"반복문·재귀·예외의 실행 흐름"})).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"다음 제어 흐름"})).toBeEnabled();
 });

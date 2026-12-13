@@ -24,6 +24,7 @@ import { SpringProject } from "./SpringProject";
 import { JavaDepth } from "./JavaDepth";
 import { JavaExecutionTrace } from "./JavaExecutionTrace";
 import { ConstructorTrace } from "./ConstructorTrace";
+import { ControlFlowTrace } from "./ControlFlowTrace";
 import { BackendDepth } from "./BackendDepth";
 import { MysqlCourse } from "./MysqlCourse";
 import { UnifiedReviews } from "./UnifiedReviews";
@@ -228,7 +229,7 @@ export function App() {
               ) : view === "grounded" ? (
                 <GroundedLearning key={route} initialDomain={id} initialQuestion={safeDecode(route.split("/")[2]||"")} />
               ) : view === "execution-trace" ? (
-                <><JavaExecutionTrace /><ConstructorTrace /></>
+                <><JavaExecutionTrace /><ConstructorTrace /><ControlFlowTrace /></>
               ) : view === "performance" ? (
                 <PerformanceLab />
               ) : view === "mysql-lab" ? (
