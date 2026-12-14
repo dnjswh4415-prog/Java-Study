@@ -28,7 +28,7 @@ public class RetentionSemanticController {
    JSON 하나: {"verdict":"GOOD 또는 HARD 또는 AGAIN 또는 UNCERTAIN","correct":"맞게 설명한 부분","missing":"부족한 조건 또는 오류","next":"다음에 자료 없이 설명할 질문"}.
    모형 판정은 객관식/코딩 자동 채점이나 숙련도 인증이 아니다.
    """;
-  var data=Map.of("question",item.prompt(),"answer",item.answer(),"reference",item.reference(),"rubric",item.rubric());
+  var data=Map.of("question",item.prompt()+(item.example()==null?"":"\n"+item.example()),"answer",item.answer(),"reference",item.reference(),"rubric",item.rubric());
   var out=parse(model.explainCourse(prompt,mapper.writeValueAsString(data)));
   return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Reply(model.model(),out,"AI 의미 비교의 추천 평가입니다. 자동으로 복습 일정 또는 실력 점수를 수정하지 않습니다."));
  }
