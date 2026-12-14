@@ -294,5 +294,153 @@
       "revision": "delayed-v1",
       "total": 5
     }
+  },
+  {
+    "baseline": "wallet-transfer-ledger",
+    "delay": 7,
+    "task": {
+      "id": "refund-cap-7",
+      "title": "부분 환불과 중복 요청",
+      "nodeId": "deep-invariants",
+      "description": "첫 줄은 결제액 P(0~100000)와 환불 요청 수 N(0~100). 다음 N줄은 요청 ID와 금액 Q(-100000~100000)다. 성공한 ID면 먼저 같은 금액에 REPLAY, 다른 금액에 CONFLICT를 출력한다. 새 ID면 0<Q≤남은 결제액일 때만 차감·기록하고 OK, 아니면 기록 없이 REJECT를 출력한다. 요청마다 한 줄, 마지막 줄에 남은 결제액을 출력한다. ID는 공백 없는 대소문자 구분 문자열이다. Main 전체를 작성하라.",
+      "sampleInput": "10 3\na 6\nb 5\na 6\n",
+      "sampleOutput": "OK\nREJECT\nREPLAY\n4",
+      "cases": [
+        [
+          "10 3\na 6\nb 5\na 6\n",
+          "OK\nREJECT\nREPLAY\n4"
+        ],
+        [
+          "0 0\n",
+          "0"
+        ],
+        [
+          "5 4\nx 6\nx 5\nx 4\nx 5\n",
+          "REJECT\nOK\nCONFLICT\nREPLAY\n0"
+        ],
+        [
+          "9 3\nX -1\nX 0\nX 9\n",
+          "REJECT\nREJECT\nOK\n0"
+        ],
+        [
+          "100000 2\na 40000\nA 60000\n",
+          "OK\nOK\n0"
+        ]
+      ],
+      "solution": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner s = new Scanner(System.in);\n        int left=s.nextInt(), n=s.nextInt();\n        Map<String,Integer> accepted=new HashMap<>();\n        while(n-->0){\n            String id=s.next();\n            int q=s.nextInt();\n            Integer old=accepted.get(id);\n            if(old!=null) System.out.println(old==q?\"REPLAY\":\"CONFLICT\");\n            else if(q<=0 || q>left) System.out.println(\"REJECT\");\n            else { left-=q; accepted.put(id,q); System.out.println(\"OK\"); }\n        }\n        System.out.println(left);\n    }\n}",
+      "revision": "refund-cap-7-v1",
+      "total": 5
+    }
+  },
+  {
+    "baseline": "wallet-transfer-ledger",
+    "delay": 30,
+    "task": {
+      "id": "hold-settle-30",
+      "title": "승인 보류와 정산 취소",
+      "nodeId": "deep-invariants",
+      "description": "첫 줄은 사용 가능 잔액 B(0~100000)와 명령 수 N(0~100). HOLD ID Q는 처음 쓰는 ID이고 0<Q≤사용 가능 잔액이면 Q를 보류해 사용 가능액에서 뺀다(Q는 -100000~100000). 실패한 ID는 재사용 가능하다. PAY ID는 해당 보류액을 결제 누계로, VOID ID는 사용 가능액으로 옮긴다. 보류 중인 ID만 종료할 수 있고 종료 ID는 재사용할 수 없다. 명령마다 성공 OK 또는 실패 REJECT를 한 줄에 출력하고 마지막 줄에 사용 가능액 보류 총액 결제 누계를 공백으로 구분해 출력한다. ID는 공백 없는 대소문자 구분 문자열이다. Main 전체를 작성하라.",
+      "sampleInput": "10 3\nHOLD a 6\nHOLD b 3\nPAY b\n",
+      "sampleOutput": "OK\nOK\nOK\n1 6 3",
+      "cases": [
+        [
+          "10 3\nHOLD a 6\nHOLD b 3\nPAY b\n",
+          "OK\nOK\nOK\n1 6 3"
+        ],
+        [
+          "0 0\n",
+          "0 0 0"
+        ],
+        [
+          "5 5\nHOLD a 6\nHOLD a 5\nVOID a\nPAY a\nHOLD a 5\n",
+          "REJECT\nOK\nOK\nREJECT\nREJECT\n5 0 0"
+        ],
+        [
+          "7 5\nPAY z\nHOLD a 0\nHOLD a -1\nHOLD a 2\nHOLD a 3\n",
+          "REJECT\nREJECT\nREJECT\nOK\nREJECT\n5 2 0"
+        ],
+        [
+          "100000 4\nHOLD a 30000\nHOLD A 70000\nPAY a\nVOID A\n",
+          "OK\nOK\nOK\nOK\n70000 0 30000"
+        ]
+      ],
+      "solution": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner s = new Scanner(System.in);\n        int free=s.nextInt(), n=s.nextInt(), paid=0, held=0;\n        Map<String,Integer> holds=new HashMap<>();\n        while(n-->0){\n            String cmd=s.next(), id=s.next();\n            boolean ok=false;\n            if(cmd.equals(\"HOLD\")){\n                int q=s.nextInt();\n                if(q>0 && q<=free && !holds.containsKey(id)){\n                    holds.put(id,q); free-=q; held+=q; ok=true;\n                }\n            } else if(holds.getOrDefault(id,0)>0){\n                int q=holds.put(id,0);\n                held-=q;\n                if(cmd.equals(\"PAY\")) paid+=q; else free+=q;\n                ok=true;\n            }\n            System.out.println(ok?\"OK\":\"REJECT\");\n        }\n        System.out.println(free+\" \"+held+\" \"+paid);\n    }\n}",
+      "revision": "hold-settle-30-v1",
+      "total": 5
+    }
+  },
+  {
+    "baseline": "job-lease-state",
+    "delay": 7,
+    "task": {
+      "id": "worker-quota-7",
+      "title": "작업자별 동시 할당 제한",
+      "nodeId": "deep-collections",
+      "description": "첫 줄은 작업자당 동시 할당 한도 K(1~10)와 명령 수 N(0~100). 다음 N줄은 명령(CLAIM 또는 RELEASE), 작업 ID, 작업자 ID 순서다. 처음에는 할당이 없다. CLAIM은 이미 같은 작업자에게 할당되면 한도와 무관하게 REPLAY, 다른 소유자가 있거나 한도에 도달하면 REJECT, 그 외에는 할당하고 OK. RELEASE는 현재 소유자만 해제하고 OK, 아니면 REJECT. 결과를 한 줄씩 출력한 뒤 마지막 줄에 남은 할당 작업 수를 출력한다. ID는 공백 없는 대소문자 구분 문자열이다. Main 전체를 작성하라.",
+      "sampleInput": "1 3\nCLAIM a w\nCLAIM b w\nCLAIM b x\n",
+      "sampleOutput": "OK\nREJECT\nOK\n2",
+      "cases": [
+        [
+          "1 3\nCLAIM a w\nCLAIM b w\nCLAIM b x\n",
+          "OK\nREJECT\nOK\n2"
+        ],
+        [
+          "2 0\n",
+          "0"
+        ],
+        [
+          "1 4\nCLAIM a w\nCLAIM a w\nRELEASE a w\nCLAIM b w\n",
+          "OK\nREPLAY\nOK\nOK\n1"
+        ],
+        [
+          "2 4\nRELEASE a x\nCLAIM a y\nRELEASE a x\nCLAIM a x\n",
+          "REJECT\nOK\nREJECT\nREJECT\n1"
+        ],
+        [
+          "2 4\nCLAIM A a\nCLAIM a a\nCLAIM c a\nCLAIM c A\n",
+          "OK\nOK\nREJECT\nOK\n3"
+        ]
+      ],
+      "solution": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner s = new Scanner(System.in);\n        int k=s.nextInt(), n=s.nextInt();\n        Map<String,String> owner=new HashMap<>();\n        while(n-->0){\n            String cmd=s.next(), job=s.next(), worker=s.next();\n            if(cmd.equals(\"RELEASE\")) System.out.println(owner.remove(job,worker)?\"OK\":\"REJECT\");\n            else if(worker.equals(owner.get(job))) System.out.println(\"REPLAY\");\n            else if(owner.containsKey(job) || Collections.frequency(owner.values(),worker)>=k)\n                System.out.println(\"REJECT\");\n            else { owner.put(job,worker); System.out.println(\"OK\"); }\n        }\n        System.out.println(owner.size());\n    }\n}",
+      "revision": "worker-quota-7-v1",
+      "total": 5
+    }
+  },
+  {
+    "baseline": "job-lease-state",
+    "delay": 30,
+    "task": {
+      "id": "lease-expiry-30",
+      "title": "만료된 작업의 재할당",
+      "nodeId": "deep-collections",
+      "description": "첫 줄은 임대 기간 D(1~100)와 이벤트 수 N(0~100). 다음 N줄은 시간 T(0~100000, 비감소), 명령(CLAIM 또는 COMPLETE), 작업 ID, 작업자 ID 순서다. 작업은 미할당으로 시작한다. CLAIM은 비어 있거나 만료된 작업만 T+D 직전까지 할당한다. 같은 작업자의 재요청도 만료 전에는 거절하며 연장하지 않는다. COMPLETE는 만료 전 현재 소유자만 가능하고 완료 작업은 영구 종료된다. 각 이벤트에서 T가 만료 시각과 같으면 이미 만료된 상태다. 성공은 OK, 실패는 REJECT를 한 줄씩 출력하고 마지막 줄에 완료 작업 수를 출력한다. ID는 공백 없는 대소문자 구분 문자열이다. Main 전체를 작성하라.",
+      "sampleInput": "3 3\n0 CLAIM j a\n3 CLAIM j b\n4 COMPLETE j b\n",
+      "sampleOutput": "OK\nOK\nOK\n1",
+      "cases": [
+        [
+          "3 3\n0 CLAIM j a\n3 CLAIM j b\n4 COMPLETE j b\n",
+          "OK\nOK\nOK\n1"
+        ],
+        [
+          "1 0\n",
+          "0"
+        ],
+        [
+          "2 4\n0 CLAIM a x\n1 CLAIM a x\n2 COMPLETE a x\n2 CLAIM a y\n",
+          "OK\nREJECT\nREJECT\nOK\n0"
+        ],
+        [
+          "3 5\n1 CLAIM j x\n1 COMPLETE j y\n1 COMPLETE j x\n2 COMPLETE j x\n9 CLAIM j y\n",
+          "OK\nREJECT\nOK\nREJECT\nREJECT\n1"
+        ],
+        [
+          "1 5\n1 COMPLETE j x\n1 CLAIM a x\n1 CLAIM A X\n1 COMPLETE A X\n1 COMPLETE a x\n",
+          "REJECT\nOK\nOK\nOK\nOK\n2"
+        ]
+      ],
+      "solution": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner s = new Scanner(System.in);\n        int duration=s.nextInt(), n=s.nextInt();\n        record Lease(String worker,int end){}\n        Map<String,Lease> leases=new HashMap<>();\n        Set<String> done=new HashSet<>();\n        while(n-->0){\n            int now=s.nextInt();\n            String cmd=s.next(), id=s.next(), who=s.next();\n            Lease lease=leases.get(id);\n            boolean active=lease!=null && now<lease.end();\n            boolean ok=false;\n            if(!done.contains(id)){\n                if(cmd.equals(\"CLAIM\") && !active){\n                    leases.put(id,new Lease(who,now+duration)); ok=true;\n                } else if(cmd.equals(\"COMPLETE\") && active && lease.worker().equals(who)){\n                    done.add(id); ok=true;\n                }\n            }\n            System.out.println(ok?\"OK\":\"REJECT\");\n        }\n        System.out.println(done.size());\n    }\n}",
+      "revision": "lease-expiry-30-v1",
+      "total": 5
+    }
   }
 ]

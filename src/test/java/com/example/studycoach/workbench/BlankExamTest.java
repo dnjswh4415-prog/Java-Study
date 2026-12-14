@@ -25,7 +25,7 @@ class BlankExamTest{
   try(var in=new ClassPathResource("blank-exam/tasks.json").getInputStream()){tasks=new ObjectMapper().readValue(in,new TypeReference<>(){});}
   try(var in=new ClassPathResource("blank-exam/delayed-tasks.json").getInputStream()){
    List<BlankExamController.Delayed> delayed=new ObjectMapper().readValue(in,new TypeReference<>(){});
-   assertEquals(8,delayed.size());
+   assertEquals(12,delayed.size());
    var all=new ArrayList<>(tasks);delayed.forEach(d->all.add(d.task()));tasks=all;
   }
   for(var t:tasks)for(var x:t.cases()){var r=box.run(DockerSandbox.Kind.JAVA,t.solution(),"",x.get(0));assertEquals(0,r.exitCode(),()->t.id()+" case "+(t.cases().indexOf(x)+1)+": "+r.output());assertEquals(x.get(1).strip(),r.output().strip(),()->t.id()+" case "+(t.cases().indexOf(x)+1));}
