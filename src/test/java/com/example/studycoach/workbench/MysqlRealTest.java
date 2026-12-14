@@ -17,6 +17,44 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties="coach.mysql-course.enabled=true") @ActiveProfiles("test") @AutoConfigureMockMvc
 @EnabledIfEnvironmentVariable(named="MYSQL_SMOKE",matches="true")
 class MysqlRealTest {
+ @Test void reproduceLockReplay() throws Exception {
+  String read = "SELECT quantity FROM stock WHERE id=1";
+  String explain = "EXPLAIN " + read + " FOR UPDATE";
+  String write = "UPDATE stock SET quantity=3 WHERE id=1";
+  String lock = read + " FOR UPDATE NOWAIT";
+  var rows = new ArrayList<List<String>>();
+  try (var a = lab(); var b = lab(); var first = a.createStatement(); var second = b.createStatement()) {
+   b.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
+   a.setAutoCommit(false);
+   b.setAutoCommit(false);
+   try {
+    try (var plan = first.executeQuery(explain)) {
+     assertTrue(plan.next());
+     rows.add(List.of("A", explain, plan.getString("key")));
+    }
+    rows.add(List.of("A", write, String.valueOf(first.executeUpdate(write))));
+    rows.add(List.of("A", read, scalar(first, read)));
+    rows.add(List.of("B", read, scalar(second, read)));
+    var conflict = assertThrows(SQLException.class, () -> scalar(second, lock));
+    assertEquals(3572, conflict.getErrorCode());
+    rows.add(List.of("B", lock, String.valueOf(conflict.getErrorCode())));
+    a.rollback();
+    rows.add(List.of("A", "ROLLBACK", "OK"));
+    rows.add(List.of("B", lock, scalar(second, lock)));
+   } finally {
+    b.rollback();
+    a.rollback();
+   }
+  }
+  assertEquals(mapper.readTree(new java.io.File("frontend/src/mysqlLockTrace.json")), mapper.valueToTree(rows));
+ }
+
+ private String scalar(Statement statement, String sql) throws SQLException {
+  try (var result = statement.executeQuery(sql)) {
+   assertTrue(result.next());
+   return result.getString(1);
+  }
+ }
  @Autowired MysqlCourseEngine engine;
  @Autowired MockMvc mvc;
  @Autowired ObjectMapper mapper;
