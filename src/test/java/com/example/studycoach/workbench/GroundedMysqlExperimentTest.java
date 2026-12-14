@@ -25,6 +25,18 @@ class GroundedMysqlExperimentTest {
   verifyNoInteractions(model);
  }
  @Test @EnabledIfEnvironmentVariable(named="MYSQL_PLAYGROUND_SMOKE",matches="true")
+ void protocolKeepsErrorsBeforeCompletionMarkers() throws Exception {
+  try (var db = SpringProjectMysql.start();
+       var client = new GroundedMysqlExperiment.Session(db.evidenceClient())) {
+   for (int i = 0; i < 128; i++) {
+    var rows = client.query("SELECT unknown_evidence_column");
+    assertEquals(1, rows.size(), "expected one error before marker at query " + i);
+    assertTrue(rows.getFirst().startsWith("ERROR 1054 "), "wrong error at query " + i);
+    assertEquals("1", client.one("SELECT 1"));
+   }
+  }
+ }
+ @Test @EnabledIfEnvironmentVariable(named="MYSQL_PLAYGROUND_SMOKE",matches="true")
  void allFixedExperimentsUseActualMysqlAndNoModel()throws Exception{
   var mapper=new ObjectMapper();
   var model=mock(OllamaClient.class);

@@ -1,0 +1,9 @@
+[
+  ["A","EXPLAIN SELECT quantity FROM stock WHERE id=1 FOR UPDATE","PRIMARY"],
+  ["A","UPDATE stock SET quantity=3 WHERE id=1","1"],
+  ["A","SELECT quantity FROM stock WHERE id=1","3"],
+  ["B","SELECT quantity FROM stock WHERE id=1","5"],
+  ["B","SELECT quantity FROM stock WHERE id=1 FOR UPDATE NOWAIT","3572"],
+  ["A","ROLLBACK","OK"],
+  ["B","SELECT quantity FROM stock WHERE id=1 FOR UPDATE NOWAIT","5"]
+]
