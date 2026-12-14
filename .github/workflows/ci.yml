@@ -75,6 +75,8 @@ jobs:
         run: python scripts/verification/check_commerce_project.py --engine H2 --out target/commerce-h2.json
       - name: Test Spring Boot course project (MVC, JPA, rollback and Security)
         run: mvn -B -f labs/spring-boot-course/pom.xml test
+      - name: Verify seat walkthrough against the fixed Spring reference on disposable H2
+        run: python labs/commerce-evolution/ci_retry.py --log-dir target/ci-retry/seat -- python scripts/verification/verify_seat_example.py
       - name: Build offline Spring project judge and execute real multi-file submissions
         run: |
           docker pull mysql:8.4.6

@@ -18,9 +18,14 @@ it("refreshes only this task and identifies progressive code before restoration"
   vi.stubGlobal("fetch",fetcher);
   render(<SpringProject challengeId={challenge.id}/>);
   const editor=await screen.findByRole("textbox",{name:"ReservationController.java 코드"});
+  expect(screen.queryByLabelText("좌석 취소 참조 구현 복습")).toBeNull();
+  expect(screen.getByText(/quantity.*1~1000/)).toBeVisible();
   fireEvent.click(screen.getByText("전체 계약 제출 (10)"));
   expect(await screen.findByText(/MYSQL · 연속 프로젝트 · 7\/10/)).toBeVisible();
+  expect(screen.getByLabelText("좌석 취소 참조 구현 복습")).toBeVisible();
   fireEvent.click(screen.getByText("제출 코드 선택"));
   expect(await screen.findByText(/MYSQL · 연속 프로젝트 제출 코드/)).toBeVisible();
   expect(editor).toHaveValue(challenge.files[0].code);
+  fireEvent.change(editor,{target:{value:"edited"}});
+  expect(screen.queryByLabelText("좌석 취소 참조 구현 복습")).toBeNull();
 });

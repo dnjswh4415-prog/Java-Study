@@ -1,0 +1,9 @@
+[
+  {"method":"POST","key":"order_7","quantity":2,"status":201,"code":"","stock":1},
+  {"method":"POST","key":"order_7","quantity":2,"status":201,"code":"","stock":1},
+  {"method":"POST","key":"order_7","quantity":1,"status":409,"code":"KEY_CONFLICT","stock":1},
+  {"method":"POST","key":"order_8","quantity":2,"status":409,"code":"STOCK_CONFLICT","stock":1},
+  {"method":"DELETE","key":"order_7","status":204,"code":"","stock":3},
+  {"method":"DELETE","key":"order_7","status":204,"code":"","stock":3},
+  {"method":"POST","key":"order_7","quantity":2,"status":409,"code":"CANCELLED_KEY","stock":3}
+]
