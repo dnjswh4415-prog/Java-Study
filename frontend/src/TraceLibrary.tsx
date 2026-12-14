@@ -1,3 +1,4 @@
+import {OrderKeyTrace} from "./OrderKeyTrace";
 import {CaptureTrace} from "./CaptureTrace";
 import {CounterTrace} from "./CounterTrace";
 import {StreamTrace} from "./StreamTrace";
@@ -11,6 +12,7 @@ const labs=[
   {id:"memory",label:"생성자와 참조",view:ConstructorTrace},
   {id:"control",label:"반복·재귀·예외",view:ControlFlowTrace},
   {id:"collections",label:"자료구조",view:CollectionTrace},
+  {id:"order-key",label:"주문 조회 오류",view:OrderKeyTrace},
   {id:"capture",label:"람다 캡처",view:CaptureTrace},
   {id:"stream",label:"Stream과 반복문",view:StreamTrace},
   {id:"counter",label:"동시성",view:CounterTrace}

@@ -1,4 +1,6 @@
 const prompts={
+  "deep-equality":"같은 객체를 넘겨도 조회가 실패했던 이유를 설명해 보세요.",
+  "advanced-hashmap":"서로 다른 키의 해시가 같으면 어떤 비교가 필요할까요?",
   "advanced-functional":"지역 변수 재대입과 객체 필드 변경은 왜 다르게 처리될까요?",
   "advanced-stream":"첫 결과만 필요한 경우와 전부 필요한 경우의 호출 순서를 설명해 보세요.",
   "advanced-concurrency":"공유 값을 읽은 뒤 다른 작업이 값을 바꾸면 어떤 문제가 생길까요?",
