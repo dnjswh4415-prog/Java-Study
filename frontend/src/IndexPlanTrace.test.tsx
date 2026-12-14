@@ -11,6 +11,11 @@ it("separates EXPLAIN from returned IDs even when two different plans choose the
     expect(screen.queryByRole("link")).toBeNull();
     fireEvent.click(screen.getByText(new RegExp("^"+type+" ·")));
     expect(screen.getByRole("status")).toHaveTextContent("예측 일치 · type = "+type);
+    if(type==="range"){
+      fireEvent.click(screen.getByText(/^index ·/));
+      expect(screen.getByRole("status")).toHaveTextContent("CI 관찰과 일치 · 로컬 기록 · type = range");
+      expect(screen.getByText(/CI에서는 type = index/)).toBeVisible();
+    }
     expect(screen.getByText(/선택 key/)).toHaveTextContent(type==="ALL"?"NULL":"idx_category_quantity");
     expect(screen.queryByText(/반환 id/)).toBeNull();
     fireEvent.click(screen.getByText("별도로 실행한 SELECT 결과 보기"));
