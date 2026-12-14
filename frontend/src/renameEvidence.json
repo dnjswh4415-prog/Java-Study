@@ -1,0 +1,6 @@
+{
+  "outside": {"returned":"Book","stored":"Pen","managed":false},
+  "flushOnly": {"returned":"Book","stored":"Pen","managed":false},
+  "internal": {"returned":"Book","stored":"Pen","managed":false},
+  "boundary": {"returned":"Book","stored":"Book","managed":true}
+}
