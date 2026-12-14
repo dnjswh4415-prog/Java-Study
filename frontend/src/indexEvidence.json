@@ -6,7 +6,7 @@
   },
   {
     "sql": "SELECT id FROM stock WHERE category='A' AND quantity>=5",
-    "access": "range", "candidate": "idx_category_quantity", "chosen": "idx_category_quantity",
+    "access": "range", "ciAccess": "index", "candidate": "idx_category_quantity", "chosen": "idx_category_quantity",
     "ids": [1,2]
   },
   {

@@ -29,15 +29,18 @@ export function IndexPlanTrace(){
       {labels.map((label,i)=><button key={label} aria-pressed={step===i} onClick={()=>select(i)}>{label}</button>)}
     </div>
     <pre>{"EXPLAIN "+row.sql}</pre>
-    <fieldset className="trace-prediction"><legend>이 데이터에서 MySQL이 선택한 접근 방식은?</legend>
+    <fieldset className="trace-prediction"><legend>저장된 로컬 실험에서 MySQL이 선택한 접근 방식은?</legend>
       {Object.entries(descriptions).map(([type,label])=>
         <button key={type} aria-pressed={guess===type} onClick={()=>{setGuess(type);setRevealed(false);}}>{type} · {label}</button>)}
     </fieldset>
     {guess&&<div className="trace-explanation">
-      <strong role="status">{guess===row.access?"예측 일치":"예측 불일치"} · type = {row.access}</strong>
+      <strong role="status">{guess===row.access?"예측 일치":guess===row.ciAccess?"CI 관찰과 일치 · 로컬 기록":"예측 불일치"} · type = {row.access}</strong>
       <p>후보 possible_keys = <code>{row.candidate??"NULL"}</code></p>
       <p>선택 key = <code>{row.chosen??"NULL"}</code></p>
       <p>{notes[step]}</p>
+      {row.ciAccess&&<p>같은 세 행과 SQL로 실행한 CI에서는 type = {row.ciAccess}가 관찰됐습니다.
+        범위 탐색이 가능한 조건이어도 옵티마이저가 전체 인덱스 스캔을 선택할 수 있습니다.
+        두 환경의 비용 추정 차이를 만든 원인은 확인하지 못했습니다.</p>}
       <p>EXPLAIN은 계획을 보여 줍니다. 반환될 id를 먼저 예상하세요.</p>
       <button onClick={()=>setRevealed(true)} disabled={revealed}>별도로 실행한 SELECT 결과 보기</button>
       {revealed&&<>
