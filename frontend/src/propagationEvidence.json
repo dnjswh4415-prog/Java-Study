@@ -1,0 +1,5 @@
+{
+  "REQUIRED":     {"sameResource":true,  "innerAfterWrite":4, "innerAtCatch":4, "rollbackOnly":true,  "outcome":"UnexpectedRollbackException", "finalOuter":5, "finalInner":5},
+  "REQUIRES_NEW": {"sameResource":false, "innerAfterWrite":4, "innerAtCatch":5, "rollbackOnly":false, "outcome":"return", "finalOuter":4, "finalInner":5},
+  "SELF":         {"sameResource":true,  "innerAfterWrite":4, "innerAtCatch":4, "rollbackOnly":false, "outcome":"return", "finalOuter":4, "finalInner":4}
+}
