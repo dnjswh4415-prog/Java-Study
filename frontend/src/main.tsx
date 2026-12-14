@@ -1,3 +1,4 @@
+import {recordSample,SampleRepair} from "./SampleRepair";
 import {JavaDiagnostic} from "./JavaDiagnostic";
 import {TraceLibrary} from "./TraceLibrary";
 import {SampleReplay} from "./SampleReplay";
@@ -552,6 +553,7 @@ function Editor({
     [busy, setBusy] = useState(false),
     [enabled, setEnabled] = useState(false),
     [result, setResult] = useState<Result | null>(null),
+    [samples,setSamples] = useState<ReturnType<typeof recordSample>>(null),
     [panel, setPanel] = useState("problem"),
     [hintCount, setHintCount] = useState(0),
     [coachOpen, setCoachOpen] = useState(false);
@@ -599,6 +601,7 @@ function Editor({
     setBusy(true);
     setError("");
     setResult(null);
+    if(submit)setSamples(null);
     setCoachOpen(false);
     try {
       const r = await api<Result>(
@@ -606,6 +609,7 @@ function Editor({
         "POST",
         { code: draft.code },
       );
+      if(!submit)setSamples(old=>recordSample(old,t,draft.code,r));
       setResult(r);
       if (r.saved) onSubmit();
     } catch (e) {
@@ -737,10 +741,15 @@ function Editor({
           </p>
           {t.language==="JAVA" && <details>
             <summary>내 코드에서 변수 변화를 비교하려면?</summary>
+            <p>같은 화면에서 예제를 두 번 실행하면 직전 코드와 공개 예제별 결과를 비교합니다. 전체 제출이나 화면 이동으로 비교 기록이 지워집니다.</p>
             <p>예를 들어 7번째 줄의 total 값을 보고 싶다면 그 지점에 아래 출력을 추가하고 예제 실행을 누르세요. 실제 변수명과 줄 번호에 맞게 바꾸세요.</p>
             <pre>{'System.out.println("@step 7 total=" + total);'}</pre>
             <p>추가 출력도 결과에 포함되어 예제가 불일치할 수 있습니다. 디버깅 후 출력문을 지우고 다시 실행하세요. 비밀 정보는 출력하지 마세요.</p>
           </details>}
+          {samples&&(!result||!samples.previous)&&<div className="notice">
+            <p>다음 예제 실행에서 직전 코드와 결과를 비교합니다. 전체 제출 또는 문제 이동 시 비교 기록이 사라집니다.</p>
+            <button disabled={busy} onClick={()=>setSamples(null)}>비교 기록 지우기</button>
+          </div>}
           <div className="execution">
             <span className="badge">
               {enabled
@@ -784,6 +793,7 @@ function Editor({
                 {result.passedTests}/{result.totalTests}
               </h2>
               <pre className="output">{result.feedback}</pre>
+              {!result.saved&&<SampleRepair history={samples} clear={()=>setSamples(null)}/>}
               {draft && !result.saved && t.language==="JAVA" && result.sampleDiagnostic && <JavaDiagnostic source={draft.code} diagnostic={result.sampleDiagnostic} sample={result.passedTests+1}/>}
               {draft && !result.saved && t.language==="JAVA" && result.sampleOutputs?.length ?
                 <SampleReplay source={draft.code} outputs={result.sampleOutputs} samples={t.samples} difference={result.sampleDifference}/> : null}
