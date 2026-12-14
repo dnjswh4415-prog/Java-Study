@@ -52,6 +52,7 @@ export type Result = {
   saved: boolean;
   coachEvidence?: string;
   sampleOutputs?: string[];
+  sampleDiagnostic?: string | null;
 };
 export type Draft = { code: string; revision: number };
 const messages: Record<number, string> = {

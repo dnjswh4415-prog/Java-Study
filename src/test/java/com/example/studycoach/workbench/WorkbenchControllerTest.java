@@ -69,6 +69,20 @@ class WorkbenchControllerTest {
   mvc.perform(post("/api/workbench/tasks/1101/run").contentType(MediaType.APPLICATION_JSON).content(code()))
      .andExpect(status().isOk()).andExpect(jsonPath("$.sampleOutputs").isEmpty());
  }
+ @Test void sampleDiagnosticsAreRestrictedToFailedPublicJavaProcesses() throws Exception {
+  when(sandbox.enabled()).thenReturn(true);
+  String diagnostic="/tmp/Main.java:3: error: cannot find symbol";
+  when(sandbox.run(any(),anyString(),anyString(),anyString())).thenReturn(new DockerSandbox.RunResult(1,diagnostic));
+  mvc.perform(post("/api/workbench/tasks/1101/run").contentType(MediaType.APPLICATION_JSON).content(code()))
+     .andExpect(status().isOk()).andExpect(jsonPath("$.sampleDiagnostic").value(diagnostic));
+  for(String path:new String[]{"1101/submit","2101/run"}){
+   mvc.perform(post("/api/workbench/tasks/"+path).contentType(MediaType.APPLICATION_JSON).content(code()))
+      .andExpect(status().isOk()).andExpect(jsonPath("$.sampleDiagnostic").doesNotExist());
+  }
+  when(sandbox.run(any(),anyString(),anyString(),anyString())).thenReturn(new DockerSandbox.RunResult(-1,"timeout"));
+  mvc.perform(post("/api/workbench/tasks/1101/run").contentType(MediaType.APPLICATION_JSON).content(code()))
+     .andExpect(status().isOk()).andExpect(jsonPath("$.sampleDiagnostic").doesNotExist());
+ }
  @Test void samplesDoNotPersistOrSchedule()throws Exception{
   correct();mvc.perform(post("/api/workbench/tasks/1101/run").contentType(MediaType.APPLICATION_JSON).content(code())).andExpect(status().isOk()).andExpect(jsonPath("$.totalTests").value(2)).andExpect(jsonPath("$.saved").value(false));assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM workbench_reviews",Integer.class));assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM workbench_submissions",Integer.class));
  }
