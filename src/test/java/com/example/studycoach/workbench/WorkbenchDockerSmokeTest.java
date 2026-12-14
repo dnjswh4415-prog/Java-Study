@@ -49,6 +49,7 @@ class WorkbenchDockerSmokeTest {
         var result = controller.run(1101, new WorkbenchController.Source(source));
         assertFalse(result.saved());
         assertFalse(result.correct());
+        assertEquals(new WorkbenchController.OutputDifference(1, 1, 1, (int)'S', (int)'@'), result.sampleDifference());
         assertEquals(java.util.List.of("@step 4 n=1\n@step 4 n=2"), result.sampleOutputs());
     }
 

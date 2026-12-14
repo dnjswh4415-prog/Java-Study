@@ -63,11 +63,30 @@ class WorkbenchControllerTest {
      .andExpect(jsonPath("$.sampleOutputs.length()").value(1)).andExpect(jsonPath("$.sampleOutputs[0]").value(log));
   for (String path : new String[]{"1101/submit","2101/run"}) {
    mvc.perform(post("/api/workbench/tasks/"+path).contentType(MediaType.APPLICATION_JSON).content(code()))
-      .andExpect(status().isOk()).andExpect(jsonPath("$.sampleOutputs").isEmpty());
+      .andExpect(status().isOk()).andExpect(jsonPath("$.sampleOutputs").isEmpty()).andExpect(jsonPath("$.sampleDifference").doesNotExist());
   }
   when(sandbox.run(any(),anyString(),anyString(),anyString())).thenReturn(new DockerSandbox.RunResult(1,"error"));
   mvc.perform(post("/api/workbench/tasks/1101/run").contentType(MediaType.APPLICATION_JSON).content(code()))
-     .andExpect(status().isOk()).andExpect(jsonPath("$.sampleOutputs").isEmpty());
+     .andExpect(status().isOk()).andExpect(jsonPath("$.sampleOutputs").isEmpty()).andExpect(jsonPath("$.sampleDifference").doesNotExist());
+ }
+ @Test void reportsTheFirstDifferenceOnlyAfterTheSameNormalizationAsTheJudge() throws Exception {
+  when(sandbox.enabled()).thenReturn(true);
+  when(sandbox.run(any(),anyString(),anyString(),anyString())).thenReturn(
+      new DockerSandbox.RunResult(0,"  SAME\r\n"),new DockerSandbox.RunResult(0,"DIFF\tERENT"));
+  mvc.perform(post("/api/workbench/tasks/1101/run").contentType(MediaType.APPLICATION_JSON).content(code()))
+      .andExpect(status().isOk()).andExpect(jsonPath("$.passedTests").value(1))
+      .andExpect(jsonPath("$.sampleDifference.sample").value(2))
+      .andExpect(jsonPath("$.sampleDifference.line").value(1))
+      .andExpect(jsonPath("$.sampleDifference.column").value(5))
+      .andExpect(jsonPath("$.sampleDifference.expectedCodePoint").value(69))
+      .andExpect(jsonPath("$.sampleDifference.actualCodePoint").value(9));
+ }
+ @Test void countsUnicodeCodePointsAndDistinguishesTheEndOfOutput(){
+  var missing=WorkbenchController.firstDifference(1,"A\n😀Z","A\n😀");
+  org.junit.jupiter.api.Assertions.assertEquals(new WorkbenchController.OutputDifference(1,2,2,90,null),missing);
+  var extra=WorkbenchController.firstDifference(1,"","a");
+  org.junit.jupiter.api.Assertions.assertEquals(new WorkbenchController.OutputDifference(1,1,1,null,97),extra);
+  org.junit.jupiter.api.Assertions.assertNull(WorkbenchController.firstDifference(1,"ok","ok"));
  }
  @Test void sampleDiagnosticsAreRestrictedToFailedPublicJavaProcesses() throws Exception {
   when(sandbox.enabled()).thenReturn(true);

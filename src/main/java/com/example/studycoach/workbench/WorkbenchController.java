@@ -76,6 +76,7 @@ public class WorkbenchController {
             var tests=submit?catalog.suite(id):task.samples();
             var sampleOutputs = new java.util.ArrayList<String>();
             String sampleDiagnostic=null;
+            OutputDifference difference=null;
             int passed=0;
             String feedback="모든 테스트 통과. 이 결과는 해당 테스트 범위에 한정되며 숙련도 판정은 아닙니다.";
             for(int i=0;i<tests.size();i++) {
@@ -89,7 +90,10 @@ public class WorkbenchController {
                 }
                 // Public sample runs only. Keep the original output in the comparison.
                 if (!submit && "JAVA".equals(task.language())) sampleOutputs.add(result.output());
-                if(!result.output().replace("\r\n","\n").strip().equals(test.expected().strip())) {
+                String actual=result.output().replace("\r\n","\n").strip();
+                String expected=test.expected().strip();
+                if(!actual.equals(expected)) {
+                    if(!submit && "JAVA".equals(task.language())) difference=firstDifference(i+1,expected,actual);
                     feedback=submit?"테스트 "+(i+1)+" 불일치. 입력 경계값·중복·공백·집계 조건을 확인하세요.":
                             "예제 "+(i+1)+" 불일치\n예상: "+test.expected()+"\n실제: "+result.output().substring(0,Math.min(800,result.output().length()));
                     break;
@@ -97,7 +101,7 @@ public class WorkbenchController {
                 passed++;
             }
             if(!submit) return new Result(null,id,passed,tests.size(),passed==tests.size(),feedback,false,
-                    coachEvidence.issue(id,source,false,passed,tests.size(),feedback),List.copyOf(sampleOutputs),sampleDiagnostic);
+                    coachEvidence.issue(id,source,false,passed,tests.size(),feedback),List.copyOf(sampleOutputs),sampleDiagnostic,difference);
             String snapshot;
             try { snapshot=mapper.writeValueAsString(task); }
             catch(JsonProcessingException ex) { throw new IllegalStateException(ex); }
@@ -117,7 +121,7 @@ public class WorkbenchController {
                 return keys.getKey().longValue();
             });
             return new Result(submissionId,id,passed,tests.size(),passed==tests.size(),feedback,true,
-                    coachEvidence.issue(id,source,true,passed,tests.size(),feedback),List.of(),null);
+                    coachEvidence.issue(id,source,true,passed,tests.size(),feedback),List.of(),null,null);
         } finally { grading.release(); }
     }
     @GetMapping("/history") public List<History> history() {
@@ -138,7 +142,23 @@ public class WorkbenchController {
     public record Save(@NotNull @Size(max=5000) String code,@NotNull @Min(0) Long revision) {}
     public record Draft(String code,long revision) {}
     public record Status(boolean enabled,String requirement) {}
-    public record Result(Long id,long taskId,int passedTests,int totalTests,boolean correct,String feedback,boolean saved,String coachEvidence,List<String> sampleOutputs,String sampleDiagnostic) {}
+    public record Result(Long id,long taskId,int passedTests,int totalTests,boolean correct,String feedback,boolean saved,String coachEvidence,List<String> sampleOutputs,String sampleDiagnostic,OutputDifference sampleDifference) {}
+    public record OutputDifference(int sample,int line,int column,Integer expectedCodePoint,Integer actualCodePoint) {}
+
+    // Coordinates in the same normalized strings used for grading, counted by Unicode code point.
+    static OutputDifference firstDifference(int sample,String expected,String actual) {
+        int offset=0,line=1,column=1;
+        while(offset<expected.length() && offset<actual.length()) {
+            int cp=expected.codePointAt(offset);
+            if(cp!=actual.codePointAt(offset)) break;
+            if(cp=='\n'){line++;column=1;}else column++;
+            offset+=Character.charCount(cp);
+        }
+        if(offset==expected.length() && offset==actual.length()) return null;
+        return new OutputDifference(sample,line,column,
+                offset<expected.length()?expected.codePointAt(offset):null,
+                offset<actual.length()?actual.codePointAt(offset):null);
+    }
     public record History(long id,long taskId,int passedTests,int totalTests,String createdAt) {}
     public record Detail(long id,long taskId,String taskSnapshot,String code,int passedTests,int totalTests,String feedback,String createdAt) {}
     public record Review(long taskId,String dueDate,boolean due) {}
