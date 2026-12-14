@@ -27,6 +27,27 @@ def verify_stdout(name, modes):
             print(f"{name}/{mode}: PASS")
 
 
+def verify_capture():
+    fixture = FIXTURE.parent / "captureEvidence.json"
+    expected = json.loads(fixture.read_text(encoding="utf-8"))
+    source = (LAB / "CaptureDemo.java").read_text(encoding="utf-8")
+    if source.splitlines() != expected["source"] or source.count("policy.minimum = 20;") != 1:
+        raise AssertionError("Lambda capture source mismatch")
+    with tempfile.TemporaryDirectory() as tmp:
+        target = pathlib.Path(tmp) / "CaptureDemo.java"
+        target.write_text(source.replace("policy.minimum = 20;", "minimum = 20;"), encoding="utf-8")
+        broken = subprocess.run(["javac", "-XDrawDiagnostics", target.name], cwd=tmp,
+                                capture_output=True, text=True, timeout=30)
+        if broken.returncode != 1 or broken.stderr.splitlines()[:1] != [expected["diagnostic"]]:
+            raise AssertionError(f"Unexpected lambda diagnostic: {broken.stderr!r}")
+        target.write_text(source, encoding="utf-8")
+        subprocess.run(["javac", target.name], cwd=tmp, check=True, timeout=30)
+        output = subprocess.check_output(["java", "CaptureDemo"], cwd=tmp, text=True, timeout=10)
+        if output.splitlines() != expected["rows"]:
+            raise AssertionError(f"Lambda capture output mismatch: {output!r}")
+        print("CaptureDemo: PASS (reassignment diagnostic and two predicate observations)")
+
+
 def main():
     expected = json.loads(FIXTURE.read_text(encoding="utf-8"))
     source = (LAB / "DispatchDemo.java").read_text(encoding="utf-8").splitlines()
@@ -105,6 +126,7 @@ def main():
             print(f"{mode}: PASS ({sum(not r.startswith('OUT' + chr(9)) for r in rows)} measured snapshots)")
     verify_stdout("Stream", ("first", "all", "loop"))
     verify_stdout("Counter", ("split", "atomic"))
+    verify_capture()
     return 0
 
 if __name__ == "__main__":
