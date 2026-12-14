@@ -1,3 +1,4 @@
+import {PropagationTrace} from "./PropagationTrace";
 import {RenameDiagnosis} from "./RenameDiagnosis";
 import {BeanTrace} from "./BeanTrace";
 import {ReservationTrace} from "./ReservationTrace";
@@ -39,6 +40,7 @@ export function SpringCourse({unitId}:{unitId?:string}){
  {["boot","ioc"].includes(unit.id)&&<BeanTrace key={"beans-"+unit.id}/>}
  {unit.id==="jpa"&&<RenameDiagnosis/>}
  {["jpa","transaction"].includes(unit.id)&&<ReservationTrace key={"reservation-"+unit.id}/>}
+ {unit.id==="transaction"&&<PropagationTrace/>}
  <BackendDepth key={unit.id} domain="SPRING" unitId={unit.id} sourceUrl={unit.sourceUrl} verifyText={"기존 Spring 실습: "+unit.verify}/>
  <section className="card"><h2>결과를 먼저 예측해 보세요</h2><p>{unit.prompt}</p><fieldset disabled={busy}><legend>하나를 선택하세요</legend>{unit.options.map((v,i)=><label key={i}><input type="radio" name="spring-prediction" checked={choice===i} onChange={()=>setChoice(i)}/> {v}</label>)}</fieldset>
  <button disabled={choice===null||busy} onClick={answer}>예측 제출 및 해설 보기</button>

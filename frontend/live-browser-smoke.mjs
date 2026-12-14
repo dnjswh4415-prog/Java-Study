@@ -183,6 +183,19 @@ try{
   await page.getByText("선택한 단원 2문항 · 신규 2",{exact:true}).waitFor();
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile review overflow: "+node);
  }
+ await page.goto(base+"/learn/#/spring/transaction");
+ const propagation=page.getByRole("region",{name:"트랜잭션 전파 실험"});
+ for(const [path,catchState,final] of [
+  ["REQUIRED","B 4 · rollbackOnly true","5 / 5"],
+  ["REQUIRES_NEW","B 5 · rollbackOnly false","4 / 5"],
+  ["SELF","B 4 · rollbackOnly false","4 / 4"]
+ ]){
+  await propagation.getByLabel("호출 경로").selectOption(path);
+  await propagation.getByRole("button",{name:catchState,exact:true}).click();
+  await propagation.getByRole("button",{name:final,exact:true}).click();
+  await propagation.getByText("예측 일치 · 최종 A / B = "+final,{exact:true}).waitFor();
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Propagation overflow: "+path);
+ }
  // Exercise an actual two-card self-review on the disposable DB without AI.
  await page.goto(base+"/learn/#/retention/deep-equality");
  await page.getByText("선택한 단원 2문항 · 신규 2",{exact:true}).waitFor();
