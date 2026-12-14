@@ -104,6 +104,7 @@ def main():
                 raise AssertionError(f"{mode}: collection snapshot mismatch: {actual.stdout!r}")
             print(f"{mode}: PASS ({sum(not r.startswith('OUT' + chr(9)) for r in rows)} measured snapshots)")
     verify_stdout("Stream", ("first", "all", "loop"))
+    verify_stdout("Counter", ("split", "atomic"))
     return 0
 
 if __name__ == "__main__":

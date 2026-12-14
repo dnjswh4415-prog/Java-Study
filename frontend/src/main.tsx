@@ -1,3 +1,4 @@
+import {CounterTrace} from "./CounterTrace";
 import {StreamTrace} from "./StreamTrace";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -231,7 +232,7 @@ export function App() {
               ) : view === "grounded" ? (
                 <GroundedLearning key={route} initialDomain={id} initialQuestion={safeDecode(route.split("/")[2]||"")} />
               ) : view === "execution-trace" ? (
-                <><JavaExecutionTrace /><ConstructorTrace /><ControlFlowTrace /><CollectionTrace /><StreamTrace /></>
+                <><JavaExecutionTrace /><ConstructorTrace /><ControlFlowTrace /><CollectionTrace /><StreamTrace /><CounterTrace /></>
               ) : view === "performance" ? (
                 <PerformanceLab />
               ) : view === "mysql-lab" ? (
