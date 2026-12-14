@@ -80,7 +80,7 @@ jobs:
       - name: Build offline Spring project judge and execute real multi-file submissions
         run: |
           docker pull mysql:8.4.6
-          docker build -t java-study-spring-judge:1.1.0 labs/spring-implementation
+          docker build -t java-study-spring-judge:1.1.0 -t java-study-spring-judge:1.2.0 labs/spring-implementation
           SPRING_PROJECT_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=SpringProjectDockerTest test
       - name: Test actual MySQL 8.4 course and SQL grading
         run: |

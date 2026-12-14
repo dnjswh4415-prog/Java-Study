@@ -6,7 +6,7 @@
 ## 실행
 Java 21, Maven, Docker Desktop. 저장소 루트:
 ```powershell
-docker build -t java-study-spring-judge:1.1.0 labs/spring-implementation
+docker build -t java-study-spring-judge:1.1.0 -t java-study-spring-judge:1.2.0 labs/spring-implementation
 $env:SPRING_PROJECT_ENABLED="true"
 mvn spring-boot:run
 ```
@@ -20,7 +20,7 @@ http://127.0.0.1:8080/learn/#/spring-project . 이미지 준비 단계만 의존
 
 ## #39 확장: 난이도·엔진·상세 계약
 - 쿠폰 발급(8), 재고 예약(10), 좌석 취소 독립 응용 시험(10) 총 28계약. 기존 세 파일 인터페이스와 공통 엔티티를 사용하되 서로 다른 요구사항 및 테스트 스위트. 시험은 공개 실행/힌트/AI 검토 API를 제한하며 첫 제출 이력을 보존한다. 실제 취업 평가처럼 외부 자료 접근을 막지는 않음.
-- 새 이미지 `docker build -t java-study-spring-judge:1.1.0 labs/spring-implementation`, 실제 MySQL 선택은 `docker pull mysql:8.4.6`. H2는 완전 네트워크 차단, MySQL은 매 실행 생성되는 network=none DB의 네트워크 네임스페이스만 공유하여 loopback 접속; 호스트 포트/볼륨/운영 DB/운영 비밀번호 없음. 초기화 완료 확인 후 90초 채점, 초기화 시간은 별도. MySQL 컨테이너는 tmpfs와 메모리 제한, 종료 시 제거. 네임스페이스 공유가 일반 인터넷 접근 권한을 의미하지 않음. 호스트의 Docker 권한 및 악성 코드 격리 한계는 기존과 동일.
+- 새 이미지 `docker build -t java-study-spring-judge:1.1.0 -t java-study-spring-judge:1.2.0 labs/spring-implementation`, 실제 MySQL 선택은 `docker pull mysql:8.4.6`. H2는 완전 네트워크 차단, MySQL은 매 실행 생성되는 network=none DB의 네트워크 네임스페이스만 공유하여 loopback 접속; 호스트 포트/볼륨/운영 DB/운영 비밀번호 없음. 초기화 완료 확인 후 90초 채점, 초기화 시간은 별도. MySQL 컨테이너는 tmpfs와 메모리 제한, 종료 시 제거. 네임스페이스 공유가 일반 인터넷 접근 권한을 의미하지 않음. 호스트의 Docker 권한 및 악성 코드 격리 한계는 기존과 동일.
 - 기존 DB 이력에 engine(H2 기본값), case_json 추가. 실제 테스트 이름은 고정 목록으로 검증하고 PASS/FAIL/ERROR를 매핑. 오류 원인 추정은 테스트가 확인하려는 조건일 뿐 정확한 스택 트레이스 분석은 아님. 시험 비공개 데이터와 스택 트레이스는 노출하지 않음.
 - 코치: FULL 결과가 저장된 현재 버전/상세 기록만 로컬 Ollama에 전달, 과거 기록 중 상세가 없는 것은 거부. 일일 공통 호출 예산 및 명시 동의 적용. 사용자가 만든 코드의 의미 검증이나 실력 인증을 보장하지 않음. 시험은 코치 비지원. 결과/복습은 엔진별 구분.
 - 실제 CI에서 3과제 × 2엔진 기준 코드, 미완성 서비스, 컴파일 오류, API/React/브라우저 회귀를 검증하도록 구성. 현재 신규 CI 완료 전 전체 통과로 표시하지 않음.

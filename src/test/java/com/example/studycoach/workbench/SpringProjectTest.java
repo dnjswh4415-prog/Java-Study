@@ -60,13 +60,30 @@ class SpringProjectTest{
   verifyNoInteractions(runner);
  }
  @Test void variantsAndEngineAreIndependentAndExamDisablesPublicRun()throws Exception{
-  mvc.perform(get("/api/workbench/spring-project").param("challengeId","coupon-claim")).andExpect(status().isOk()).andExpect(jsonPath("$.challenge.fullTests").value(8)).andExpect(jsonPath("$.options.length()").value(3));
+  mvc.perform(get("/api/workbench/spring-project").param("challengeId","coupon-claim")).andExpect(status().isOk()).andExpect(jsonPath("$.challenge.fullTests").value(8)).andExpect(jsonPath("$.options.length()").value(4));
   String exam=mapper.writeValueAsString(Map.of("mode","PUBLIC","revision","seat-v1","challengeId","seat-cancellation","engine","MYSQL","files",files()));
   mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(exam)).andExpect(status().isBadRequest());verify(runner,never()).run(anyString(),any(),any(),anyMap());
   when(runner.run(eq("coupon-claim"),eq(SpringProjectRunner.Engine.MYSQL),eq(SpringProjectRunner.Mode.FULL),anyMap())).thenReturn(new SpringProjectRunner.Run("PASS",8,8,"ok"));
   var req=mapper.writeValueAsString(Map.of("mode","FULL","revision","coupon-v1","challengeId","coupon-claim","engine","MYSQL","files",files()));
   mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(req)).andExpect(status().isOk()).andExpect(jsonPath("$.engine").value("MYSQL"));
   assertTrue(reviews.reviews().stream().anyMatch(e->e.id().equals("coupon-claim:MYSQL")&&e.href().endsWith("/MYSQL")));
+ }
+ @Test void bundleExamHasNoPublicModeOrHintsAndSavesItsOwnHistory() throws Exception {
+  String id="bundle-reservation";
+  mvc.perform(get("/api/workbench/spring-project").param("challengeId",id))
+   .andExpect(status().isOk()).andExpect(jsonPath("$.challenge.hints").isEmpty())
+   .andExpect(jsonPath("$.challenge.publicTests").value(0)).andExpect(jsonPath("$.challenge.fullTests").value(12));
+  var req=new SpringProjectController.Submission("bundle-v1",SpringProjectRunner.Mode.PUBLIC,files(),id,SpringProjectRunner.Engine.H2);
+  assertThrows(org.springframework.web.server.ResponseStatusException.class,()->controller.run(req));
+  verify(runner,never()).run(anyString(),any(),any(),anyMap());
+  var full=SpringProjectRunner.Mode.FULL;
+  when(runner.run(eq(id),eq(SpringProjectRunner.Engine.H2),eq(full),anyMap()))
+    .thenReturn(new SpringProjectRunner.Run("FAIL",8,12,"재검토"));
+  var result=controller.run(new SpringProjectController.Submission("bundle-v1",full,files(),id,SpringProjectRunner.Engine.H2));
+  assertTrue(result.saved());
+  assertEquals(8,controller.history(id).getFirst().passed());
+  assertTrue(controller.history("seat-cancellation").isEmpty());
+  assertTrue(reviews.reviews().stream().anyMatch(x->x.href().equals("#/spring-project/bundle-reservation/H2")));
  }
  @Test void perCaseProtocolRejectsUnknownDuplicatesAndInconsistentCounts(){
   var checks=SpringProjectRunner.CHECKS.get("coupon-claim").subList(0,4);StringBuilder text=new StringBuilder("RESULT|FAIL|3|4\\n".replace("\\n","\n"));for(int i=0;i<4;i++)text.append("CASE|").append(checks.get(i).id()).append("|").append(i==0?"FAIL":"PASS").append("\n");

@@ -144,6 +144,12 @@ try{
  await page.goto(base+"/learn/#/spring-project/seat-cancellation/MYSQL/-");
  await page.getByText(/이 화면의 제출은 연속 프로젝트 훈련/).waitFor();
  if(await projectEditor.inputValue()!=="// training only")throw Error("Training draft lost on engine switch");
+ await page.goto(base+"/learn/#/spring-project/bundle-reservation/MYSQL");
+ await page.getByRole("heading",{name:"두 상품 묶음 예약 API",exact:true}).waitFor();
+ if(await projectEditor.inputValue()==="// training only")throw Error("Training draft leaked into bundle exam");
+ if(await page.getByText("단계별 힌트").count()||await page.getByRole("button",{name:/공개 계약 실행/}).count())throw Error("Bundle exam permits assistance");
+ if(!await page.getByRole("button",{name:"전체 계약 제출 (12)"}).isDisabled())throw Error("Disabled bundle runner allows submission");
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Bundle exam mobile overflow");
  // Exercise the actual catalog, replay navigation and scoped review on a narrow viewport.
  for(const [topic,label,answers,node] of [
   ["주문 조회 오류","주문 조회 오류 실험",["3","참조에 final 추가","주문 ID로 조회","상점과 주문 번호의 쌍"],"deep-equality"],

@@ -9,12 +9,21 @@ case "$challenge" in
  reservation-api) public=PublicContractTest; full=FullContractTest; all=10;;
  coupon-claim) public=CouponPublicTest; full=CouponFullTest; all=8;;
  seat-cancellation) public=CancelPublicTest; full=CancelFullTest; all=10;;
+ bundle-reservation) [ "$mode" = FULL ] || exit 125; public=; full=BundleFullTest; all=12;;
  *) exit 125;;
 esac
-case "$mode" in PUBLIC) suite="$public"; expected=4;; FULL) suite="$public,$full"; expected=$all;; *) exit 125;; esac
+case "$mode" in PUBLIC) suite="$public"; expected=4;; FULL) suite="${public:+$public,}$full"; expected=$all;; *) exit 125;; esac
 mkdir -p /tmp/lab
 cp /opt/lab/pom.xml /tmp/lab/
-cp -r /opt/lab/src /tmp/lab/
+if [ "$challenge" = bundle-reservation ]; then
+ # Maven compiles all discovered tests. The single-item tests use a different Java API.
+ tests=src/test/java/com/example/reservation
+ mkdir -p "/tmp/lab/$tests"
+ cp -r /opt/lab/src/main /tmp/lab/src/
+ cp "/opt/lab/$tests/EngineVerification.java" /opt/BundleFullTest.java "/tmp/lab/$tests/"
+else
+ cp -r /opt/lab/src /tmp/lab/
+fi
 cd /tmp/lab
 for file in ReservationController.java ReservationService.java ProductRepository.java; do
  IFS= read -r line || exit 125

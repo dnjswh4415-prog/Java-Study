@@ -16,14 +16,14 @@ public class SpringProjectController{
  private final SpringProjectRunner runner;private final JdbcTemplate db;private final ObjectMapper mapper;private final Map<String,Challenge> challenges;
  public SpringProjectController(SpringProjectRunner runner,JdbcTemplate db,ObjectMapper mapper)throws IOException{
   this.runner=runner;this.db=db;this.mapper=mapper;var list=new LinkedHashMap<String,Challenge>();
-  for(String file:List.of("challenge","coupon-claim","seat-cancellation")){
+  for(String file:List.of("challenge","coupon-claim","seat-cancellation","bundle-reservation")){
    try(var in=new ClassPathResource("spring-project/"+file+".json").getInputStream()){var c=mapper.readValue(in,Challenge.class);
-    if(!c.files().stream().map(File::name).toList().equals(SpringProjectRunner.FILES)||c.publicTests()!=4||c.fullTests()!=SpringProjectRunner.CHECKS.get(c.id()).size()||list.put(c.id(),c)!=null)throw new IllegalStateException("invalid Spring challenge");
+    if(!c.files().stream().map(File::name).toList().equals(SpringProjectRunner.FILES)||c.publicTests()!=(c.id().equals("bundle-reservation")?0:4)||c.fullTests()!=SpringProjectRunner.CHECKS.get(c.id()).size()||list.put(c.id(),c)!=null)throw new IllegalStateException("invalid Spring challenge");
    }
   }challenges=Collections.unmodifiableMap(list);
  }
  Challenge challenge(String id){var c=challenges.get(id);if(c==null)throw new ResponseStatusException(NOT_FOUND);return c;}
- @GetMapping public Catalog catalog(@RequestParam(defaultValue="reservation-api") String challengeId){var c=challenge(challengeId);return new Catalog(runner.enabled(),c,history(c.id()),challenges.values().stream().map(v->new Option(v.id(),v.title(),v.id().equals("coupon-claim")?"입문":v.id().equals("seat-cancellation")?"독립 응용 시험":"중급",v.fullTests())).toList());}
+ @GetMapping public Catalog catalog(@RequestParam(defaultValue="reservation-api") String challengeId){var c=challenge(challengeId);return new Catalog(runner.enabled(),c,history(c.id()),challenges.values().stream().map(v->new Option(v.id(),v.title(),v.id().equals("coupon-claim")?"입문":SpringProjectRunner.independent(v.id())?"독립 응용 시험":"중급",v.fullTests())).toList());}
  public List<History> history(){return history(null);}
  @GetMapping("/history") public List<History> history(@RequestParam(required=false) String challengeId){
   String sql="SELECT id,challenge_id,revision,result,passed,total,created_at,engine,training_context FROM spring_project_attempts";
@@ -48,7 +48,7 @@ public class SpringProjectController{
   var engine=request.engine()==null?SpringProjectRunner.Engine.H2:request.engine();
   if(!c.revision().equals(request.revision()))throw new ResponseStatusException(CONFLICT,"실습 버전 변경");
   SpringProjectRunner.validate(request.files());
-  if(c.id().equals("seat-cancellation")&&request.mode()==SpringProjectRunner.Mode.PUBLIC)throw new ResponseStatusException(BAD_REQUEST,"응용 시험은 전체 제출만 허용합니다.");
+  if(SpringProjectRunner.independent(c.id())&&request.mode()==SpringProjectRunner.Mode.PUBLIC)throw new ResponseStatusException(BAD_REQUEST,"응용 시험은 전체 제출만 허용합니다.");
   var result=runner.run(c.id(),engine,request.mode(),request.files());String id=null;
   if(request.mode()==SpringProjectRunner.Mode.FULL&&Set.of("PASS","FAIL").contains(result.status())){
    id=UUID.randomUUID().toString();
