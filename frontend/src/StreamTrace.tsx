@@ -1,3 +1,4 @@
+import {TraceRecall} from "./TraceRecall";
 import {useState} from "react";
 import log from "./streamTrace.json";
 
@@ -68,5 +69,6 @@ export function StreamTrace() {
       <p>이미 정렬된 목록에서 첫 주문만 찾을 때는 findFirst()를 사용합니다. 조건을 만족하는 주문이 없으면 빈 Optional입니다.
       예제의 orElseThrow()는 이때 NoSuchElementException을 던집니다. 빈 결과가 정상이라면 Optional을 호출자에게 전달해 처리하세요.</p>
     </details>}
+    {!next && <TraceRecall nodes={['advanced-stream']}/>}
   </section>;
 }
