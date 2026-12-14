@@ -1,3 +1,4 @@
+import {BeanTrace} from "./BeanTrace";
 import {ReservationTrace} from "./ReservationTrace";
 import React,{useEffect,useState} from "react";
 import {api} from "./api";
@@ -34,6 +35,7 @@ export function SpringCourse({unitId}:{unitId?:string}){
  <h2>코드로 이해하기</h2><pre>{unit.code}</pre><UnitVisualConcepts key={"visual-"+unit.id} domain="SPRING" unitId={unit.id}/>
  <h2>실무 백엔드에서는?</h2><p>{unit.application}</p><h2>AI 시대에는 어떻게 응용하고 검증하나요?</h2><p>{unit.aiEra}</p>
  <div className="notice warm"><strong>주의할 점</strong><p>{unit.pitfall}</p></div>
+ {["boot","ioc"].includes(unit.id)&&<BeanTrace key={"beans-"+unit.id}/>}
  {["jpa","transaction"].includes(unit.id)&&<ReservationTrace key={"reservation-"+unit.id}/>}
  <BackendDepth key={unit.id} domain="SPRING" unitId={unit.id} sourceUrl={unit.sourceUrl} verifyText={"기존 Spring 실습: "+unit.verify}/>
  <section className="card"><h2>결과를 먼저 예측해 보세요</h2><p>{unit.prompt}</p><fieldset disabled={busy}><legend>하나를 선택하세요</legend>{unit.options.map((v,i)=><label key={i}><input type="radio" name="spring-prediction" checked={choice===i} onChange={()=>setChoice(i)}/> {v}</label>)}</fieldset>
