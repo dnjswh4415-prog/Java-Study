@@ -17,6 +17,33 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties="coach.mysql-course.enabled=true") @ActiveProfiles("test") @AutoConfigureMockMvc
 @EnabledIfEnvironmentVariable(named="MYSQL_SMOKE",matches="true")
 class MysqlRealTest {
+ @Test void joinExamplesKeepPendingOnlyAndMissingPaymentsDistinct() throws Exception {
+  var mapper=new ObjectMapper();
+  var fixture=mapper.readTree(java.nio.file.Path.of("frontend/src/joinEvidence.json").toFile());
+  var expected=Map.of(
+    "where",List.of(List.of(1,2)),
+    "null",List.of(List.of(1,2),List.of(3,0)),
+    "star",List.of(List.of(1,2),List.of(2,1),List.of(3,1)),
+    "match",List.of(List.of(1,2),List.of(2,0),List.of(3,0)));
+  var seen=new HashSet<String>();
+  try(var connection=reader();var statement=connection.createStatement()){
+   assertTrue(connection.getMetaData().getDatabaseProductVersion().startsWith("8.4."));
+   for(var item:fixture.required("cases")){
+    String id=item.required("id").asText();
+    assertTrue(seen.add(id));
+    String sql=fixture.required("seed").asText()+"\n"+item.required("sql").asText();
+    assertTrue(sql.startsWith("WITH customers AS (")&&!sql.contains(";"));
+    try(var result=statement.executeQuery(sql)){
+     assertEquals(2,result.getMetaData().getColumnCount());
+     var rows=new ArrayList<List<Integer>>();
+     while(result.next())rows.add(List.of(result.getInt(1),result.getInt(2)));
+     assertEquals(expected.get(id),rows,id);
+     assertEquals(item.required("rows"),mapper.valueToTree(rows),id);
+    }
+   }
+  }
+  assertEquals(expected.keySet(),seen);
+ }
  @Test void compositeIndexPlansAndSeparateSelectsMatchTheLesson() throws Exception {
   var mapper=new ObjectMapper();
   var cases=mapper.readTree(java.nio.file.Path.of("frontend/src/indexEvidence.json").toFile());

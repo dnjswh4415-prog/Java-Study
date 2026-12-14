@@ -209,6 +209,21 @@ try{
   await propagation.getByText("예측 일치 · 최종 A / B = "+final,{exact:true}).waitFor();
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Propagation overflow: "+path);
  }
+ await page.goto(base+"/learn/#/mysql/join");
+ const joinLab=page.getByRole("region",{name:"결제 집계 오류 실험"});
+ await joinLab.getByRole("button",{name:"OR로 NULL 허용"}).click();
+ await joinLab.getByRole("combobox").nth(0).selectOption("행 없음");
+ await joinLab.getByRole("combobox").nth(1).selectOption("0건");
+ await joinLab.getByText("조회 기록과 대조").click();
+ await joinLab.getByText("예측 일치 2/2 · 요구사항 미충족").waitFor();
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Join comparison overflow");
+ const joinEditor=page.locator("#mysql-sql");
+ const beforePractice=await joinEditor.inputValue();
+ await joinLab.getByRole("button",{name:"ON으로 옮기고 COUNT(p.id)"}).click();
+ for(const field of await joinLab.getByRole("combobox").all())await field.selectOption("0건");
+ await joinLab.getByText("조회 기록과 대조").click();
+ await joinLab.getByText("상품별 주문 ID 직접 조회하기").click();
+ if(!await joinEditor.evaluate(el=>el===document.activeElement)||await joinEditor.inputValue()!==beforePractice)throw Error("Join exercise handoff lost focus or replaced SQL");
  await page.goto(base+"/learn/#/mysql/index");
  const plans=page.getByRole("region",{name:"복합 인덱스 실행 계획 비교"});
  await plans.getByRole("button",{name:"수량만",exact:true}).click();
