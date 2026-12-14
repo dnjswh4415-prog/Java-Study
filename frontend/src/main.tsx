@@ -1,3 +1,4 @@
+import {SampleReplay} from "./SampleReplay";
 import {CounterTrace} from "./CounterTrace";
 import {StreamTrace} from "./StreamTrace";
 import React, { useEffect, useState } from "react";
@@ -741,6 +742,12 @@ function Editor({
             {notice ||
               "초안은 DB 저장 버튼으로 보관하세요. 비밀·개인정보를 입력하지 마세요."}
           </p>
+          {t.language==="JAVA" && <details>
+            <summary>내 코드에서 변수 변화를 비교하려면?</summary>
+            <p>예를 들어 7번째 줄의 total 값을 보고 싶다면 그 지점에 아래 출력을 추가하고 예제 실행을 누르세요. 실제 변수명과 줄 번호에 맞게 바꾸세요.</p>
+            <pre>{'System.out.println("@step 7 total=" + total);'}</pre>
+            <p>추가 출력도 결과에 포함되어 예제가 불일치할 수 있습니다. 디버깅 후 출력문을 지우고 다시 실행하세요. 비밀 정보는 출력하지 마세요.</p>
+          </details>}
           <div className="execution">
             <span className="badge">
               {enabled
@@ -784,6 +791,8 @@ function Editor({
                 {result.passedTests}/{result.totalTests}
               </h2>
               <pre className="output">{result.feedback}</pre>
+              {draft && !result.saved && t.language==="JAVA" && result.sampleOutputs?.length ?
+                <SampleReplay source={draft.code} outputs={result.sampleOutputs} samples={t.samples}/> : null}
               <p>
                 {result.saved
                   ? "제출 이력·복습 일정 저장됨"

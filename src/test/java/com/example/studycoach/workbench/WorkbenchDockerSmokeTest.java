@@ -11,6 +11,26 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named="GRADER_SMOKE",matches="true")
 class WorkbenchDockerSmokeTest {
     @Test
+    void preservesSampleMarkersWithoutGrantingCredit() throws Exception {
+        var mapper = new ObjectMapper();
+        var controller = new WorkbenchController(new WorkbenchCatalog(mapper), new DockerSandbox(true),
+                null, mapper, null, new WorkbenchCoachEvidence());
+        String source = """
+                public class Main {
+                    public static void main(String[] args) {
+                        for (int n=1; n<=2; n++) {
+                            System.out.println("@step 4 n=" + n);
+                        }
+                    }
+                }
+                """;
+        var result = controller.run(1101, new WorkbenchController.Source(source));
+        assertFalse(result.saved());
+        assertFalse(result.correct());
+        assertEquals(java.util.List.of("@step 4 n=1\n@step 4 n=2"), result.sampleOutputs());
+    }
+
+    @Test
     void referenceProgramsPassAll100RealContainerCases() throws Exception {
         var mapper = new ObjectMapper();
         var catalog = new WorkbenchCatalog(mapper);
