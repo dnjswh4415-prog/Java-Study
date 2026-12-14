@@ -679,3 +679,7 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 .collection-buckets > div > div {margin-top:6px;}
 .collection-slots > .collection-changed,.collection-nodes > .collection-changed,.collection-buckets > .collection-changed {background:#d8f5e5;color:#153c2c;border-color:#16805b;}
 @media(max-width:800px){.collection-comparison{grid-template-columns:1fr;}}
+.trace-chapter, .trace-index { scroll-margin-top: 1rem; min-width: 0; }
+.trace-chapter > button { margin: 1rem 0 .5rem; }
+.trace-index li { margin-block: .6rem; }
+.trace-index:focus-visible, .trace-chapter:focus-visible { outline: 3px solid #16805b; outline-offset: 3px; }
