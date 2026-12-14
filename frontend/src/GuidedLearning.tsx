@@ -2,7 +2,7 @@ import React,{useState} from "react";
 import {api} from "./api";
 type Step={id:string;title:string;kind:string;href:string;instruction:string;remediation:string};
 type Evidence={outcome:string;eligible:boolean;mode:string;recordId:string|null;passed:number|null;total:number|null;observedAt:string|null;detail:string};
-type Session={id:string;revision:string;status:string;stepIndex:number;enteredAt:string;steps:Step[];current:Step|null;questions:{id:string;prompt:string;choices:string[]}[];observation:Evidence|null;events:{stepIndex:number;evidence:Evidence;at:string}[];notice:string};
+type Session={id:string;revision:string;status:string;stepIndex:number;enteredAt:string;steps:Step[];current:Step|null;questions:{id:string;prompt:string;choices:string[]}[];observation:Evidence|null;events:{stepIndex:number;evidence:Evidence;at:string}[];sourceComparison?:string|null;notice:string};
 type Summary={id:string;revision:string;status:string;stepIndex:number;createdAt:string};
 const labels:Record<string,string>={ACTIVE:"진행 중",COMPLETE:"완료",ABANDONED:"중단",QUIZ_PASS:"고정 문항 통과",SELF_RECORDED:"자기 설명 기록",PREDICTION_PASS:"예측 정답",CONTRACT_PASS:"전체 계약 통과",SELF_ASSESSED:"면접 자기평가",REVISIT:"재학습 필요",UNOBSERVED:"평가 기록 없음",EXECUTION_UNCONFIRMED:"실행 미확인"};
 function Proof({proof}:{proof:Evidence}){return <div className="notice"><strong>{labels[proof.outcome]||proof.outcome}</strong><p>{proof.mode}{proof.total!==null&&" · "+proof.passed+"/"+proof.total}{proof.recordId&&" · 기록 "+proof.recordId}{proof.observedAt&&" · "+proof.observedAt.slice(0,19).replace("T"," ")}</p><p>{proof.detail}</p></div>}
@@ -20,6 +20,10 @@ export function GuidedLearning(){
  {history&&<label>저장된 세션 <select disabled={busy} value={session?.id||""} onChange={e=>{const id=e.target.value;if(id)run(async()=>show(await api<Session>("/guided-learning/"+id)));}}><option value="">선택</option>{history.map(s=><option key={s.id} value={s.id}>{s.createdAt.slice(0,16)} · {labels[s.status]} · {s.stepIndex}/8</option>)}</select></label>}
  {session&&<><h2>{labels[session.status]} · {session.stepIndex}/8 단계</h2><progress aria-label="통합 학습 단계 진행률" max={8} value={session.stepIndex}/>
  <ol>{session.steps.map((s,i)=><li key={s.id} aria-current={session.status==="ACTIVE"&&session.stepIndex===i?"step":undefined}>{s.title} · {i<session.stepIndex?"조건 충족":i===session.stepIndex&&session.status==="ACTIVE"?"현재":"미진행"}</li>)}</ol>
+ {session.sourceComparison&&<aside className="notice" aria-label="DB별 제출 코드 비교">
+  <strong>H2와 MySQL 코드 비교</strong><p>{session.sourceComparison}</p>
+  <a href="#/progressive-project">같은 코드로 두 환경에서 구현 검증하기</a>
+ </aside>}
  {step&&<article className="card"><h3>{session.stepIndex+1}. {step.title}</h3><p>{step.instruction}</p><p><a href={step.href}>기존 학습·평가 화면 열기 →</a> · <a href={step.remediation}>취약 개념 다시 학습</a></p>
  {step.kind==="QUIZ"&&session.questions.map(q=><fieldset key={q.id}><legend>{q.prompt}</legend>{q.choices.map((v,i)=><label key={i}><input type="radio" name={q.id} checked={answers[q.id]===i} disabled={busy} onChange={()=>setAnswers(x=>({...x,[q.id]:i}))}/>{v}</label>)}</fieldset>)}
  {step.kind==="REFLECTION"&&<label>직접 정리한 개념 설명 (20~2000자)<textarea rows={5} maxLength={2000} disabled={busy} value={note} onChange={e=>setNote(e.target.value)}/></label>}
