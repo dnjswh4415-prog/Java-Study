@@ -33,7 +33,7 @@ public class AdaptiveInterviewAiController{
    var status=status();if(status.remaining()==0)throw new ResponseStatusException(TOO_MANY_REQUESTS,"일일 면접 검토 3회 한도");
    if(req.mode().equals("LOCAL")&&!status.localReady()||req.mode().equals("CLOUD")&&!status.cloudReady())throw new ResponseStatusException(SERVICE_UNAVAILABLE);
    String model=req.mode().equals("LOCAL")?local.model():"GPT + Claude";
-   var data=new LinkedHashMap<String,Object>();data.put("question",s.question());data.put("answer",s.answer());data.put("reference",s.reference());data.put("followup",s.followup());data.put("followupAnswer",s.followupAnswer());data.put("followupReference",s.followupReference());data.put("sources",s.sources().stream().map(c->Map.of("id",c.id(),"summary",c.evidence())).toList());
+   var data=new LinkedHashMap<String,Object>();data.put("question",s.question()+(s.example()==null?"":"\n"+s.example()));data.put("answer",s.answer());data.put("reference",s.reference());data.put("followup",s.followup());data.put("followupAnswer",s.followupAnswer());data.put("followupReference",s.followupReference());data.put("sources",s.sources().stream().map(c->Map.of("id",c.id(),"summary",c.evidence())).toList());
    String input=encode(data);
    db.update("INSERT INTO adaptive_interview_ai(session_id,status,model) VALUES(?,'ATTEMPT',?)",id,model);
    var stages=new ArrayList<Feedback>();

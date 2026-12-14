@@ -26,6 +26,21 @@ public class WorkbenchCatalog {
                 throw new IllegalStateException("Invalid workbench test suite: " + task.id());
         }
     }
+    // These prompts refer to the variables, inputs or call sites in their lesson.
+    // Match both the node and the original question before enriching a saved session.
+    private static final java.util.Set<String> PREDICTIONS = java.util.Set.of(
+            "deep-references", "deep-numbers", "deep-flow", "deep-invariants",
+            "deep-dispatch", "deep-equality", "deep-collections", "deep-generics",
+            "deep-iteration", "deep-checked", "deep-resources", "deep-exception-boundaries",
+            "advanced-jvm", "advanced-hashmap", "advanced-stream", "advanced-future");
+
+    String predictionCode(String nodeId, String question) {
+        if (!PREDICTIONS.contains(nodeId)) return null;
+        return catalog.lessons().stream()
+                .filter(l -> nodeId.equals(l.id()) && question.startsWith(l.checkQuestion()))
+                .map(Lesson::example).findFirst().orElse(null);
+    }
+
     public Catalog publicCatalog() { return catalog; }
     public Task task(long id) {
         return catalog.tasks().stream().filter(t -> t.id() == id).findFirst()

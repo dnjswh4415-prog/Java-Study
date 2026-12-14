@@ -1,7 +1,8 @@
+import {PredictionCode} from "./PredictionCode";
 import React,{useEffect,useState} from "react";
 import {api} from "./api";
 type Catalog={total:number;due:number;fresh:number;attempts:number;cards:{id:string;nodeId:string;domain:string;title:string;kind:string;eligibleModes?:string[];schedule:{stage:number;due:string;attempts:number;lapses:number}|null}[]};
-type Item={position:number;cardId:string;nodeId:string;domain:string;title:string;kind:string;prompt:string;answer:string|null;reference:string|null;rubric:string|null;rating:string|null;ratingOrigin?:string|null;currentDue?:string|null};
+type Item={position:number;cardId:string;nodeId:string;domain:string;title:string;kind:string;prompt:string;example?:string|null;answer:string|null;reference:string|null;rubric:string|null;rating:string|null;ratingOrigin?:string|null;currentDue?:string|null};
 type Session={id:string;status:string;items:Item[]};
 type Semantic={model:string;assessment:{verdict:string;correct:string;missing:string;next:string};notice:string};
 type History={id:string;status:string;createdAt:string};
@@ -21,7 +22,7 @@ function ReviewSummary({items}:{items:Item[]}){
    {items.map(i=><details key={i.cardId}>
      <summary>{i.title} · {i.kind==="TRANSFER"?"응용":"개념"} · {ratings[i.rating||""]} · {origin(i)}
        {" · "}{i.currentDue?"다음 복습 "+i.currentDue:"일정 미확인"}</summary>
-     <h3>질문</h3><p>{i.prompt}</p>
+     <h3>질문</h3><p>{i.prompt}</p><PredictionCode example={i.example}/>
      <h3>내 답안</h3><p style={{whiteSpace:"pre-wrap"}}>{i.answer}</p>
      <h3>참고 답안</h3><p>{i.reference}</p>
      <p>{i.rubric}</p>
@@ -75,7 +76,7 @@ export function RetentionLab({initialNode=""}:{initialNode?:string}){
  </div>}
  <button disabled={busy||unavailable} onClick={()=>perform(()=>api<Session>("/retention/sessions","POST",{domain:scoped[0]?.domain??domain,mode,count,nodeId:initialNode||null}))}>인출 시험 시작</button><h3>이전 시험 · 전체 단원</h3>{history.map(h=><button key={h.id} disabled={busy} onClick={()=>perform(()=>api<Session>("/retention/sessions/"+h.id))}>{h.createdAt.slice(0,16)} · {h.status==="DONE"?"완료":"이어하기"}</button>)}</section>}
  {session&&<section className="card"><p>{session.items.filter(i=>i.rating!==null).length}/{session.items.length} 평가 완료</p>
- {item?<><small>{item.domain} · {item.kind==="TRANSFER"?"응용 인출":"개념 인출"}</small><h2>{item.title}</h2><p>{item.prompt}</p>
+ {item?<><small>{item.domain} · {item.kind==="TRANSFER"?"응용 인출":"개념 인출"}</small><h2>{item.title}</h2><p>{item.prompt}</p><PredictionCode example={item.example}/>
  {item.answer===null?<><label htmlFor="retention-answer">자료 없이 답안 작성</label><textarea id="retention-answer" rows={7} maxLength={3000} value={answer} disabled={busy} onChange={e=>setAnswer(e.target.value)} style={{width:"100%",boxSizing:"border-box"}}/><button disabled={busy||!answer.trim()} onClick={()=>perform(()=>api<Session>("/retention/sessions/"+session.id+"/answer","POST",{position:item.position,answer}))}>답안 제출 후 해설 보기</button></>:<><h3>내 답안</h3><p style={{whiteSpace:"pre-wrap"}}>{item.answer}</p><h3>참고 답안</h3><p>{item.reference}</p><p>{item.rubric}</p><section className="card"><h4>AI 서술형 의미 비교 (선택)</h4><p>로컬 모델 {aiEnabled?"설정 ON":"설정 OFF"} · 기본은 추천 평가이며, 선택 시 실패·어려움만 복습 일정에 자동 반영합니다.</p><label><input type="checkbox" checked={aiConsent} disabled={busy} onChange={e=>setAiConsent(e.target.checked)}/> 내 답안과 참고 답안을 로컬 AI에 보내는 데 동의</label><label><input type="checkbox" checked={autoApply} disabled={busy||!aiConsent} onChange={e=>setAutoApply(e.target.checked)}/> AGAIN/HARD이면 다음 날 복습 자동 등록 (GOOD/UNCERTAIN은 직접 평가)</label><button disabled={busy||!aiConsent||!aiEnabled} onClick={evaluate}>{autoApply?"평가 및 실패 복습 등록":"서술형 답안 평가"}</button>{aiResult&&<><p>{aiResult.notice}</p><p>추천: {ratings[aiResult.assessment.verdict]||"판정 보류"}</p><p>맞은 부분: {aiResult.assessment.correct}</p><p>부족한 부분: {aiResult.assessment.missing}</p><p>다음 인출: {aiResult.assessment.next}</p></>}</section><div className="actions">{Object.entries(ratings).map(([k,v])=><button key={k} disabled={busy} onClick={()=>perform(()=>api<Session>("/retention/sessions/"+session.id+"/rate","POST",{position:item.position,rating:k}))}>{v}</button>)}</div></>}</>:<ReviewSummary items={session.items}/>}
  <button disabled={busy} onClick={()=>{setSession(null);setAnswer("");setAutoNotice("");setAutoApply(false);setAiResult(null);setAiConsent(false);refresh().catch(()=>setError("기록 조회 실패"));}}>시험 목록으로</button></section>}
  <p>복습 간격: 1 → 3 → 7 → 14 → 30일. 기한 전 성공은 간격을 늘리지 않습니다. 어려움/실패는 다음 날 다시 확인합니다. 서버 날짜 기준.</p></div>;

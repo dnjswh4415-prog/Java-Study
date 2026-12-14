@@ -57,6 +57,7 @@ try{
  await page.getByText("오늘의 활동 체크 2/4").waitFor();
  await page.goto(base+"/learn/#/interview/deep-numbers");
  await page.getByRole("button",{name:"기술 면접 시작"}).click();
+ await page.getByLabel("예측할 Java 코드").filter({hasText:"long early"}).waitFor();
  await page.getByRole("textbox",{name:"면접 답변"}).fill("정수 연산은 표현 범위와 연산 타입을 확인해야 합니다.");
  await page.getByRole("button",{name:"답변 제출 · 꼬리 질문"}).click();
  await page.getByRole("textbox",{name:"꼬리 질문 답변"}).waitFor();
@@ -220,12 +221,16 @@ try{
  await page.goto(base+"/learn/#/retention/deep-equality");
  await page.getByText("선택한 단원 2문항 · 신규 2",{exact:true}).waitFor();
  await page.getByRole("button",{name:"인출 시험 시작"}).click();
+ let examples=0;
  for(const rating of ["다시 학습","어려웠음"]){
+  await page.getByLabel("자료 없이 답안 작성").waitFor();
+  examples+=await page.getByLabel("예측할 Java 코드").filter({hasText:"record Sku"}).count();
   await page.getByLabel("자료 없이 답안 작성").fill("고정 브라우저 검사 답안");
   await page.getByRole("button",{name:"답안 제출 후 해설 보기"}).click();
   await page.getByRole("button",{name:rating,exact:true}).click();
  }
  await page.getByRole("heading",{name:"시험 완료"}).waitFor();
+ if(examples!==1)throw Error("Expected the Java example only on the recall card");
  const summaries=page.locator("summary").filter({hasText:/자기평가 · 다음 복습 \d{4}-\d{2}-\d{2}/});
  if(await summaries.count()!==2)throw Error("Missing review origin or date");
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Review summary overflow");

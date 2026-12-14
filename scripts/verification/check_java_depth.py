@@ -47,3 +47,34 @@ for c in transfer:
 assert len({c["scenario"] for c in transfer}) == len(transfer)
 assert len({c["check"] for c in transfer}) == len(transfer)
 print("49 transfer scenarios: curriculum coverage, distinct text and source-domain mapping checked; editorial outcomes are not execution certificates.")
+
+# These workbench excerpts supply the missing inputs for specific recall/interview
+# questions. They differ from the depth reader units above. Only checked-in lessons
+# are compiled; no saved answer, API input or submitted source enters this program.
+predictions = [lesson for lesson in catalog["lessons"] if lesson["id"].startswith("deep-")
+               or lesson["id"] in {"advanced-jvm", "advanced-hashmap", "advanced-stream", "advanced-future"}]
+assert len(predictions) == 16
+with tempfile.TemporaryDirectory() as folder:
+    path = pathlib.Path(folder)
+    files = []
+    for index, lesson in enumerate(predictions):
+        parts = lesson["example"].split("\n\n")
+        assert len(parts) in (1, 2), lesson["id"]
+        members = parts[0] if len(parts) == 2 else ""
+        main = parts[-1]
+        source = path / f"Prediction{index}.java"
+        source.write_text(f"""{imports}
+class Prediction{index} {{
+{members}
+public static void main(String[] args) throws Exception {{
+{main}
+}}
+}}
+""", encoding="utf-8")
+        files.append(source)
+    subprocess.run(["javac", "--release", "21", *files], check=True, timeout=60)
+    for source, lesson in zip(files, predictions):
+        result = subprocess.check_output(["java", "-cp", folder, source.stem], text=True, timeout=10)
+        if result.splitlines() != lesson["output"].splitlines():
+            raise AssertionError(f"{lesson['id']}: unexpected prediction output {result!r}")
+print("16 Java prediction excerpts matched the workbench outputs.")

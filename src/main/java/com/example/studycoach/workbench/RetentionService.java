@@ -15,7 +15,9 @@ public class RetentionService {
  private final JdbcTemplate jdbc;
  private final Map<String,Card> cards;
  private static final int[] DAYS={1,3,7,14,30};
- public RetentionService(JdbcTemplate jdbc,ObjectMapper mapper)throws IOException{
+ private final WorkbenchCatalog lessons;
+ public RetentionService(JdbcTemplate jdbc,ObjectMapper mapper,WorkbenchCatalog lessons)throws IOException{
+  this.lessons=lessons;
   this.jdbc=jdbc;try(var in=new ClassPathResource("retention/cards.json").getInputStream()){
    List<Card> list=mapper.readValue(in,new TypeReference<List<Card>>(){});var m=new LinkedHashMap<String,Card>();
    for(var c:list)if(m.put(c.id(),c)!=null)throw new IllegalStateException("duplicate retention card");
@@ -86,7 +88,8 @@ public class RetentionService {
    var c=cards.get(rs.getString("card_id"));if(c==null||!c.revision().equals(rs.getString("revision")))throw new ResponseStatusException(CONFLICT,"문항 버전 변경");
    String answer=rs.getString("answer"),rating=rs.getString("rating");
    return new Item(rs.getInt("position"),c.id(),c.nodeId(),c.domain(),c.title(),c.kind(),c.prompt(),answer,answer==null?null:c.reference(),answer==null?null:c.rubric(),rating,
-     rating==null?null:rs.getString("rating_origin"),rating==null?null:rs.getObject("current_due",LocalDate.class));
+     rating==null?null:rs.getString("rating_origin"),rating==null?null:rs.getObject("current_due",LocalDate.class),
+     "RECALL".equals(c.kind())?lessons.predictionCode(c.nodeId(),c.prompt()):null);
   },id);
   return new Session(id,state.getFirst(),items);
  }
@@ -139,7 +142,7 @@ public class RetentionService {
  public record Schedule(int stage,LocalDate due,LocalDate lastReview,int attempts,int lapses){}
  public record CardStatus(String id,String nodeId,String domain,String title,String kind,Schedule schedule,List<String> eligibleModes){}
  public record Catalog(int total,int due,int fresh,int attempts,List<CardStatus> cards){}
- public record Item(int position,String cardId,String nodeId,String domain,String title,String kind,String prompt,String answer,String reference,String rubric,String rating,String ratingOrigin,LocalDate currentDue){}
+ public record Item(int position,String cardId,String nodeId,String domain,String title,String kind,String prompt,String answer,String reference,String rubric,String rating,String ratingOrigin,LocalDate currentDue,String example){}
  public record Session(String id,String status,List<Item> items){}
  public record History(String id,String status,String createdAt){}
 }
