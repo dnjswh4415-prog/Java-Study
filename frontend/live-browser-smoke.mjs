@@ -196,6 +196,13 @@ try{
  const summaries=page.locator("summary").filter({hasText:/자기평가 · 다음 복습 \d{4}-\d{2}-\d{2}/});
  if(await summaries.count()!==2)throw Error("Missing review origin or date");
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Review summary overflow");
+ await page.getByRole("button",{name:"시험 목록으로"}).click();
+ const startReview=page.getByRole("button",{name:"인출 시험 시작"});
+ await page.getByText(/현재 조건으로 시작할 문항이 없습니다/).waitFor();
+ if(!await startReview.isDisabled())throw Error("Premature mixed review enabled");
+ await page.getByRole("button",{name:"어려웠던 문항으로 전환"}).click();
+ await page.getByText(/선택 조건에 맞는 문항 2개 · 이번 시험 2개/).waitFor();
+ if(!await startReview.isEnabled())throw Error("Immediate retry unavailable");
  for(const route of ["home","guided-session","progressive-project","insights","books","spring","spring-project","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
   await page.goto(base+"/learn/#/"+route);
   await page.locator('nav a[aria-current="page"][href="#/'+route+'"]').waitFor({state:"attached"});

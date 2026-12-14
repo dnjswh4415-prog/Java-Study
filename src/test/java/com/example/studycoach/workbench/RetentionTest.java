@@ -64,6 +64,26 @@ class RetentionTest {
     .andExpect(jsonPath("$.items[1].ratingOrigin").value("SELF"))
     .andExpect(jsonPath("$.items[1].currentDue").doesNotExist());
  }
+ @Test void previewAndStartedCardsAgreeAfterRatingsAndWhenDue(){
+  var session=service.start("SPRING",2,"NEW","s-ioc");
+  for(int pos=0;pos<2;pos++){
+   service.answer(session.id(),pos,"예제");
+   service.rate(session.id(),pos,pos==0?"HARD":"GOOD");
+  }
+  var hard=session.items().getFirst().cardId();
+  var good=session.items().getLast().cardId();
+  var statuses=service.catalog().cards();
+  assertEquals(List.of("RETRY"),statuses.stream().filter(c->c.id().equals(hard)).findFirst().orElseThrow().eligibleModes());
+  assertTrue(statuses.stream().filter(c->c.id().equals(good)).findFirst().orElseThrow().eligibleModes().isEmpty());
+  assertEquals(hard,service.start("SPRING",2,"RETRY","s-ioc").items().getFirst().cardId());
+  jdbc.update("UPDATE retention_schedule SET due_date=? WHERE card_id=?",LocalDate.now(),good);
+  var due=service.catalog().cards().stream().filter(c->c.id().equals(good)).findFirst().orElseThrow();
+  assertEquals(List.of("MIXED","DUE"),due.eligibleModes());
+  for(String mode:due.eligibleModes()){
+   var items=service.start("SPRING",2,mode,"s-ioc").items();
+   assertEquals(List.of(good),items.stream().map(RetentionService.Item::cardId).toList());
+  }
+ }
  @Test void spacedScheduleAndSameDayRetry(){
   var day=LocalDate.of(2026,12,5);var empty=new RetentionService.Schedule(0,day,day,0,0);
   var s=RetentionService.advance(empty,"GOOD",day);assertEquals(day.plusDays(1),s.due());

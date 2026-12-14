@@ -32,22 +32,41 @@ public class RetentionService {
   jdbc.query("SELECT card_id,revision,rating,assessed_at FROM (SELECT card_id,revision,rating,assessed_at,ROW_NUMBER() OVER(PARTITION BY card_id,revision ORDER BY assessed_at DESC,session_id DESC,position DESC) rn FROM retention_items WHERE rating IS NOT NULL) WHERE rn=1",rs->{var c=cards.get(rs.getString("card_id"));if(c!=null&&c.revision().equals(rs.getString("revision")))out.put(c.id(),new Rating(rs.getString("rating"),rs.getTimestamp("assessed_at").toLocalDateTime()));});return out;
  }
  public record Rating(String rating,LocalDateTime at){}
+ private static final List<String> MODES=List.of("MIXED","DUE","NEW","RETRY");
+ private static boolean eligible(String mode,Schedule schedule,Rating latest,LocalDate today){
+  boolean due=schedule!=null&&!schedule.due().isAfter(today);
+  return switch(mode){
+   case "MIXED" -> schedule==null||due;
+   case "DUE" -> due;
+   case "NEW" -> schedule==null;
+   case "RETRY" -> latest!=null&&!latest.rating().equals("GOOD");
+   default -> false;
+  };
+ }
  public Catalog catalog(){
-  var all=schedules();var now=LocalDate.now();return new Catalog(cards.size(),(int)all.values().stream().filter(x->!x.due().isAfter(now)).count(),cards.size()-all.size(),all.values().stream().mapToInt(Schedule::attempts).sum(),cards.values().stream().map(c->new CardStatus(c.id(),c.nodeId(),c.domain(),c.title(),c.kind(),all.get(c.id()))).toList());
+  var all=schedules();var now=LocalDate.now();var latest=latestRatings();
+  var statuses=cards.values().stream().map(c->{
+   var schedule=all.get(c.id());
+   var modes=MODES.stream().filter(mode->eligible(mode,schedule,latest.get(c.id()),now)).toList();
+   return new CardStatus(c.id(),c.nodeId(),c.domain(),c.title(),c.kind(),schedule,modes);
+  }).toList();
+  return new Catalog(cards.size(),(int)statuses.stream().filter(s->s.eligibleModes().contains("DUE")).count(),
+    cards.size()-all.size(),all.values().stream().mapToInt(Schedule::attempts).sum(),statuses);
  }
  @Transactional
  public Session start(String domain,int count,String mode,String nodeId){
-  if(!Set.of("ALL","JAVA","SPRING","MYSQL","H2").contains(domain)||!Set.of("MIXED","DUE","NEW","RETRY").contains(mode)||count<1||count>30)throw bad();
+  if(!Set.of("ALL","JAVA","SPRING","MYSQL","H2").contains(domain)||!MODES.contains(mode)||count<1||count>30)throw bad();
   var schedules=schedules();var now=LocalDate.now();var due=new ArrayList<Card>();var fresh=new ArrayList<Card>();var latest=latestRatings();
   for(var c:cards.values()){
    if(!domain.equals("ALL")&&!c.domain().equals(domain)||nodeId!=null&&!nodeId.isBlank()&&!c.nodeId().equals(nodeId))continue;
-   var s=schedules.get(c.id());if(mode.equals("RETRY")){var r=latest.get(c.id());if(r!=null&&!r.rating().equals("GOOD"))due.add(c);continue;}
-   if(s==null)fresh.add(c);else if(!s.due().isAfter(now))due.add(c);
+   var schedule=schedules.get(c.id());
+   if(!eligible(mode,schedule,latest.get(c.id()),now))continue;
+   if(schedule==null)fresh.add(c);else due.add(c);
   }
   Collections.shuffle(due);Collections.shuffle(fresh);
   due.sort(Comparator.comparing(c->schedules.get(c.id()).due()));
-  var selected=new ArrayList<Card>();if(!mode.equals("NEW"))selected.addAll(due);
-  if(!Set.of("DUE","RETRY").contains(mode))selected.addAll(fresh);
+  var selected=new ArrayList<>(due);
+  selected.addAll(fresh);
   if(selected.isEmpty())throw new ResponseStatusException(CONFLICT,"해당 조건의 기한 도래/신규 문제가 없습니다.");
   var items=selected.stream().limit(count).toList();String id=UUID.randomUUID().toString();
   jdbc.update("INSERT INTO retention_sessions(id,created_at,status) VALUES(?,CURRENT_TIMESTAMP,'OPEN')",id);
@@ -118,7 +137,7 @@ public class RetentionService {
  private static ResponseStatusException conflict(){return new ResponseStatusException(CONFLICT,"이미 제출했거나 순서가 바뀌었습니다. 세션을 다시 열어 주세요.");}
  public record Card(String id,String nodeId,String domain,String title,String kind,String prompt,String reference,String rubric,String revision){}
  public record Schedule(int stage,LocalDate due,LocalDate lastReview,int attempts,int lapses){}
- public record CardStatus(String id,String nodeId,String domain,String title,String kind,Schedule schedule){}
+ public record CardStatus(String id,String nodeId,String domain,String title,String kind,Schedule schedule,List<String> eligibleModes){}
  public record Catalog(int total,int due,int fresh,int attempts,List<CardStatus> cards){}
  public record Item(int position,String cardId,String nodeId,String domain,String title,String kind,String prompt,String answer,String reference,String rubric,String rating,String ratingOrigin,LocalDate currentDue){}
  public record Session(String id,String status,List<Item> items){}
