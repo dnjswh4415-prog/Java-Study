@@ -79,14 +79,27 @@ public class LearningOutcomeService {
   var result=new LinkedHashMap<String,FirstExam>();
   db.query("SELECT task_id,revision,passed,total,created_at FROM blank_exam_attempts ORDER BY created_at,id",rs->{
    String id=rs.getString(1);if(current("blank",id,rs.getString(2)))
-    result.putIfAbsent("blank:"+id,new FirstExam("BLANK_EXAM",id,rs.getInt(3),rs.getInt(4),rs.getTimestamp(5).toLocalDateTime().toString()));
+    result.putIfAbsent("blank:"+id,new FirstExam("BLANK_EXAM",id,rs.getInt(3),rs.getInt(4),rs.getTimestamp(5).toLocalDateTime().toString(),null));
   });
-  db.query("SELECT revision,engine,passed,total,created_at,challenge_id FROM spring_project_attempts WHERE training_context='STANDALONE' ORDER BY created_at,id",rs->{
-   String engine=rs.getString(2);
-   String challenge=rs.getString(6);
-   if(SpringProjectRunner.independent(challenge)&&current("project",challenge,rs.getString(1))&&Set.of("H2","MYSQL").contains(engine))
-    result.putIfAbsent(challenge+":"+engine,new FirstExam("INDEPENDENT_"+engine,challenge,rs.getInt(3),rs.getInt(4),rs.getTimestamp(5).toLocalDateTime().toString()));
+  var attempts=new ArrayList<TransferEvidence.Attempt>();
+  db.query("""
+    SELECT id,challenge_id,revision,engine,passed,total,created_at,training_context
+    FROM spring_project_attempts
+    WHERE challenge_id IN ('seat-cancellation','bundle-reservation')
+    ORDER BY created_at,id
+    """,rs->{
+   String challenge=rs.getString("challenge_id"),engine=rs.getString("engine");
+   if(current("project",challenge,rs.getString("revision"))&&Set.of("H2","MYSQL").contains(engine))
+    attempts.add(new TransferEvidence.Attempt(rs.getString("id"),challenge,engine,rs.getString("training_context"),
+      rs.getInt("passed"),rs.getInt("total"),rs.getTimestamp("created_at").toLocalDateTime()));
   });
+  for(var attempt:attempts){
+   if(!"STANDALONE".equals(attempt.context()))continue;
+   result.computeIfAbsent(attempt.challenge()+":"+attempt.engine(),unused->new FirstExam(
+     "INDEPENDENT_"+attempt.engine(),attempt.challenge(),attempt.passed(),attempt.total(),attempt.at().toString(),
+     TransferEvidence.compare(attempt,attempts,id->db.queryForObject(
+       "SELECT case_json FROM spring_project_attempts WHERE id=?",String.class,id),mapper)));
+  }
   return List.copyOf(result.values());
  }
  static Mode compareMode(String mode,List<Observation> rows,LocalDateTime split){
@@ -109,6 +122,6 @@ public class LearningOutcomeService {
  }
  record Observation(String mode,String item,LocalDateTime at,boolean pass){}
  public record Mode(String mode,long previousAttempts,long recentAttempts,int previousItems,int recentItems,int pairedItems,int beforePass,int afterPass,int improved,int regressed,Double changePercentagePoints){}
- public record FirstExam(String mode,String item,int passed,int total,String at){}
+ public record FirstExam(String mode,String item,int passed,int total,String at,TransferEvidence.Comparison comparison){}
  public record Report(String previousStart,String previousEnd,String recentStart,String recentEnd,int days,List<Mode> modes,List<FirstExam> firstExams,String notice){}
 }
