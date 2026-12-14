@@ -43,7 +43,7 @@ it("compares a stored snapshot without replacing current edits",async()=>{
  fireEvent.change(await screen.findByLabelText("비교 기준 제출"),{target:{value:"old"}});
  fireEvent.click(screen.getByRole("button",{name:"파일 변경 비교"}));
  await screen.findByRole("heading",{name:"이전 · A.java"});
- expect(screen.getByLabelText("Java 소스 편집기")).toHaveValue("class A {int current;}");
+ expect(await screen.findByLabelText("Java 소스 편집기")).toHaveValue("class A {int current;}");
  expect(screen.getByText("class A {int previous;}")).toBeInTheDocument();
  expect(screen.getByRole("button",{name:"B.java"}).parentElement).toHaveTextContent("삭제");
  expect(screen.getByRole("button",{name:"C.java"}).parentElement).toHaveTextContent("추가");
@@ -73,9 +73,9 @@ it("adds only missing V4 starter files and submits with V4 revision and prior My
  fireEvent.change(await screen.findByLabelText("연속 프로젝트 단계"),{target:{value:"4"}});
  fireEvent.change(screen.getByLabelText("이전 단계 기준 제출"),{target:{value:"v3"}});
  fireEvent.change(screen.getByLabelText("Java 파일 선택"),{target:{value:"OrderService.java"}});
- fireEvent.change(screen.getByLabelText("Java 소스 편집기"),{target:{value:"class OrderService {int myCode;}"}});
+ fireEvent.change(await screen.findByLabelText("Java 소스 편집기"),{target:{value:"class OrderService {int myCode;}"}});
  fireEvent.click(screen.getByRole("button",{name:"누락된 V4 템플릿 추가"}));
- expect(screen.getByLabelText("Java 소스 편집기")).toHaveValue("class OrderService {int myCode;}");
+ expect(await screen.findByLabelText("Java 소스 편집기")).toHaveValue("class OrderService {int myCode;}");
  fireEvent.click(screen.getByRole("button",{name:"전체 계약 제출"}));
  await screen.findByText("PASS · 26/26");
  expect(mock).toHaveBeenCalledWith("/commerce-evolution/run","POST",expect.objectContaining({stage:4,revision:"r4",baselineId:"v3",files:expect.objectContaining({"OrderService.java":"class OrderService {int myCode;}"})}));
@@ -124,6 +124,6 @@ it("opens a related visual lesson from a failed actual contract without an extra
  expect(screen.getByText(/선택한 실제 계약 상태: FAIL/)).toBeInTheDocument();
  fireEvent.click(screen.getByRole("button",{name:"다음 동작"}));
  expect(screen.getByText("단계 2/3")).toBeInTheDocument();
- expect(screen.getByLabelText("Java 소스 편집기")).toHaveValue("class A {}");
+ expect(await screen.findByLabelText("Java 소스 편집기")).toHaveValue("class A {}");
  await waitFor(()=>expect(mock).toHaveBeenCalledTimes(3));
 });

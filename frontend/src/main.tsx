@@ -3,9 +3,7 @@ import {TraceLibrary} from "./TraceLibrary";
 import {SampleReplay} from "./SampleReplay";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import CodeMirror from "@uiw/react-codemirror";
-import { java } from "@codemirror/lang-java";
-import { sql } from "@codemirror/lang-sql";
+import {StudyEditor} from "./StudyEditor";
 import {
   api,
   readRecovery,
@@ -709,12 +707,11 @@ function Editor({
             </button>
           </div>
           {draft ? (
-            <CodeMirror
+            <StudyEditor
               value={draft.code}
-              height="440px"
-              extensions={[t.language === "JAVA" ? java() : sql()]}
+              language={t.language}
               editable={!busy}
-              aria-label="코드 입력"
+              label="코드 입력"
               onChange={(code) => {
                 const next = { ...draft, code };
                 setDraft(next);

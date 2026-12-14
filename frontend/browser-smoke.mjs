@@ -14,6 +14,8 @@ try {
     viewport: { width: 1440, height: 1000 },
   });
   const errors = [];
+  let editorDownloads=0;
+  let offlineEditor=false;
   const coachRequests = [];
   const evolutionRequests = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -64,7 +66,7 @@ try {
       const data = url.pathname.endsWith("/catalog")
         ? catalog
         : url.pathname.includes("/drafts/")
-          ? { code: catalog.tasks[0].starter, revision: 0 }
+          ? { code: catalog.tasks.find(t=>String(t.id)===url.pathname.split("/").pop()).starter, revision: 0 }
           : url.pathname.endsWith("/status")
             ? { enabled: false }
             : [];
@@ -72,6 +74,10 @@ try {
         contentType: "application/json",
         body: JSON.stringify(data),
       });
+    }
+    if(url.pathname.startsWith("/learn/assets/SyntaxEditor-")){
+      editorDownloads++;
+      if(offlineEditor)return route.abort("failed");
     }
     const name = url.pathname.endsWith("/")
       ? url.pathname + "index.html"
@@ -97,9 +103,11 @@ try {
   await page
     .getByRole("heading", { name: "문자열: 같은 객체와 같은 값", exact: true })
     .waitFor();
+  if(editorDownloads)throw Error("Book browsing loaded the syntax editor");
   await page.goto("http://workbench.test/learn/#/practice/1101");
   const editor = page.locator(".cm-content");
   await editor.waitFor();
+  if(editorDownloads!==1)throw Error("Expected a single editor bundle on first use");
   await editor.click();
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type("public class Main { /* KEEP_MY_CODE */ }");
@@ -207,6 +215,29 @@ try {
   if(evolutionRequests.length!==1||!evolutionRequests[0].files["A.java"].includes("KEEP_EVOLUTION"))throw Error("Evolution submitted incorrect snapshot");
   await page.getByRole("button",{name:"초안 저장"}).click();
   await page.screenshot({path:"../target/browser-check/evolution-editor-desktop.png",fullPage:true});
+  // Fail just the optional editor chunk on a full reload and verify recovery in both directions.
+  await page.goto("http://workbench.test/learn/#/practice/1101");
+  await editor.waitFor();
+  offlineEditor=true;
+  await page.reload();
+  const fallback=page.getByRole("textbox",{name:"코드 입력",exact:true});
+  await fallback.waitFor();
+  if(!(await fallback.inputValue()).includes("KEEP_MY_CODE"))throw Error("Fallback lost the recovered draft");
+  await fallback.fill("public class Main { /* BASIC_EDIT */ }");
+  offlineEditor=false;
+  await page.reload();
+  await editor.waitFor();
+  if(!(await editor.innerText()).includes("BASIC_EDIT"))throw Error("Syntax editor lost the plain draft");
+  await page.goto("http://workbench.test/learn/#/practice/2101");
+  await page.reload();
+  await editor.waitFor();
+  if((await editor.innerText()).includes("BASIC_EDIT"))throw Error("Java draft leaked into SQL");
+  await editor.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type("SELECT 42 AS saved_value");
+  await page.reload();
+  await editor.waitFor();
+  if(!(await editor.innerText()).includes("saved_value"))throw Error("SQL editor lost its draft");
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Chromium: built app search, real editor retention, staged hint, disabled grader, reload recovery AI consent, learner code retention, stale analysis clearing and mobile overflow checks passed. API responses mocked.",
