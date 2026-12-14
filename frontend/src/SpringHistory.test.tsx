@@ -29,3 +29,28 @@ it("refreshes only this task and identifies progressive code before restoration"
   fireEvent.change(editor,{target:{value:"edited"}});
   expect(screen.queryByLabelText("좌석 취소 참조 구현 복습")).toBeNull();
 });
+
+it("opens the failing source line in an independent exam and removes stale locations on editing",async()=>{
+  const location={file:"ReservationService.java",line:3,column:19};
+  vi.stubGlobal("fetch",vi.fn(async(url:string)=>Response.json(
+    url.endsWith("/run")?{status:"BUILD_ERROR",saved:false,total:0,feedback:"컴파일 실패",location}:
+    {enabled:true,challenge,history:[]}
+  )));
+  render(<SpringProject challengeId={challenge.id}/>);
+  fireEvent.click(await screen.findByText(location.file));
+  const service=screen.getByLabelText(location.file+" 코드");
+  fireEvent.change(service,{target:{value:"package com.example.reservation;\nclass ReservationService {\n    int missing = ;\n}"}});
+  fireEvent.click(screen.getByText("ReservationController.java"));
+  fireEvent.click(screen.getByText("전체 계약 제출 (10)"));
+  fireEvent.click(await screen.findByText("ReservationService.java 3행 19열로 이동"));
+  const target=screen.getByLabelText(location.file+" 코드") as HTMLTextAreaElement;
+  expect(target).toHaveFocus();
+  expect(target.value.slice(target.selectionStart,target.selectionEnd)).toBe("    int missing = ;");
+  expect(screen.queryByText(/공개 계약 실행/)).toBeNull();
+  expect(screen.queryByLabelText("좌석 취소 참조 구현 복습")).toBeNull();
+  fireEvent.change(target,{target:{value:"fixed"}});
+  expect(screen.queryByText(/19열로 이동/)).toBeNull();
+  fireEvent.click(screen.getByText("전체 계약 제출 (10)"));
+  await screen.findByText("컴파일 실패");
+  expect(screen.queryByText(/19열로 이동/)).toBeNull();
+});

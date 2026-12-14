@@ -32,6 +32,7 @@ for name in $(printf '%s' "$suite" | tr ',' ' '); do
   if grep -q 'COMPILATION ERROR' /tmp/mvn.log; then
    printf 'RESULT|BUILD_ERROR|0|0\n'
    # bounded compiler diagnostics only; never expose private test inputs
+   if [ "$mode" = FULL ]; then sed -nE -f /opt/compiler-location.sed /tmp/mvn.log; fi
    if [ "$mode" = PUBLIC ]; then grep -E '^\[ERROR\]' /tmp/mvn.log | head -c 1800 || true; fi
    exit 0
   fi
