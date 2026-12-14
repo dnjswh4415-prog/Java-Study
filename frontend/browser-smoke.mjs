@@ -17,10 +17,18 @@ try {
   let editorDownloads=0;
   let offlineEditor=false;
   const coachRequests = [];
+  let compareSamples=false,runs=0;
   const evolutionRequests = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("http://workbench.test/**", async (route) => {
     const url = new URL(route.request().url());
+    if(compareSamples&&url.pathname==="/api/workbench/status")return route.fulfill({json:{enabled:true}});
+    if(compareSamples&&url.pathname==="/api/workbench/tasks/1101/run"){
+      const fixed=++runs===2;
+      return route.fulfill({json:{id:null,taskId:1101,saved:false,correct:fixed,feedback:"fixture",
+        totalTests:2,passedTests:fixed?2:0,sampleOutputs:fixed?["SAME","DIFFERENT"]:["DIFFERENT"],
+        sampleDifference:fixed?null:{sample:1,line:1,column:1,actualCodePoint:68,expectedCodePoint:83}}});
+    }
     if (url.pathname === "/api/workbench/commerce-evolution") {
       return route.fulfill({contentType:"application/json",body:JSON.stringify({enabled:true,revision:"browser-fixture",starter:{"A.java":"class A {}","B.java":"class B {}"},history:[{id:"old",stage:1,revision:"browser-fixture",engine:"MYSQL",status:"PASS",passed:5,total:5,sourceHash:"a".repeat(64),baselineId:null,createdAt:"2026-12-12"}]})});
     }
@@ -238,6 +246,24 @@ try {
   await page.reload();
   await editor.waitFor();
   if(!(await editor.innerText()).includes("saved_value"))throw Error("SQL editor lost its draft");
+  compareSamples=true;
+  await page.goto("http://workbench.test/learn/#/practice/1101");
+  const runSample=page.getByRole("button",{name:"예제 실행",exact:true});
+  await editor.waitFor();
+  await runSample.click();
+  await page.getByText("fixture",{exact:true}).waitFor();
+  await editor.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type("class Main { /* repair */ }");
+  await page.getByText("fixture",{exact:true}).waitFor({state:"detached"});
+  await runSample.click();
+  const comparison=page.getByRole("region",{name:"공개 예제 수정 비교"});
+  await comparison.getByText("이번에 처음 확인").waitFor();
+  await comparison.getByText("바꾼 코드 구간 보기").click();
+  await comparison.getByText(/class Main .*repair/).waitFor();
+  await comparison.getByText("비교 기록 지우기").click();
+  await comparison.waitFor({state:"detached"});
+  if(runs!==2||!(await editor.innerText()).includes("repair"))throw Error("Unexpected sample execution or edit");
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Chromium: built app search, real editor retention, staged hint, disabled grader, reload recovery AI consent, learner code retention, stale analysis clearing and mobile overflow checks passed. API responses mocked.",
