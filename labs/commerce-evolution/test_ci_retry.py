@@ -8,6 +8,15 @@ class RetryTest(unittest.TestCase):
         self.assertTrue(retryable(ERROR))
         self.assertTrue(retryable("#9 12.5 " + ERROR))
 
+    def test_jar_plugin_transfer_failure_from_java_ci(self):
+        error = ("[ERROR] The following artifacts could not be resolved: "
+                 "org.apache.maven.plugins:maven-jar-plugin:pom:3.4.2 (absent): "
+                 "Could not transfer artifact org.apache.maven.plugins:maven-jar-plugin:pom:3.4.2 "
+                 "from/to central (https://repo.maven.apache.org/maven2): HTTP Status: 429")
+        self.assertTrue(retryable(error))
+        self.assertFalse(retryable(error.replace("429", "404")))
+        self.assertFalse(retryable(error + "\nTests run: 2, Failures: 0, Errors: 1"))
+
     def test_does_not_retry_compilation_or_test_failures(self):
         self.assertFalse(retryable(ERROR + "\n[ERROR] COMPILATION ERROR"))
         self.assertFalse(retryable(ERROR + "\nTests run: 18, Failures: 1, Errors: 0"))

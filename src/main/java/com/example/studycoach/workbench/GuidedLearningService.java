@@ -20,7 +20,7 @@ public class GuidedLearningService {
   new Step("concept","트랜잭션 원리 학습","REFLECTION","#/spring/transaction","자기 호출·예외 전파·커밋 경계를 읽고 자신의 말로 정리하세요.","#/grounded/SPRING/transaction"),
   new Step("prediction","Spring 동작 예측","SPRING","#/spring/transaction","현재 단계 시작 후 현행 예측 문항을 제출하고 정답을 확인하세요.","#/grounded/SPRING/self-invocation"),
   new Step("implement","예약 API 직접 구현","PROJECT_H2","#/spring-project/reservation-api/H2","전체 H2 계약을 통과해야 합니다. 공개 실행은 증거가 아닙니다.","#/spring/transaction"),
-  new Step("mysql","실제 MySQL 롤백·동시성 검증","PROJECT_MYSQL","#/spring-project/reservation-api/MYSQL","같은 예약 과제의 실제 MySQL 전체 계약을 통과하세요. H2 제출과 코드 동일성은 확인하지 않습니다.","#/mysql/transaction"),
+  new Step("mysql","실제 MySQL 롤백·동시성 검증","PROJECT_MYSQL","#/spring-project/reservation-api/MYSQL","같은 예약 과제의 실제 MySQL 전체 계약을 통과하세요. H2를 통과한 파일과 비교해 코드 변경과 DB 차이를 구분하세요.","#/mysql/transaction"),
   new Step("review","잘못된 코드 판별","QUIZ","#/grounded/SPRING/self-invocation","트랜잭션 경계와 동시성 결함을 구별하세요.","#/grounded/MYSQL/lock%20wait%20timeout"),
   new Step("transfer","독립 응용: 좌석 취소","TRANSFER_MYSQL","#/spring-project/seat-cancellation/MYSQL","별도 요구사항의 전체 MySQL 계약을 제출하세요. 외부 도움 여부는 인증하지 않습니다.","#/spring-project/reservation-api/MYSQL"),
   new Step("interview","기술 면접 및 자기평가","INTERVIEW","#/interview/s-transaction","면접의 본답변·꼬리 답변·자기평가를 저장하세요.","#/retention/s-transaction")
@@ -115,12 +115,47 @@ public class GuidedLearningService {
   return missing();
  }
  private static Evidence missing(){return new Evidence("UNOBSERVED",false,"NONE",null,null,null,null,"해당 단계 시작 이후 현재 버전의 평가 기록이 없습니다.");}
+ private Map<String,String> projectFiles(String id, String engine) {
+  var sources=db.query("SELECT source_json FROM spring_project_attempts WHERE id=? AND challenge_id='reservation-api' AND revision=? AND engine=?",
+    (rs,i)->rs.getString(1),id,reservationRevision,engine);
+  if(sources.size()!=1)return null;
+  try {
+   var files=new LinkedHashMap<String,String>();
+   var tree=mapper.readTree(sources.getFirst());
+   if(tree==null||!tree.isObject()||tree.size()!=SpringProjectRunner.FILES.size())return null;
+   for(String name:SpringProjectRunner.FILES){
+    var value=tree.path(name);
+    if(!value.isTextual()||value.asText().isBlank())return null;
+    files.put(name,value.asText());
+   }
+   return files;
+  }catch(IOException e){return null;}
+ }
+
+ private String compareSources(List<Event> events, Evidence current) {
+  Evidence h2=null, mysql=null;
+  for(var event:events){
+   if(event.stepIndex()==3 && event.evidence().eligible())h2=event.evidence();
+   if(event.stepIndex()==4)mysql=event.evidence();
+  }
+  if(current!=null && "PROJECT_MYSQL".equals(current.mode()))mysql=current;
+  if(h2==null||mysql==null)return null;
+  var left=projectFiles(h2.recordId(),"H2");
+  var right=projectFiles(mysql.recordId(),"MYSQL");
+  if(left==null||right==null)return "저장된 세 파일을 확인할 수 없어 코드 비교를 보류했습니다.";
+  if(ProgressiveProjectService.sourceHash(left).equals(ProgressiveProjectService.sourceHash(right)))
+   return "예약 API의 H2 통과본과 MySQL 제출본 세 파일이 같습니다. 테스트 결과와 실행 환경은 별도로 확인하세요.";
+  var changed=SpringProjectRunner.FILES.stream().filter(name->!left.get(name).equals(right.get(name))).toList();
+  return "H2 통과본과 다른 파일은 "+String.join(", ",changed)+"입니다. 공백도 비교합니다. 같은 코드로 두 DB에서 재검증한 뒤 원인을 판단하세요.";
+ }
+
  private View view(Row row){
   boolean compatible=row.revision().equals(REVISION);
   Step current=compatible&&row.status().equals("ACTIVE")?STEPS.get(row.index()):null;
   List<Question> questions=current!=null&&current.kind().equals("QUIZ")?(row.index()==0?PRE:REVIEW):List.of();
   var events=db.query("SELECT step_index,evidence_json,created_at FROM guided_learning_events WHERE session_id=? ORDER BY id",(r,i)->new Event(r.getInt(1),decode(r.getString(2)),r.getTimestamp(3).toLocalDateTime().toString()),row.id());
-  return new View(row.id(),row.revision(),row.status(),row.index(),row.entered().toString(),compatible?STEPS:List.of(),current,questions,current!=null&& !Set.of("QUIZ","REFLECTION").contains(current.kind())?observe(row):null,events,
+  var observation=current!=null&& !Set.of("QUIZ","REFLECTION").contains(current.kind())?observe(row):null;
+  return new View(row.id(),row.revision(),row.status(),row.index(),row.entered().toString(),compatible?STEPS:List.of(),current,questions,observation,events,compatible?compareSources(events,observation):null,
     "고정된 8단계 과정입니다. 자기 설명·면접 자기평가는 객관적 채점과 구분됩니다. 실행 실패나 기록 없음은 통과가 아니며, 세션 완료는 숙련도 인증이 아닙니다. AI 자동 호출 없음.");
  }
  private void requireActive(Row row,int expected){
@@ -138,5 +173,5 @@ public class GuidedLearningService {
  public record Evidence(String outcome,boolean eligible,String mode,String recordId,Integer passed,Integer total,String observedAt,String detail){}
  public record Event(int stepIndex,Evidence evidence,String at){}
  public record Summary(String id,String revision,String status,int stepIndex,String createdAt){}
- public record View(String id,String revision,String status,int stepIndex,String enteredAt,List<Step> steps,Step current,List<Question> questions,Evidence observation,List<Event> events,String notice){}
+ public record View(String id,String revision,String status,int stepIndex,String enteredAt,List<Step> steps,Step current,List<Question> questions,Evidence observation,List<Event> events,String sourceComparison,String notice){}
 }
