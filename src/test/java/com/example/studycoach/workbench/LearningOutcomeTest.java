@@ -18,6 +18,51 @@ class LearningOutcomeTest {
  @Autowired LearningOutcomeService service;
  @Autowired JdbcTemplate db;
  @Autowired MockMvc mvc;
+ @Test void rejectsUnverifiableCaseChangesAndDoesNotCountTiedTimestamps()throws Exception{
+  var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
+  var checks=SpringProjectRunner.CHECKS.get("seat-cancellation");
+  var at=LocalDate.now().atStartOfDay();
+  var first=new TransferEvidence.Attempt("one","seat-cancellation","H2","STANDALONE",10,10,at);
+  var tied=new TransferEvidence.Attempt("tie","seat-cancellation","MYSQL","STANDALONE",10,10,at);
+  var last=new TransferEvidence.Attempt("two","seat-cancellation","H2","STANDALONE",10,10,at.plusHours(1));
+  var rows=new ArrayList<>(checks.stream().map(c->Map.of("id",c.id(),"status","PASS")).toList());
+  var good=mapper.writeValueAsString(rows);
+  rows.set(0,rows.get(1));
+  for(String invalid:List.of("{","[]",mapper.writeValueAsString(rows),good.replaceFirst("PASS","FAIL"))){
+   var comparison=TransferEvidence.compare(first,List.of(first,tied,last),id->id.equals("one")?good:invalid,mapper);
+   assertEquals(0,comparison.priorOtherEngine());
+   assertFalse(comparison.latestVerified());
+   assertFalse(comparison.comparable());
+   assertTrue(comparison.regressed().isEmpty());
+  }
+ }
+ @Test void comparesCaseIdentitiesAndEarlierExposureWithoutReturningSourceOrHints()throws Exception{
+  var checks=SpringProjectRunner.CHECKS.get("bundle-reservation");
+  int sequence=0;
+  for(String type:List.of("old","training","other","first","latest","later-training")){
+   var details=new ArrayList<Map<String,String>>();
+   int failed=type.equals("latest")?1:0;
+   for(int i=0;i<checks.size();i++)details.add(Map.of("id",checks.get(i).id(),
+     "status",i==failed?"FAIL":"PASS","hint","not-in-report"));
+   if(type.equals("latest"))Collections.reverse(details);
+   db.update("""
+     INSERT INTO spring_project_attempts(id,challenge_id,revision,source_json,result,passed,total,
+       engine,created_at,training_context,case_json) VALUES(?,?,?,?,?,?,?,?,?,?,?)
+     """,type,"bundle-reservation",type.equals("old")?"old":"bundle-v1","private-source","FAIL",11,12,
+     type.equals("other")?"H2":"MYSQL",LocalDate.now().atStartOfDay().plusMinutes(sequence++),
+     type.endsWith("training")?"PROGRESSIVE":"STANDALONE",new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(details));
+  }
+  var exam=service.compare(7).firstExams().stream().filter(e->e.mode().equals("INDEPENDENT_MYSQL")).findFirst().orElseThrow();
+  var c=exam.comparison();
+  assertEquals(2,c.attempts());assertEquals(1,c.priorTraining());assertEquals(1,c.priorOtherEngine());
+  assertTrue(c.comparable());assertEquals(List.of(checks.getFirst().label()),c.fixed());
+  assertEquals(List.of(checks.get(1).label()),c.regressed());assertEquals(c.regressed(),c.remaining());
+  var body=mvc.perform(get("/api/workbench/learning-outcomes").param("days","7"))
+   .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+  assertFalse(body.contains("private-source"));assertFalse(body.contains("not-in-report"));
+  db.update("UPDATE spring_project_attempts SET case_json='bad' WHERE id='latest'");
+  assertTrue(service.compare(7).firstExams().stream().noneMatch(e->e.comparison().comparable()));
+ }
  @Test void firstAttemptsAreSeparateByIndependentExamAndExcludeProgressiveTraining(){
   int n=0;
   for(String id:List.of("seat-cancellation","bundle-reservation")){

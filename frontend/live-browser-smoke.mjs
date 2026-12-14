@@ -100,10 +100,15 @@ try{
  // Wait for the asynchronous session/history refresh before entering the explanation.
  await reflection.locator("xpath=self::textarea[not(@disabled)]").waitFor();
  const explanation="프록시 호출 경계와 예외 전파를 확인하고 같은 트랜잭션에서 변경이 롤백되는지 검증합니다.";
- await reflection.fill("");
+ if(await reflection.inputValue()!=="")throw Error("Unexpected draft in fresh session");
+ await reflection.click();
+ if(!await reflection.evaluate(el=>el===document.activeElement))throw Error("Reflection focus lost before typing");
  // ASCII keyboard events and Korean text insertion are separate checks; this does not emulate an IME.
  await reflection.pressSequentially("proxy boundary");
  if(await reflection.inputValue()!=="proxy boundary")throw Error("Guided reflection keyboard input did not survive session hydration");
+ await page.getByRole("button",{name:"통합 세션 시작 / 이어가기"}).click();
+ await reflection.locator("xpath=self::textarea[not(@disabled)]").waitFor();
+ if(await reflection.inputValue()!=="proxy boundary")throw Error("Draft cleared on same-step resume");
  await reflection.fill(explanation);
  if(await reflection.inputValue()!==explanation)throw Error("Guided reflection Korean input did not survive session hydration");
  await page.getByRole("button",{name:"자기 설명 저장"}).click();
