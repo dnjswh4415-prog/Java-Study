@@ -50,7 +50,7 @@ jobs:
           node --check src/main/resources/static/official-evidence.js
           node --test src/test/js/official-evidence.test.cjs
       - name: Java API, migration, and existing regression suite; build React into Spring resources
-        run: mvn -B test
+        run: python labs/commerce-evolution/ci_retry.py --log-dir target/ci-retry/test -- mvn -B -U test
       - name: Real Chromium built-UI smoke (mocked API, no web server)
         working-directory: frontend
         run: |
@@ -58,7 +58,7 @@ jobs:
           npx playwright install --with-deps chromium
           node browser-smoke.mjs
       - name: Build executable Spring app for real HTTP browser verification
-        run: mvn -B -DskipTests -Dskip.frontend=true package
+        run: python labs/commerce-evolution/ci_retry.py --log-dir target/ci-retry/package -- mvn -B -U -DskipTests -Dskip.frontend=true package
       - name: Live Chromium with real Spring API and disposable H2
         working-directory: frontend
         run: node live-browser-smoke.mjs

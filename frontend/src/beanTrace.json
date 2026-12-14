@@ -1,0 +1,10 @@
+[
+  "Gateway()",
+  "OrderService(Gateway)",
+  "@PostConstruct",
+  "ApplicationStartedEvent",
+  "ApplicationRunner.run",
+  "ApplicationReadyEvent",
+  "ContextClosedEvent",
+  "@PreDestroy"
+]
