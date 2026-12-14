@@ -58,10 +58,16 @@ public class RetentionService {
  public Session session(String id){
   var state=jdbc.query("SELECT status FROM retention_sessions WHERE id=?",(rs,n)->rs.getString(1),id);
   if(state.isEmpty())throw new ResponseStatusException(NOT_FOUND);
-  var items=jdbc.query("SELECT * FROM retention_items WHERE session_id=? ORDER BY position",(rs,n)->{
+  var items=jdbc.query("""
+    SELECT i.*, s.due_date AS current_due
+    FROM retention_items i
+    LEFT JOIN retention_schedule s ON s.card_id=i.card_id AND s.revision=i.revision
+    WHERE i.session_id=? ORDER BY i.position
+    """,(rs,n)->{
    var c=cards.get(rs.getString("card_id"));if(c==null||!c.revision().equals(rs.getString("revision")))throw new ResponseStatusException(CONFLICT,"문항 버전 변경");
    String answer=rs.getString("answer"),rating=rs.getString("rating");
-   return new Item(rs.getInt("position"),c.id(),c.nodeId(),c.domain(),c.title(),c.kind(),c.prompt(),answer,answer==null?null:c.reference(),answer==null?null:c.rubric(),rating);
+   return new Item(rs.getInt("position"),c.id(),c.nodeId(),c.domain(),c.title(),c.kind(),c.prompt(),answer,answer==null?null:c.reference(),answer==null?null:c.rubric(),rating,
+     rating==null?null:rs.getString("rating_origin"),rating==null?null:rs.getObject("current_due",LocalDate.class));
   },id);
   return new Session(id,state.getFirst(),items);
  }
@@ -114,7 +120,7 @@ public class RetentionService {
  public record Schedule(int stage,LocalDate due,LocalDate lastReview,int attempts,int lapses){}
  public record CardStatus(String id,String nodeId,String domain,String title,String kind,Schedule schedule){}
  public record Catalog(int total,int due,int fresh,int attempts,List<CardStatus> cards){}
- public record Item(int position,String cardId,String nodeId,String domain,String title,String kind,String prompt,String answer,String reference,String rubric,String rating){}
+ public record Item(int position,String cardId,String nodeId,String domain,String title,String kind,String prompt,String answer,String reference,String rubric,String rating,String ratingOrigin,LocalDate currentDue){}
  public record Session(String id,String status,List<Item> items){}
  public record History(String id,String status,String createdAt){}
 }
