@@ -1,3 +1,4 @@
+import {StreamTrace} from "./StreamTrace";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import CodeMirror from "@uiw/react-codemirror";
@@ -230,7 +231,7 @@ export function App() {
               ) : view === "grounded" ? (
                 <GroundedLearning key={route} initialDomain={id} initialQuestion={safeDecode(route.split("/")[2]||"")} />
               ) : view === "execution-trace" ? (
-                <><JavaExecutionTrace /><ConstructorTrace /><ControlFlowTrace /><CollectionTrace /></>
+                <><JavaExecutionTrace /><ConstructorTrace /><ControlFlowTrace /><CollectionTrace /><StreamTrace /></>
               ) : view === "performance" ? (
                 <PerformanceLab />
               ) : view === "mysql-lab" ? (

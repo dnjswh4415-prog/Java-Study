@@ -9,6 +9,24 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 LAB = ROOT / "labs/java-execution-trace"
 FIXTURE = ROOT / "frontend/src/javaExecutionTrace.json"
 
+def verify_stdout(name, modes):
+    source = LAB / f"{name}Demo.java"
+    fixture = FIXTURE.parent / f"{name.lower()}Trace.json"
+    expected = json.loads(fixture.read_text(encoding="utf-8"))
+    if source.read_text(encoding="utf-8").splitlines() != expected["source"]:
+        raise AssertionError(f"{name}: displayed source mismatch")
+    if set(expected["scenarios"]) != set(modes):
+        raise AssertionError(f"{name}: unexpected scenarios")
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["javac", "-d", tmp, source], check=True, timeout=30)
+        for mode in modes:
+            output = subprocess.check_output(
+                ["java", "-cp", tmp, f"{name}Demo", mode], text=True, timeout=10)
+            if output.splitlines() != expected["scenarios"][mode]:
+                raise AssertionError(f"{name}/{mode}: unexpected output {output!r}")
+            print(f"{name}/{mode}: PASS")
+
+
 def main():
     expected = json.loads(FIXTURE.read_text(encoding="utf-8"))
     source = (LAB / "DispatchDemo.java").read_text(encoding="utf-8").splitlines()
@@ -85,6 +103,7 @@ def main():
             if actual.stdout.splitlines() != rows:
                 raise AssertionError(f"{mode}: collection snapshot mismatch: {actual.stdout!r}")
             print(f"{mode}: PASS ({sum(not r.startswith('OUT' + chr(9)) for r in rows)} measured snapshots)")
+    verify_stdout("Stream", ("first", "all", "loop"))
     return 0
 
 if __name__ == "__main__":
