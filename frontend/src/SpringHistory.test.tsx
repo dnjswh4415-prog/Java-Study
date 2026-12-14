@@ -1,3 +1,4 @@
+import bundle from "../../src/main/resources/spring-project/bundle-reservation.json";
 import {afterEach,expect,it,vi} from "vitest";
 import {fireEvent,render,screen} from "@testing-library/react";
 import {SpringProject} from "./SpringProject";
@@ -53,4 +54,25 @@ it("opens the failing source line in an independent exam and removes stale locat
   fireEvent.click(screen.getByText("전체 계약 제출 (10)"));
   await screen.findByText("컴파일 실패");
   expect(screen.queryByText(/19열로 이동/)).toBeNull();
+});
+
+it("submits the two-product task independently and does not show seat-specific results",async()=>{
+  const calls:unknown[]=[];
+  vi.stubGlobal("fetch",vi.fn(async(url:string,init?:RequestInit)=>{
+    if(init?.method==="POST"){
+      calls.push(JSON.parse(String(init.body)));
+      return Response.json({id:"bundle",status:"FAIL",saved:true,passed:5,total:12,feedback:"제출 확인",cases:[]});
+    }
+    return Response.json(url.includes("/history?")?[]:{enabled:true,challenge:bundle,history:[]});
+  }));
+  render(<SpringProject challengeId={bundle.id} initialEngine="MYSQL"/>);
+  const submit=await screen.findByText("전체 계약 제출 (12)");
+  expect(calls).toHaveLength(0);
+  expect(screen.queryByText("단계별 힌트")).toBeNull();
+  expect(screen.queryByText(/공개 계약 실행/)).toBeNull();
+  fireEvent.click(submit);
+  await screen.findByText("제출 확인");
+  expect(calls).toEqual([expect.objectContaining({challengeId:bundle.id,revision:bundle.revision,mode:"FULL",engine:"MYSQL"})]);
+  expect(screen.queryByLabelText("좌석 취소 참조 구현 복습")).toBeNull();
+  expect(screen.queryByText(/저장된 제출 AI 검토/)).toBeNull();
 });

@@ -29,7 +29,7 @@ public class SpringProjectCoachController{
  @PostMapping("/{attempt}") public Reply review(@PathVariable String attempt,@Valid @RequestBody Consent req)throws IOException{
   if(!Boolean.TRUE.equals(req.consent()))throw new ResponseStatusException(BAD_REQUEST);
   var stored=projects.detail(attempt);var c=projects.challenge(stored.challengeId());
-  if(c.id().equals("seat-cancellation"))throw new ResponseStatusException(CONFLICT,"독립 응용 시험은 AI 코칭을 제공하지 않습니다.");
+  if(SpringProjectRunner.independent(c.id()))throw new ResponseStatusException(CONFLICT,"독립 응용 시험은 AI 코칭을 제공하지 않습니다.");
   if(!stored.revision().equals(c.revision())||stored.cases().size()!=stored.total())throw new ResponseStatusException(CONFLICT,"현재 버전의 상세 실행 결과가 필요합니다.");
   if(!ollama.ready())throw new ResponseStatusException(SERVICE_UNAVAILABLE);
   // No client-supplied test counts or current drafts. Only the immutable completed submission.

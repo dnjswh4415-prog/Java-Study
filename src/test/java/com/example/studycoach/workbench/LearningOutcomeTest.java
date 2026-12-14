@@ -18,6 +18,24 @@ class LearningOutcomeTest {
  @Autowired LearningOutcomeService service;
  @Autowired JdbcTemplate db;
  @Autowired MockMvc mvc;
+ @Test void firstAttemptsAreSeparateByIndependentExamAndExcludeProgressiveTraining(){
+  int n=0;
+  for(String id:List.of("seat-cancellation","bundle-reservation")){
+   boolean bundle=id.equals("bundle-reservation");
+   int total=bundle?12:10;
+   for(String context:List.of("PROGRESSIVE","STANDALONE","STANDALONE")){
+    int passed=n%3==1?2:total;
+    db.update("INSERT INTO spring_project_attempts(id,challenge_id,revision,source_json,result,passed,total,engine,created_at,training_context) VALUES(?,?,?,?,?,?,?,?,?,?)",
+      UUID.randomUUID().toString(),id,bundle?"bundle-v1":"seat-v1","{}",passed==total?"PASS":"FAIL",passed,total,"MYSQL",LocalDate.now().atStartOfDay().plusSeconds(n++),context);
+   }
+  }
+  var report=service.compare(7);
+  var exams=report.firstExams().stream().filter(e->e.mode().equals("INDEPENDENT_MYSQL")).toList();
+  assertEquals(2,exams.size());
+  assertTrue(exams.stream().allMatch(e->e.passed()==2));
+  assertEquals(List.of(10,12),exams.stream().map(e->e.total()).sorted().toList());
+  assertEquals(4,report.modes().stream().filter(m->m.mode().equals("INDEPENDENT_MYSQL")).findFirst().orElseThrow().recentAttempts());
+ }
  @Test void onlySharedItemsAndLatestResultDriveChange(){
   var split=LocalDateTime.of(2026,12,1,0,0);
   var rows=List.of(

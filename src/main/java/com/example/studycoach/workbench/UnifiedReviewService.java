@@ -63,7 +63,7 @@ public class UnifiedReviewService {
   var schedules=retention.schedules();
   for(var c:retention.cards()){var s=schedules.get(c.id());if(s!=null){var due=s.due().atStartOfDay();rows.add(new Entry("RETENTION",c.id(),c.title()+" · "+c.kind(),"#/retention/"+c.nodeId(),due.toString(),!due.isAfter(now),s.attempts(),"장기 인출 자기평가"));}}
   jdbc.query("SELECT * FROM adaptive_interview_reviews",rs->{var due=rs.getDate("due_date").toLocalDate().atStartOfDay();rows.add(new Entry("INTERVIEW",rs.getString("case_id"),rs.getString("title"),"#/interview/"+rs.getString("case_id"),due.toString(),!due.isAfter(now),rs.getInt("attempts"),"기술 면접 자기평가 · "+rs.getString("rating")));});
-  for(var projectMeta:List.of(new Metadata("spring-project","reservation-api","spring-project-v1","재고 예약 API","","",""),new Metadata("spring-project","coupon-claim","coupon-v1","쿠폰 발급 API","","",""),new Metadata("spring-project","seat-cancellation","seat-v1","좌석 취소 응용 시험","","",""))){
+  for(var projectMeta:List.of(new Metadata("spring-project","reservation-api","spring-project-v1","재고 예약 API","","",""),new Metadata("spring-project","coupon-claim","coupon-v1","쿠폰 발급 API","","",""),new Metadata("spring-project","bundle-reservation","bundle-v1","두 상품 묶음 예약 API","","",""),new Metadata("spring-project","seat-cancellation","seat-v1","좌석 취소 응용 시험","","",""))){
    for(String engine:List.of("H2","MYSQL")){
     var project=new State(projectMeta);
     jdbc.query("SELECT result,created_at FROM spring_project_attempts WHERE challenge_id=? AND revision=? AND engine=? ORDER BY created_at,id",rs->{project.add(rs.getTimestamp("created_at").toLocalDateTime(),rs.getString("result").equals("PASS"));},project.m.id(),project.m.revision(),engine);

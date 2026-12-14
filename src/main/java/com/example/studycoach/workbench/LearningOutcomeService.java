@@ -31,6 +31,7 @@ public class LearningOutcomeService {
   }
   versions.put("project:reservation-api","spring-project-v1");
   versions.put("project:coupon-claim","coupon-v1");
+  versions.put("project:bundle-reservation","bundle-v1");
   versions.put("project:seat-cancellation","seat-v1");
  }
  @Transactional(readOnly=true)
@@ -60,7 +61,7 @@ public class LearningOutcomeService {
   db.query("SELECT challenge_id,revision,engine,result,created_at,training_context FROM spring_project_attempts WHERE created_at>=? AND created_at<? ORDER BY created_at,id",rs->{
    String engine=rs.getString(3),id=rs.getString(1);
    if(current("project",id,rs.getString(2))&&Set.of("H2","MYSQL").contains(engine))
-    rows.add(new Observation((id.equals("seat-cancellation")&&!rs.getString(6).equals("PROGRESSIVE")?"INDEPENDENT_":"PROJECT_")+engine,id,rs.getTimestamp(5).toLocalDateTime(),rs.getString(4).equals("PASS")));
+    rows.add(new Observation((SpringProjectRunner.independent(id)&&rs.getString(6).equals("STANDALONE")?"INDEPENDENT_":"PROJECT_")+engine,id,rs.getTimestamp(5).toLocalDateTime(),rs.getString(4).equals("PASS")));
   },from,to);
   db.query("SELECT task_id,revision,passed,total,created_at FROM blank_exam_attempts WHERE created_at>=? AND created_at<? ORDER BY created_at,id",rs->{
    if(current("blank",rs.getString(1),rs.getString(2))&&rs.getInt(4)>0)rows.add(new Observation("BLANK_EXAM",rs.getString(1),rs.getTimestamp(5).toLocalDateTime(),rs.getInt(3)==rs.getInt(4)));
@@ -80,10 +81,11 @@ public class LearningOutcomeService {
    String id=rs.getString(1);if(current("blank",id,rs.getString(2)))
     result.putIfAbsent("blank:"+id,new FirstExam("BLANK_EXAM",id,rs.getInt(3),rs.getInt(4),rs.getTimestamp(5).toLocalDateTime().toString()));
   });
-  db.query("SELECT revision,engine,passed,total,created_at FROM spring_project_attempts WHERE challenge_id='seat-cancellation' AND training_context='STANDALONE' ORDER BY created_at,id",rs->{
+  db.query("SELECT revision,engine,passed,total,created_at,challenge_id FROM spring_project_attempts WHERE training_context='STANDALONE' ORDER BY created_at,id",rs->{
    String engine=rs.getString(2);
-   if(current("project","seat-cancellation",rs.getString(1))&&Set.of("H2","MYSQL").contains(engine))
-    result.putIfAbsent("seat:"+engine,new FirstExam("INDEPENDENT_"+engine,"seat-cancellation",rs.getInt(3),rs.getInt(4),rs.getTimestamp(5).toLocalDateTime().toString()));
+   String challenge=rs.getString(6);
+   if(SpringProjectRunner.independent(challenge)&&current("project",challenge,rs.getString(1))&&Set.of("H2","MYSQL").contains(engine))
+    result.putIfAbsent(challenge+":"+engine,new FirstExam("INDEPENDENT_"+engine,challenge,rs.getInt(3),rs.getInt(4),rs.getTimestamp(5).toLocalDateTime().toString()));
   });
   return List.copyOf(result.values());
  }

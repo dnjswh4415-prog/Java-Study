@@ -19,7 +19,8 @@ it("separates the catch observation from the transaction outcome on all three pa
     fireEvent.click(screen.getByText(result));
     expect(screen.getByText("예측 일치 · 최종 A / B = "+result)).toBeVisible();
     expect(!!screen.queryByText(/UnexpectedRollbackException/)).toBe(mode==="REQUIRED");
-    expect(screen.getByRole("link")).toHaveAttribute("href","#/retention/s-transaction");
+    expect(screen.getByRole("link",{name:/두 상품/})).toHaveAttribute("href","#/spring-project/bundle-reservation/H2");
+    expect(screen.getByRole("link",{name:/인출 시험/})).toHaveAttribute("href","#/retention/s-transaction");
   }
   fireEvent.click(screen.getByText("전파 실험 초기화"));
   expect(screen.queryByRole("status")).toBeNull();

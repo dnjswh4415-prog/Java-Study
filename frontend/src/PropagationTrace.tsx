@@ -64,6 +64,7 @@ export function PropagationTrace(){
         "바깥 메서드 본문이 끝나고 프록시가 커밋을 시도할 때 UnexpectedRollbackException이 발생했습니다. 두 변경 모두 롤백됐습니다."}</p>
       <p>두 품목을 반드시 함께 예약해야 한다면 같은 트랜잭션에서 작업하고 실패를 호출자까지 전달하세요.
         독립 커밋이 필요한 별도 작업이라면 실패 후 남겨도 되는 변경부터 정하고 두 행을 재조회해 검증하세요.</p>
+      <a href="#/spring-project/bundle-reservation/H2">두 상품을 함께 예약하는 API 직접 구현하기</a>
       <TraceRecall nodes={["s-transaction"]}/>
     </div>}
     <button onClick={()=>reset(mode)}>전파 실험 초기화</button>

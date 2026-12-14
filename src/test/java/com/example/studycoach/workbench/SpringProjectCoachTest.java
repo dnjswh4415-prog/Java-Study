@@ -13,6 +13,11 @@ class SpringProjectCoachTest{
   when(projects.challenge(c.id())).thenReturn(c);when(projects.challenge(e.id())).thenReturn(e);
   var cases=SpringProjectRunner.CHECKS.get(c.id()).stream().map(x->new SpringProjectRunner.CaseResult(x.id(),x.label(),"PASS",x.hint())).toList();
   when(projects.detail("exam")).thenReturn(new SpringProjectController.Detail(e.revision(),Map.of(),e.id(),"MYSQL","PASS",10,10,cases));
+  var bundle=mapper.readValue(getClass().getResourceAsStream("/spring-project/bundle-reservation.json"),SpringProjectController.Challenge.class);
+  when(projects.challenge(bundle.id())).thenReturn(bundle);
+  when(projects.detail("bundle")).thenReturn(new SpringProjectController.Detail(bundle.revision(),Map.of(),bundle.id(),"H2","PASS",12,12,List.of()));
+  var blocked=assertThrows(org.springframework.web.server.ResponseStatusException.class,()->coach.review("bundle",new SpringProjectCoachController.Consent(true,"")));
+  assertTrue(blocked.getReason().contains("독립 응용 시험"));
   when(projects.detail("legacy")).thenReturn(new SpringProjectController.Detail(c.revision(),Map.of(),c.id(),"MYSQL","PASS",10,10,List.of()));
   assertThrows(org.springframework.web.server.ResponseStatusException.class,()->coach.review("exam",new SpringProjectCoachController.Consent(true,"")));
   assertThrows(org.springframework.web.server.ResponseStatusException.class,()->coach.review("legacy",new SpringProjectCoachController.Consent(true,"")));verifyNoInteractions(model);
