@@ -1,4 +1,5 @@
 const prompts={
+  "advanced-functional":"지역 변수 재대입과 객체 필드 변경은 왜 다르게 처리될까요?",
   "advanced-stream":"첫 결과만 필요한 경우와 전부 필요한 경우의 호출 순서를 설명해 보세요.",
   "advanced-concurrency":"공유 값을 읽은 뒤 다른 작업이 값을 바꾸면 어떤 문제가 생길까요?",
   "s-ioc":"컨테이너 없이 주문 서비스에 테스트 대역을 전달해 보세요.",
