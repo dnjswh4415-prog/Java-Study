@@ -1,3 +1,4 @@
+import {TraceRecall} from "./TraceRecall";
 import {useState} from "react";
 import events from "./beanTrace.json";
 
@@ -38,5 +39,6 @@ export function BeanTrace(){
       <p>생성자에 의존 객체를 직접 전달할 수 있습니다. 직접 만든 객체를 Spring에 등록하거나 초기화를 요청하지 않으면
       Spring이 그 객체의 초기화·종료 콜백을 자동 호출하지 않습니다. 단위 테스트에서는 대역을 생성자에 직접 넣을 수 있습니다.</p>
     </details>
+    {!next && <TraceRecall nodes={['s-ioc', 's-boot']}/>}
   </section>;
 }

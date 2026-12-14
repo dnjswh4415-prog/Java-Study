@@ -1,3 +1,4 @@
+import {TraceRecall} from "./TraceRecall";
 import {useState} from "react";
 import lab from "./counterTrace.json";
 
@@ -53,5 +54,6 @@ export function CounterTrace() {
       <pre>UPDATE product SET stock = stock - 1 WHERE id = ? AND stock &gt; 0</pre>
       <p>설명용 SQL입니다. 주문 생성 실패 시 재고도 복구되도록 같은 트랜잭션 경계를 설계하세요.</p>
     </details>}
+    {step===4 && <TraceRecall nodes={['advanced-concurrency']}/>}
   </section>;
 }

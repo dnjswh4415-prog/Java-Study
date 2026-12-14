@@ -1,3 +1,4 @@
+import {TraceRecall} from "./TraceRecall";
 import {useState} from "react";
 import rows from "./mysqlLockTrace.json";
 
@@ -46,5 +47,6 @@ export function MysqlLockTrace(){
       <p>현재 트랜잭션을 정리한 뒤 충돌을 응답하거나 제한적으로 재시도합니다. 재시도할 때는 재고를 다시 확인하고
         같은 주문 요청이 두 번 처리되지 않도록 요청 ID로 중복을 검사하세요.</p>
     </details>}
+    {index===rows.length-1 && <TraceRecall nodes={['m-index', 'm-transaction', 'm-locking']}/>}
   </section>;
 }

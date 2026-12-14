@@ -1,3 +1,4 @@
+import {TraceRecall} from "./TraceRecall";
 import {useState} from "react";
 import record from "./reservationTrace.json";
 
@@ -44,5 +45,6 @@ export function ReservationTrace(){
       <p>값은 메서드 안의 트랜잭션 활성 여부입니다. 같은 객체 내부 호출은 프록시를 다시 거치지 않습니다.
         새 경계가 필요하면 별도 빈의 메서드로 분리해 주입받은 프록시를 통해 호출하세요.</p>
     </details>
+    {index===rows.length-1 && <TraceRecall nodes={['s-jpa', 's-transaction']}/>}
   </section>;
 }
