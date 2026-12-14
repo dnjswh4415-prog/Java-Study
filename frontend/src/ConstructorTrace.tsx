@@ -1,12 +1,8 @@
-import React,{useEffect,useRef,useState} from "react";
+import React,{useEffect,useState} from "react";
 import evidence from "./constructorTrace.json";
 
-type Variable={name:string;value:string};
-const variables=(s:string):Variable[]=>s?s.split(",").map(x=>{const i=x.indexOf("=");return {name:x.slice(0,i),value:x.slice(i+1)};}):[];
-export const constructorSteps=evidence.rows.filter(r=>!r.startsWith("OUT\t")).map(r=>{
- const [mark,line,stack,objects]=r.split("\t");
- return {mark,line:Number(line),frames:stack.split("|").map(f=>{const i=f.lastIndexOf("@"),j=f.indexOf(":",i);return {name:f.slice(0,i).replace("Main.main","ConstructorDemo.main").replace(".<init>"," 생성자").replace("java.lang.",""),line:Number(f.slice(i+1,j)),vars:variables(f.slice(j+1))};}),objects:objects?objects.split("|").map(o=>{const [id,type,fields]=o.split(":");return {id,type,fields:variables(fields)};}):[]};
-});
+import {MemorySnapshot,memorySteps} from "./MemorySnapshot";
+export const constructorSteps=memorySteps(evidence.rows,"ConstructorDemo");
 const output=evidence.rows.filter(r=>r.startsWith("OUT\t")).map(r=>r.slice(4));
 const reasons:Record<string,string>={
  newObject:"new Child()를 시작하기 전입니다. 생성자가 완료된 후 first에 참조가 대입됩니다.",
@@ -31,21 +27,15 @@ const questions:Record<string,{question:string;options:string[];correct:number;r
 export function ConstructorTrace(){
  const [index,setIndex]=useState(0),[playing,setPlaying]=useState(false),[delay,setDelay]=useState(1500),[choice,setChoice]=useState<number|null>(null),[checked,setChecked]=useState(false);
  const done=index===constructorSteps.length,step=constructorSteps[index],previous=constructorSteps[index-1],question=step?questions[step.mark]:undefined;
- const source=useRef<HTMLDivElement>(null),active=useRef<HTMLDivElement>(null);
- useEffect(()=>{if(source.current&&active.current)source.current.scrollTop=Math.max(0,active.current.offsetTop-source.current.clientHeight/2);},[index]);
  useEffect(()=>{if(!playing||done)return;const t=window.setTimeout(()=>{setIndex(index+1);setChoice(null);setChecked(false);if(index+1===constructorSteps.length)setPlaying(false);},delay);return()=>window.clearTimeout(t);},[index,playing,done,delay]);
  function go(n:number){setPlaying(false);setIndex(n);setChoice(null);setChecked(false);}
- const suspended=new Set(step?.frames.slice(1).map(f=>f.line)||[]);
  return <section className="card execution-trace" aria-label="생성자와 객체 참조 시각화">
  <p className="eyebrow">Java 21 · 실제 중단점 및 객체 식별 기록</p><h2>생성자와 객체 참조가 움직이는 과정</h2>
  <p><strong>왜 배우나요?</strong> 상속과 생성자 위임, 참조값 복사를 혼동하면 같은 객체를 수정하고도 새 객체를 만든 것으로 착각할 수 있습니다.</p>
  <p>초록: 실행 직전 줄 · 파랑: 호출 대기 줄 · O1/O2: JDI가 관찰한 객체를 이 예제에서 붙인 이름입니다.</p>
  <div className="trace-controls"><button disabled={index===0} onClick={()=>go(index-1)}>이전 생성자 동작</button><span aria-live="polite">{done?"생성자 예제 종료":`중단점 ${index+1}/${constructorSteps.length} · ${step.line}줄`}</span><button disabled={done} onClick={()=>go(index+1)}>다음 생성자 동작</button><button onClick={()=>go(0)}>생성자 처음부터</button><button disabled={done} onClick={()=>setPlaying(v=>!v)}>{playing?"생성자 일시 정지":"생성자 자동 재생"}</button><label>속도 <select aria-label="생성자 재생 속도" value={delay} onChange={e=>setDelay(Number(e.target.value))}><option value={2500}>느리게</option><option value={1500}>보통</option><option value={800}>빠르게</option></select></label></div>
  <progress aria-label="생성자 실행 진행" value={index} max={constructorSteps.length}/>
- <div className="trace-source" ref={source} tabIndex={0} aria-label="생성자 소스 코드">
- {evidence.source.map((line,i)=>{const n=i+1,now=step?.line===n,wait=suspended.has(n);return <div key={n} ref={now?active:undefined} aria-current={now?"step":undefined} className={`trace-line ${now?"trace-active":wait?"trace-waiting":""}`}><span className="trace-line-no">{now?"▶":wait?"↳":" "}{n}</span><code>{line.replace(/\s*\/\/ @.*$/,"")}</code>{now&&<span className="trace-marker">현재</span>}{wait&&<span className="trace-marker">호출 대기</span>}</div>;})}</div>
- <div className="constructor-memory"><div><h3>Stack · 호출 프레임</h3>{done?<p>예제 프레임 종료</p>:<ol className="trace-stack">{step.frames.map((f,i)=><li key={i} className={i===0?"trace-frame-current":"trace-frame-wait"}><strong>{i===0?"현재 실행":"호출 대기"} · {f.line}줄</strong><code>{f.name}</code>{f.vars.map(v=><span className={/^O\d+$/.test(v.value)?"object-ref "+v.value:""} key={v.name}>{v.name} {/^O\d+$/.test(v.value)?"→":"="} {v.value}</span>)}{!f.vars.length&&<small>표시할 지역 변수 없음</small>}</li>)}</ol>}</div>
- <div><h3>Heap · 관찰한 객체</h3>{!step?.objects.length?<p>현재 표시된 프레임에서 관찰한 예제 객체 없음</p>:step.objects.map(o=><article className={"memory-object "+o.id} key={o.id}><h4>{o.id} · 실제 타입 {o.type}</h4><p className="small">참조: {step.frames.flatMap(f=>f.vars.filter(v=>v.value===o.id).map(v=>f.name+"."+v.name)).join(" · ")}</p><dl className="trace-vars">{o.fields.map(v=>{const before=previous?.objects.find(p=>p.id===o.id)?.fields.find(f=>f.name===v.name)?.value;return <div key={v.name} className={before!==undefined&&before!==v.value?"trace-field-changed":""}><dt>{v.name}</dt><dd>{before!==undefined&&before!==v.value?<>{before} → <strong>{v.value}</strong></>:v.value}</dd></div>;})}</dl></article>)}</div></div>
+ <MemorySnapshot step={step} previous={previous} lines={evidence.source} label="생성자"/>
  <div className="trace-explanation"><h3>왜 이렇게 움직일까요?</h3>{question?<details key={index}><summary>동작 이유와 해설 보기</summary><p>{reasons[step.mark]}</p></details>:<p>{done?"실제 JVM에서 정상 종료했습니다.":reasons[step.mark]}</p>}</div>
  {question&&<fieldset className="trace-prediction"><legend>실행 결과 먼저 예측하기</legend><p>{question.question}</p>{question.options.map((o,i)=><button type="button" key={o} aria-pressed={choice===i} onClick={()=>{setPlaying(false);setChoice(i);setChecked(false);}}>{o}</button>)}<button disabled={choice===null} onClick={()=>setChecked(true)}>생성자 예측 확인</button>{checked&&<p role="status">{choice===question.correct?"예측 일치":"다시 생각해 보세요"} · {question.reason}</p>}</fieldset>}
  {done&&<><h3>생성자 예제 실제 표준 출력</h3><pre>{output.join("\n")}</pre></>}

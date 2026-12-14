@@ -1,3 +1,4 @@
+import {ParameterTrace} from "./ParameterTrace";
 import {OrderKeyTrace} from "./OrderKeyTrace";
 import {CaptureTrace} from "./CaptureTrace";
 import {CounterTrace} from "./CounterTrace";
@@ -10,6 +11,7 @@ import { CollectionTrace } from "./CollectionTrace";
 const labs=[
   {id:"dispatch",label:"메서드 호출",view:JavaExecutionTrace},
   {id:"memory",label:"생성자와 참조",view:ConstructorTrace},
+  {id:"parameters",label:"주문 참조 전달",view:ParameterTrace},
   {id:"control",label:"반복·재귀·예외",view:ControlFlowTrace},
   {id:"collections",label:"자료구조",view:CollectionTrace},
   {id:"order-key",label:"주문 조회 오류",view:OrderKeyTrace},

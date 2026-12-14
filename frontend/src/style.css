@@ -656,7 +656,7 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 .object-ref.O2,.memory-object.O2 {border-left:4px solid #9465ae;background:#f1e7f8;color:#462c55;}
 .memory-object {padding:12px;border-radius:8px;margin-block:8px;overflow-wrap:anywhere;}
 .trace-field-changed {background:#fff1ca;color:#614700;border-radius:4px;padding-inline:6px!important;}
-.trace-prediction button[aria-pressed="true"] {outline:3px solid #16805b;outline-offset:1px;}
+.trace-controls button[aria-pressed="true"],.trace-prediction button[aria-pressed="true"] {outline:3px solid #16805b;outline-offset:1px;}
 @media(max-width:800px){.constructor-memory{grid-template-columns:1fr;}}
 
 /* Control flow events use text markers in addition to colors. */
