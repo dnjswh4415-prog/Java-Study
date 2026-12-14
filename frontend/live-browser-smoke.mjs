@@ -134,6 +134,31 @@ try{
  if(!await page.getByRole("button",{name:"전체 계약 제출 (10)"}).isDisabled())throw Error("Disabled Spring runner allows submission");
  await page.reload();await projectEditor.waitFor();if(await projectEditor.inputValue()!=="// learner draft")throw Error("Spring draft recovery failed");
  await page.goto(base+"/learn/#/spring-project/seat-cancellation/MYSQL");await projectEditor.waitFor();if(await page.getByLabel("실행 DB").inputValue()!=="MYSQL")throw Error("Wrong engine on review link");if(await page.getByRole("button",{name:"공개 계약 실행 (4)"}).count())throw Error("Transfer exam permits public runs");
+ // Exercise the actual catalog, replay navigation and scoped review on a narrow viewport.
+ for(const [route,label,button,count,node] of [
+  ["execution-trace","Stream 실행 기록","다음 Stream 기록",5,"advanced-stream"],
+  ["execution-trace","동시성 실행 기록","다음 동시성 기록",4,"advanced-concurrency"],
+  ["spring/ioc","빈 생명주기 관찰","다음 빈 단계",7,"s-ioc"],
+  ["spring/transaction","예약 트랜잭션 관찰","다음 예약 단계",3,"s-transaction"],
+  ["mysql/locking","MySQL 잠금 관찰","다음 잠금 단계",6,"m-locking"]
+ ]){
+  await page.goto(base+"/learn/#/"+route);
+  if(route==="execution-trace"){
+   const nav=page.getByRole("navigation",{name:"Java 실습 바로가기"});
+   const topic=node==="advanced-stream"?"Stream과 반복문":"동시성";
+   await nav.getByRole("button",{name:topic,exact:true}).click();
+   if(!await page.locator(".trace-chapter:focus").count())throw Error("Missing chapter focus");
+  }
+  const lab=page.getByRole("region",{name:label,exact:true});
+  await lab.waitFor();
+  const next=lab.getByRole("button",{name:button,exact:true});
+  for(let i=0;i<count;i++)await next.click();
+  if(!await next.isDisabled())throw Error("Unexpected trace length: "+label);
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile trace overflow: "+label);
+  await lab.locator('a[href="#/retention/'+node+'"]').click();
+  await page.getByText("선택한 단원 2문항 · 신규 2",{exact:true}).waitFor();
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile review overflow: "+node);
+ }
  for(const route of ["home","guided-session","progressive-project","insights","books","spring","spring-project","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
   await page.goto(base+"/learn/#/"+route);
   await page.locator('nav a[aria-current="page"][href="#/'+route+'"]').waitFor({state:"attached"});

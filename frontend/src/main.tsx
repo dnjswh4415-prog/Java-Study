@@ -1,6 +1,5 @@
+import {TraceLibrary} from "./TraceLibrary";
 import {SampleReplay} from "./SampleReplay";
-import {CounterTrace} from "./CounterTrace";
-import {StreamTrace} from "./StreamTrace";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import CodeMirror from "@uiw/react-codemirror";
@@ -25,10 +24,6 @@ import { LearningInsights } from "./LearningInsights";
 import { SpringCourse } from "./SpringCourse";
 import { SpringProject } from "./SpringProject";
 import { JavaDepth } from "./JavaDepth";
-import { JavaExecutionTrace } from "./JavaExecutionTrace";
-import { ConstructorTrace } from "./ConstructorTrace";
-import { ControlFlowTrace } from "./ControlFlowTrace";
-import { CollectionTrace } from "./CollectionTrace";
 import { BackendDepth } from "./BackendDepth";
 import { MysqlCourse } from "./MysqlCourse";
 import { UnifiedReviews } from "./UnifiedReviews";
@@ -233,7 +228,7 @@ export function App() {
               ) : view === "grounded" ? (
                 <GroundedLearning key={route} initialDomain={id} initialQuestion={safeDecode(route.split("/")[2]||"")} />
               ) : view === "execution-trace" ? (
-                <><JavaExecutionTrace /><ConstructorTrace /><ControlFlowTrace /><CollectionTrace /><StreamTrace /><CounterTrace /></>
+                <TraceLibrary/>
               ) : view === "performance" ? (
                 <PerformanceLab />
               ) : view === "mysql-lab" ? (
