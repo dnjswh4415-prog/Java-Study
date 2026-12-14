@@ -23,9 +23,18 @@ public class SpringProjectController{
   }challenges=Collections.unmodifiableMap(list);
  }
  Challenge challenge(String id){var c=challenges.get(id);if(c==null)throw new ResponseStatusException(NOT_FOUND);return c;}
- @GetMapping public Catalog catalog(@RequestParam(defaultValue="reservation-api") String challengeId){var c=challenge(challengeId);return new Catalog(runner.enabled(),c,history().stream().filter(h->h.challengeId().equals(c.id())).toList(),challenges.values().stream().map(v->new Option(v.id(),v.title(),v.id().equals("coupon-claim")?"입문":v.id().equals("seat-cancellation")?"독립 응용 시험":"중급",v.fullTests())).toList());}
- @GetMapping("/history") public List<History> history(){
-  return db.query("SELECT id,challenge_id,revision,result,passed,total,created_at,engine FROM spring_project_attempts ORDER BY created_at DESC,id DESC LIMIT 100",(r,n)->new History(r.getString(1),r.getString(2),r.getString(3),r.getString(4),r.getInt(5),r.getInt(6),r.getTimestamp(7).toLocalDateTime().toString(),r.getString(8)));
+ @GetMapping public Catalog catalog(@RequestParam(defaultValue="reservation-api") String challengeId){var c=challenge(challengeId);return new Catalog(runner.enabled(),c,history(c.id()),challenges.values().stream().map(v->new Option(v.id(),v.title(),v.id().equals("coupon-claim")?"입문":v.id().equals("seat-cancellation")?"독립 응용 시험":"중급",v.fullTests())).toList());}
+ public List<History> history(){return history(null);}
+ @GetMapping("/history") public List<History> history(@RequestParam(required=false) String challengeId){
+  String sql="SELECT id,challenge_id,revision,result,passed,total,created_at,engine,training_context FROM spring_project_attempts";
+  Object[] parameters={};
+  if(challengeId!=null){
+   parameters=new Object[]{challenge(challengeId).id()};
+   sql+=" WHERE challenge_id=?";
+  }
+  return db.query(sql+" ORDER BY created_at DESC,id DESC LIMIT 100",
+    (r,n)->new History(r.getString(1),r.getString(2),r.getString(3),r.getString(4),r.getInt(5),r.getInt(6),
+      r.getTimestamp(7).toLocalDateTime().toString(),r.getString(8),r.getString(9)),parameters);
  }
  @GetMapping("/history/{id}") public Detail detail(@PathVariable String id)throws IOException{
   var rows=db.query("SELECT source_json,revision,challenge_id,engine,result,passed,total,case_json FROM spring_project_attempts WHERE id=?",(r,n)->new Stored(r.getString(1),r.getString(2),r.getString(3),r.getString(4),r.getString(5),r.getInt(6),r.getInt(7),r.getString(8)),id);
@@ -51,7 +60,7 @@ public class SpringProjectController{
  public record Challenge(String id,String revision,String title,String description,List<String> requirements,List<String> contracts,String why,String aiEra,List<String> hints,List<String> reflection,List<String> sourceUrls,List<File> files,int publicTests,int fullTests){}
  public record Option(String id,String title,String difficulty,int tests){}
  public record Catalog(boolean enabled,Challenge challenge,List<History> history,List<Option> options){}
- public record History(String id,String challengeId,String revision,String status,int passed,int total,String createdAt,String engine){}
+ public record History(String id,String challengeId,String revision,String status,int passed,int total,String createdAt,String engine,String trainingContext){}
  private record Stored(String source,String revision,String challengeId,String engine,String status,int passed,int total,String cases){}
  public record Detail(String revision,Map<String,String> files,String challengeId,String engine,String status,int passed,int total,List<SpringProjectRunner.CaseResult> cases){}
  public record Submission(@NotBlank @Size(max=80) String revision,@NotNull SpringProjectRunner.Mode mode,@NotNull @Size(min=3,max=3) Map<String,String> files,@Size(max=80) String challengeId,SpringProjectRunner.Engine engine,@Size(max=20) String trainingContext){public Submission(String revision,SpringProjectRunner.Mode mode,Map<String,String> files,String challengeId,SpringProjectRunner.Engine engine){this(revision,mode,files,challengeId,engine,null);}}
