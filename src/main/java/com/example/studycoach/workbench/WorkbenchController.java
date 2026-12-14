@@ -74,6 +74,7 @@ public class WorkbenchController {
         if(!grading.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"코딩 테스트가 진행 중입니다. 잠시 뒤 다시 시도하세요.");
         try {
             var tests=submit?catalog.suite(id):task.samples();
+            var sampleOutputs = new java.util.ArrayList<String>();
             int passed=0;
             String feedback="모든 테스트 통과. 이 결과는 해당 테스트 범위에 한정되며 숙련도 판정은 아닙니다.";
             for(int i=0;i<tests.size();i++) {
@@ -83,6 +84,8 @@ public class WorkbenchController {
                     String output=result.output()==null?"실행 실패":result.output();
                     feedback="테스트 "+(i+1)+" 실행 오류: "+output.substring(0,Math.min(800,output.length())); break;
                 }
+                // Public sample runs only. Keep the original output in the comparison.
+                if (!submit && "JAVA".equals(task.language())) sampleOutputs.add(result.output());
                 if(!result.output().replace("\r\n","\n").strip().equals(test.expected().strip())) {
                     feedback=submit?"테스트 "+(i+1)+" 불일치. 입력 경계값·중복·공백·집계 조건을 확인하세요.":
                             "예제 "+(i+1)+" 불일치\n예상: "+test.expected()+"\n실제: "+result.output().substring(0,Math.min(800,result.output().length()));
@@ -91,7 +94,7 @@ public class WorkbenchController {
                 passed++;
             }
             if(!submit) return new Result(null,id,passed,tests.size(),passed==tests.size(),feedback,false,
-                    coachEvidence.issue(id,source,false,passed,tests.size(),feedback));
+                    coachEvidence.issue(id,source,false,passed,tests.size(),feedback),List.copyOf(sampleOutputs));
             String snapshot;
             try { snapshot=mapper.writeValueAsString(task); }
             catch(JsonProcessingException ex) { throw new IllegalStateException(ex); }
@@ -111,7 +114,7 @@ public class WorkbenchController {
                 return keys.getKey().longValue();
             });
             return new Result(submissionId,id,passed,tests.size(),passed==tests.size(),feedback,true,
-                    coachEvidence.issue(id,source,true,passed,tests.size(),feedback));
+                    coachEvidence.issue(id,source,true,passed,tests.size(),feedback),List.of());
         } finally { grading.release(); }
     }
     @GetMapping("/history") public List<History> history() {
@@ -132,7 +135,7 @@ public class WorkbenchController {
     public record Save(@NotNull @Size(max=5000) String code,@NotNull @Min(0) Long revision) {}
     public record Draft(String code,long revision) {}
     public record Status(boolean enabled,String requirement) {}
-    public record Result(Long id,long taskId,int passedTests,int totalTests,boolean correct,String feedback,boolean saved,String coachEvidence) {}
+    public record Result(Long id,long taskId,int passedTests,int totalTests,boolean correct,String feedback,boolean saved,String coachEvidence,List<String> sampleOutputs) {}
     public record History(long id,long taskId,int passedTests,int totalTests,String createdAt) {}
     public record Detail(long id,long taskId,String taskSnapshot,String code,int passedTests,int totalTests,String feedback,String createdAt) {}
     public record Review(long taskId,String dueDate,boolean due) {}

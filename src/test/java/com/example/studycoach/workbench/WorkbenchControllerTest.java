@@ -54,6 +54,21 @@ class WorkbenchControllerTest {
   assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM workbench_progress WHERE lesson_id='string-value'",Integer.class));assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM workbench_submissions",Integer.class));mvc.perform(put("/api/workbench/progress/unknown")).andExpect(status().isNotFound());
  }
  void correct(){when(sandbox.enabled()).thenReturn(true);when(sandbox.run(any(),anyString(),anyString(),anyString())).thenAnswer(inv->{String input=inv.getArgument(3);return new DockerSandbox.RunResult(0,catalog.suite(1101).stream().filter(t->t.input().equals(input)).findFirst().orElseThrow().expected());});}
+ @Test void onlySuccessfulJavaSampleProcessesExposeReplayAndMarkersStillAffectGrading() throws Exception {
+  when(sandbox.enabled()).thenReturn(true);
+  String log = "@step 2 n=1\n@step 3 n=2";
+  when(sandbox.run(any(),anyString(),anyString(),anyString())).thenReturn(new DockerSandbox.RunResult(0,log));
+  mvc.perform(post("/api/workbench/tasks/1101/run").contentType(MediaType.APPLICATION_JSON).content(code()))
+     .andExpect(status().isOk()).andExpect(jsonPath("$.correct").value(false))
+     .andExpect(jsonPath("$.sampleOutputs.length()").value(1)).andExpect(jsonPath("$.sampleOutputs[0]").value(log));
+  for (String path : new String[]{"1101/submit","2101/run"}) {
+   mvc.perform(post("/api/workbench/tasks/"+path).contentType(MediaType.APPLICATION_JSON).content(code()))
+      .andExpect(status().isOk()).andExpect(jsonPath("$.sampleOutputs").isEmpty());
+  }
+  when(sandbox.run(any(),anyString(),anyString(),anyString())).thenReturn(new DockerSandbox.RunResult(1,"error"));
+  mvc.perform(post("/api/workbench/tasks/1101/run").contentType(MediaType.APPLICATION_JSON).content(code()))
+     .andExpect(status().isOk()).andExpect(jsonPath("$.sampleOutputs").isEmpty());
+ }
  @Test void samplesDoNotPersistOrSchedule()throws Exception{
   correct();mvc.perform(post("/api/workbench/tasks/1101/run").contentType(MediaType.APPLICATION_JSON).content(code())).andExpect(status().isOk()).andExpect(jsonPath("$.totalTests").value(2)).andExpect(jsonPath("$.saved").value(false));assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM workbench_reviews",Integer.class));assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM workbench_submissions",Integer.class));
  }
