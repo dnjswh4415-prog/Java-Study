@@ -11,6 +11,28 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named="GRADER_SMOKE",matches="true")
 class WorkbenchDockerSmokeTest {
     @Test
+    void fixedDiagnosticExamplesReportCompilerAndRuntimeLocations() throws Exception {
+        var mapper = new ObjectMapper();
+        var controller = new WorkbenchController(new WorkbenchCatalog(mapper), new DockerSandbox(true),
+                null, mapper, null, new WorkbenchCoachEvidence());
+        String source = """
+                public class Main {
+                    public static void main(String[] args) {
+                        int[] values = {};
+                        System.out.println(values[0]);
+                    }
+                }
+                """;
+        var compilation = controller.run(1101, new WorkbenchController.Source(source.replace("values[0]", "missing")));
+        assertFalse(compilation.correct());
+        assertTrue(compilation.sampleDiagnostic().contains("Main.java:4: error: cannot find symbol"));
+        var runtime = controller.run(1101, new WorkbenchController.Source(source));
+        assertFalse(runtime.correct());
+        assertTrue(runtime.sampleDiagnostic().contains("ArrayIndexOutOfBoundsException"));
+        assertTrue(runtime.sampleDiagnostic().contains("at Main.main(Main.java:4)"));
+    }
+
+    @Test
     void preservesSampleMarkersWithoutGrantingCredit() throws Exception {
         var mapper = new ObjectMapper();
         var controller = new WorkbenchController(new WorkbenchCatalog(mapper), new DockerSandbox(true),

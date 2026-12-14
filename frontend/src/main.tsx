@@ -1,3 +1,4 @@
+import {JavaDiagnostic} from "./JavaDiagnostic";
 import {TraceLibrary} from "./TraceLibrary";
 import {SampleReplay} from "./SampleReplay";
 import React, { useEffect, useState } from "react";
@@ -786,6 +787,7 @@ function Editor({
                 {result.passedTests}/{result.totalTests}
               </h2>
               <pre className="output">{result.feedback}</pre>
+              {draft && !result.saved && t.language==="JAVA" && result.sampleDiagnostic && <JavaDiagnostic source={draft.code} diagnostic={result.sampleDiagnostic} sample={result.passedTests+1}/>}
               {draft && !result.saved && t.language==="JAVA" && result.sampleOutputs?.length ?
                 <SampleReplay source={draft.code} outputs={result.sampleOutputs} samples={t.samples}/> : null}
               <p>
