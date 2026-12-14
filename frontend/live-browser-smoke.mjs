@@ -134,6 +134,16 @@ try{
  if(!await page.getByRole("button",{name:"전체 계약 제출 (10)"}).isDisabled())throw Error("Disabled Spring runner allows submission");
  await page.reload();await projectEditor.waitFor();if(await projectEditor.inputValue()!=="// learner draft")throw Error("Spring draft recovery failed");
  await page.goto(base+"/learn/#/spring-project/seat-cancellation/MYSQL");await projectEditor.waitFor();if(await page.getByLabel("실행 DB").inputValue()!=="MYSQL")throw Error("Wrong engine on review link");if(await page.getByRole("button",{name:"공개 계약 실행 (4)"}).count())throw Error("Transfer exam permits public runs");
+ const independentDraft=await projectEditor.inputValue();
+ await page.goto(base+"/learn/#/spring-project/seat-cancellation/H2/-");
+ await page.getByText(/이 화면의 제출은 연속 프로젝트 훈련/).waitFor();
+ await projectEditor.fill("// training only");
+ await page.goto(base+"/learn/#/spring-project/seat-cancellation/MYSQL");
+ await page.getByText(/독립 응용 시험: 공개 실행/).waitFor();
+ if(await projectEditor.inputValue()!==independentDraft)throw Error("Training draft leaked into independent exam");
+ await page.goto(base+"/learn/#/spring-project/seat-cancellation/MYSQL/-");
+ await page.getByText(/이 화면의 제출은 연속 프로젝트 훈련/).waitFor();
+ if(await projectEditor.inputValue()!=="// training only")throw Error("Training draft lost on engine switch");
  // Exercise the actual catalog, replay navigation and scoped review on a narrow viewport.
  for(const [topic,label,answers,node] of [
   ["주문 조회 오류","주문 조회 오류 실험",["3","참조에 final 추가","주문 ID로 조회","상점과 주문 번호의 쌍"],"deep-equality"],
