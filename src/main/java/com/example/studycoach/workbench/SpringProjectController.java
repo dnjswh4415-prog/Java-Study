@@ -54,7 +54,7 @@ public class SpringProjectController{
    id=UUID.randomUUID().toString();
    db.update("INSERT INTO spring_project_attempts(id,challenge_id,revision,source_json,result,passed,total,engine,case_json,training_context) VALUES(?,?,?,?,?,?,?,?,?,?)",id,c.id(),c.revision(),mapper.writeValueAsString(request.files()),result.status(),result.passed(),result.total(),engine.name(),mapper.writeValueAsString(result.cases()),context);
   }
-  return new Result(id,result.status(),result.passed(),result.total(),result.feedback(),id!=null,engine.name(),result.cases());
+  return new Result(id,result.status(),result.passed(),result.total(),result.feedback(),id!=null,engine.name(),result.cases(),result.location());
  }
  public record File(String name,String code){}
  public record Challenge(String id,String revision,String title,String description,List<String> requirements,List<String> contracts,String why,String aiEra,List<String> hints,List<String> reflection,List<String> sourceUrls,List<File> files,int publicTests,int fullTests){}
@@ -64,5 +64,5 @@ public class SpringProjectController{
  private record Stored(String source,String revision,String challengeId,String engine,String status,int passed,int total,String cases){}
  public record Detail(String revision,Map<String,String> files,String challengeId,String engine,String status,int passed,int total,List<SpringProjectRunner.CaseResult> cases){}
  public record Submission(@NotBlank @Size(max=80) String revision,@NotNull SpringProjectRunner.Mode mode,@NotNull @Size(min=3,max=3) Map<String,String> files,@Size(max=80) String challengeId,SpringProjectRunner.Engine engine,@Size(max=20) String trainingContext){public Submission(String revision,SpringProjectRunner.Mode mode,Map<String,String> files,String challengeId,SpringProjectRunner.Engine engine){this(revision,mode,files,challengeId,engine,null);}}
- public record Result(String id,String status,int passed,int total,String feedback,boolean saved,String engine,List<SpringProjectRunner.CaseResult> cases){}
+ public record Result(String id,String status,int passed,int total,String feedback,boolean saved,String engine,List<SpringProjectRunner.CaseResult> cases,SpringProjectRunner.Location location){}
 }

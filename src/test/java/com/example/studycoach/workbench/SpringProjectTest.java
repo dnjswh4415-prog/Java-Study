@@ -73,6 +73,27 @@ class SpringProjectTest{
   var raw=text.toString();var ok=SpringProjectRunner.parse("coupon-claim",SpringProjectRunner.Mode.PUBLIC,raw);assertEquals(4,ok.cases().size());assertEquals("정상 발급",ok.cases().getFirst().label());
   for(String invalid:List.of(raw.replace(checks.getFirst().id(),"unknown"),raw.replace(checks.get(1).id(),checks.getFirst().id()),raw.replace("3|4","2|4")))assertThrows(org.springframework.web.server.ResponseStatusException.class,()->SpringProjectRunner.parse("coupon-claim",SpringProjectRunner.Mode.PUBLIC,invalid));
  }
+ @Test void independentCompileFailureReportsOnlyAnAllowedLocationAndDoesNotSave()throws Exception{
+  var mode=SpringProjectRunner.Mode.FULL;
+  String header="RESULT|BUILD_ERROR|0|0\n";
+  var build=SpringProjectRunner.parse("seat-cancellation",mode,header+"SOURCE|ReservationService.java|3|19\n");
+  when(runner.run(eq("seat-cancellation"),eq(SpringProjectRunner.Engine.H2),eq(mode),anyMap())).thenReturn(build);
+  var source=files();
+  source.put("ReservationService.java","class ReservationService {\n\n    int missing = ;\n}");
+  String req=mapper.writeValueAsString(Map.of("mode","FULL","revision","seat-v1","challengeId","seat-cancellation","files",source));
+  mvc.perform(post("/api/workbench/spring-project/run").contentType("application/json").content(req))
+    .andExpect(status().isOk()).andExpect(jsonPath("$.saved").value(false))
+    .andExpect(jsonPath("$.location.file").value("ReservationService.java"))
+    .andExpect(jsonPath("$.location.line").value(3)).andExpect(jsonPath("$.location.column").value(19));
+  assertTrue(controller.history().isEmpty());
+  for(String extra:List.of("","SOURCE|CancelFullTest.java|1|2","SOURCE|ReservationService.java|0|1",
+          "SOURCE|ReservationService.java|1|2\nprivate","SOURCE|../ReservationService.java|1|2")){
+   var result=SpringProjectRunner.parse("seat-cancellation",mode,header+extra);
+   assertNull(result.location());
+   assertFalse(result.feedback().contains("공개 실행"));
+   assertFalse(result.feedback().contains("private"));
+  }
+ }
  @Test void protocolRejectsImpossibleOrIncompleteReports(){
   assertEquals(10,SpringProjectRunner.parse(SpringProjectRunner.Mode.FULL,"RESULT|PASS|10|10\n").passed());
   assertEquals("FAIL",SpringProjectRunner.parse(SpringProjectRunner.Mode.PUBLIC,"RESULT|FAIL|2|4").status());

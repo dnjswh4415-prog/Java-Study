@@ -77,7 +77,20 @@ Map.entry("seat-cancellation",List.of(new Check("bookingPersists","예약 생성
    return new Run(status,passed,total,status.equals("PASS")?"등록된 계약 테스트 통과. 다른 입력과 운영 환경까지 보장하는 것은 아닙니다.":"계약 미통과. 아래 항목과 관련 조건을 확인하세요.",List.copyOf(outcomes));
   }
   if(passed!=0||total!=0)throw unavailable();
-  if(status.equals("BUILD_ERROR"))return new Run(status,0,0,mode==Mode.PUBLIC&&lines.length==2?lines[1]:"컴파일 실패. 공개 실행에서 컴파일 진단을 확인하세요.");
+  if(status.equals("BUILD_ERROR")){
+   if(mode==Mode.PUBLIC&&lines.length==2)return new Run(status,0,0,lines[1]);
+   if(mode==Mode.FULL&&lines.length==2){
+    var match=java.util.regex.Pattern.compile("SOURCE\\|([A-Za-z]+\\.java)\\|([1-9][0-9]{0,3})\\|([1-9][0-9]{0,4})").matcher(lines[1]);
+    if(match.matches()&&FILES.contains(match.group(1))){
+     var location=new Location(match.group(1),Integer.parseInt(match.group(2)),Integer.parseInt(match.group(3)));
+     return new Run(status,0,0,"컴파일 실패. 표시된 위치와 바로 앞 문장을 확인하세요.",List.of(),location);
+    }
+   }
+   String feedback=challenge.equals("seat-cancellation")
+     ?"컴파일 실패. 위치를 확인하지 못했습니다. 세 파일의 패키지와 클래스 선언, 제공된 메서드 계약을 확인한 뒤 다시 제출하세요."
+     :"컴파일 실패. 공개 실행에서 컴파일 진단을 확인하세요.";
+   return new Run(status,0,0,feedback);
+  }
   if(status.equals("EXECUTION_ERROR"))return new Run(status,0,0,"테스트 실행 또는 보고서 생성 실패. 코드 및 격리 환경을 확인하세요. 채점하지 않았습니다.");
   throw unavailable();
  }
@@ -86,5 +99,11 @@ Map.entry("seat-cancellation",List.of(new Check("bookingPersists","예약 생성
  public enum Engine{H2,MYSQL}
  record Check(String id,String label,String hint){}
  public record CaseResult(String id,String label,String status,String hint){}
- public record Run(String status,int passed,int total,String feedback,List<CaseResult> cases){public Run(String status,int passed,int total,String feedback){this(status,passed,total,feedback,List.of());}}
+ public record Location(String file,int line,int column) {}
+ public record Run(String status,int passed,int total,String feedback,List<CaseResult> cases,Location location){
+  public Run(String status,int passed,int total,String feedback,List<CaseResult> cases){
+   this(status,passed,total,feedback,cases,null);
+  }
+  public Run(String status,int passed,int total,String feedback){this(status,passed,total,feedback,List.of());}
+ }
 }

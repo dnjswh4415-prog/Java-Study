@@ -27,5 +27,9 @@ class SpringProjectDockerTest{
   var fail=runner.run(SpringProjectRunner.Mode.PUBLIC,files);assertEquals("FAIL",fail.status(),fail.feedback());assertTrue(fail.passed()<4);
   files.put("ReservationService.java","this is not java");
   var build=runner.run(SpringProjectRunner.Mode.PUBLIC,files);assertEquals("BUILD_ERROR",build.status(),build.feedback());assertEquals(0,build.total());
+  files.put("ReservationService.java","package com.example.reservation;\nclass ReservationService {\n    int missing = ;\n}");
+  var exam=runner.run("seat-cancellation",SpringProjectRunner.Engine.H2,SpringProjectRunner.Mode.FULL,files);
+  assertEquals("BUILD_ERROR",exam.status());
+  assertEquals(new SpringProjectRunner.Location("ReservationService.java",3,19),exam.location());
  }
 }
