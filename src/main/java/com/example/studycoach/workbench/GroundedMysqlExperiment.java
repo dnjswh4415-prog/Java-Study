@@ -108,7 +108,7 @@ public class GroundedMysqlExperiment {
  private static GroundedExperiment.Result result(String id,String status,String expected,String actual,String limits){return new GroundedExperiment.Result(id,Runtime.version().feature(),status,expected,actual,limits);}
  private static ResponseStatusException unavailable(){return new ResponseStatusException(SERVICE_UNAVAILABLE,"격리 MySQL 실험을 완료하지 못했습니다. Docker 및 실행 환경을 확인하세요.");}
  /** Each query ends with a unique marker. No user input reaches the client. */
- private static final class Session implements AutoCloseable {
+ static final class Session implements AutoCloseable {
   private final Process process;
   private final BufferedWriter input;
   private final BlockingQueue<String> lines=new ArrayBlockingQueue<>(128);
