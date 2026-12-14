@@ -52,6 +52,7 @@ export type Result = {
   saved: boolean;
   coachEvidence?: string;
   sampleOutputs?: string[];
+  sampleDifference?: {sample:number;line:number;column:number;expectedCodePoint:number|null;actualCodePoint:number|null}|null;
   sampleDiagnostic?: string | null;
 };
 export type Draft = { code: string; revision: number };

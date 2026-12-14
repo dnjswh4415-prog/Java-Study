@@ -786,7 +786,7 @@ function Editor({
               <pre className="output">{result.feedback}</pre>
               {draft && !result.saved && t.language==="JAVA" && result.sampleDiagnostic && <JavaDiagnostic source={draft.code} diagnostic={result.sampleDiagnostic} sample={result.passedTests+1}/>}
               {draft && !result.saved && t.language==="JAVA" && result.sampleOutputs?.length ?
-                <SampleReplay source={draft.code} outputs={result.sampleOutputs} samples={t.samples}/> : null}
+                <SampleReplay source={draft.code} outputs={result.sampleOutputs} samples={t.samples} difference={result.sampleDifference}/> : null}
               <p>
                 {result.saved
                   ? "제출 이력·복습 일정 저장됨"
