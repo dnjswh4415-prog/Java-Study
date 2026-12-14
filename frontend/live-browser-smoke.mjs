@@ -157,6 +157,7 @@ try{
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Bundle exam mobile overflow");
  // Exercise the actual catalog, replay navigation and scoped review on a narrow viewport.
  for(const [topic,label,answers,node] of [
+  ["주문 참조 전달","주문 참조 전달 실험",["order = replace(order);","5:2",...Array(6).fill("다음 참조 상태")],"deep-references"],
   ["주문 조회 오류","주문 조회 오류 실험",["3","참조에 final 추가","주문 ID로 조회","상점과 주문 번호의 쌍"],"deep-equality"],
   ["람다 캡처","람다 캡처 실험",["컴파일 오류","true, false","fixed"],"advanced-functional"]
  ]){

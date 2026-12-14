@@ -1,0 +1,59 @@
+{
+  "source": [
+    "public class ParameterDemo {",
+    "    static final class Order {",
+    "        int quantity;",
+    "        Order(int quantity) { this.quantity = quantity; }",
+    "    }",
+    "",
+    "    static Order replace(Order target) {",
+    "        target = new Order(5); // @rebind",
+    "        return target; // @returnCopy",
+    "    }",
+    "",
+    "    static void update(Order target) {",
+    "        target.quantity = 5; // @mutate",
+    "    }",
+    "",
+    "    public static void main(String[] args) {",
+    "        Order order = new Order(2); // @create",
+    "        Order receipt = order; // @alias",
+    "        switch (args[0]) {",
+    "            case \"ignore\" -> replace(order); // @ignore",
+    "            case \"assign\" -> order = replace(order); // @assign",
+    "            case \"update\" -> update(order); // @update",
+    "            default -> throw new IllegalArgumentException();",
+    "        }",
+    "        System.out.println(order.quantity + \":\" + receipt.quantity); // @print",
+    "    }",
+    "}"
+  ],
+  "scenarios": {
+    "ignore": [
+      "create\t17\tMain.main(java.lang.String[])@17:\t",
+      "alias\t18\tMain.main(java.lang.String[])@18:order=O1\tO1:Order:quantity=2",
+      "ignore\t20\tMain.main(java.lang.String[])@20:order=O1,receipt=O1\tO1:Order:quantity=2",
+      "rebind\t8\tMain.replace(ParameterDemo$Order)@8:target=O1|Main.main(java.lang.String[])@20:order=O1,receipt=O1\tO1:Order:quantity=2",
+      "returnCopy\t9\tMain.replace(ParameterDemo$Order)@9:target=O2|Main.main(java.lang.String[])@20:order=O1,receipt=O1\tO1:Order:quantity=2|O2:Order:quantity=5",
+      "print\t25\tMain.main(java.lang.String[])@25:order=O1,receipt=O1\tO1:Order:quantity=2",
+      "OUT\t2:2"
+    ],
+    "assign": [
+      "create\t17\tMain.main(java.lang.String[])@17:\t",
+      "alias\t18\tMain.main(java.lang.String[])@18:order=O1\tO1:Order:quantity=2",
+      "assign\t21\tMain.main(java.lang.String[])@21:order=O1,receipt=O1\tO1:Order:quantity=2",
+      "rebind\t8\tMain.replace(ParameterDemo$Order)@8:target=O1|Main.main(java.lang.String[])@21:order=O1,receipt=O1\tO1:Order:quantity=2",
+      "returnCopy\t9\tMain.replace(ParameterDemo$Order)@9:target=O2|Main.main(java.lang.String[])@21:order=O1,receipt=O1\tO1:Order:quantity=2|O2:Order:quantity=5",
+      "print\t25\tMain.main(java.lang.String[])@25:order=O2,receipt=O1\tO1:Order:quantity=2|O2:Order:quantity=5",
+      "OUT\t5:2"
+    ],
+    "update": [
+      "create\t17\tMain.main(java.lang.String[])@17:\t",
+      "alias\t18\tMain.main(java.lang.String[])@18:order=O1\tO1:Order:quantity=2",
+      "update\t22\tMain.main(java.lang.String[])@22:order=O1,receipt=O1\tO1:Order:quantity=2",
+      "mutate\t13\tMain.update(ParameterDemo$Order)@13:target=O1|Main.main(java.lang.String[])@22:order=O1,receipt=O1\tO1:Order:quantity=2",
+      "print\t25\tMain.main(java.lang.String[])@25:order=O1,receipt=O1\tO1:Order:quantity=5",
+      "OUT\t5:5"
+    ]
+  }
+}

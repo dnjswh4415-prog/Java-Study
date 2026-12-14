@@ -73,6 +73,24 @@ def main():
             if output.stdout.splitlines() != [r[4:] for r in rows if r.startswith("OUT\t")]:
                 raise AssertionError(f"{mode}: normal stdout mismatch")
             print(f"{mode}: PASS ({sum(not r.startswith('OUT' + chr(9)) for r in rows)} breakpoints)")
+    parameters = json.loads((FIXTURE.parent / "parameterTrace.json").read_text(encoding="utf-8"))
+    if parameters["source"] != (LAB / "ParameterDemo.java").read_text(encoding="utf-8").splitlines():
+        raise AssertionError("Parameter source mismatch")
+    if set(parameters["scenarios"]) != {"ignore", "assign", "update"}:
+        raise AssertionError("Unexpected parameter modes")
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in ("ParameterDemo.java", "ConstructorProbe.java"):
+            shutil.copyfile(LAB / name, pathlib.Path(tmp) / name)
+        subprocess.run(["javac", "-g", "ParameterDemo.java", "ConstructorProbe.java"],
+                       cwd=tmp, check=True, timeout=30)
+        for mode, expected_output in (("ignore", "2:2"), ("assign", "5:2"), ("update", "5:5")):
+            rows = subprocess.check_output(["java", "--add-modules", "jdk.jdi", "ConstructorProbe", mode],
+                                           cwd=tmp, text=True, timeout=30).splitlines()
+            normal = subprocess.check_output(["java", "ParameterDemo", mode], cwd=tmp, text=True, timeout=10)
+            if (rows != parameters["scenarios"][mode] or rows[-1] != "OUT\t" + expected_output
+                    or normal.splitlines() != [expected_output]):
+                raise AssertionError(f"Parameter trace mismatch for {mode}")
+            print(f"ParameterDemo/{mode}: PASS ({expected_output})")
     ctor = json.loads((FIXTURE.parent / "constructorTrace.json").read_text(encoding="utf-8"))
     if (LAB / "ConstructorDemo.java").read_text(encoding="utf-8").splitlines() != ctor["source"]:
         raise AssertionError("Constructor source mismatch")
