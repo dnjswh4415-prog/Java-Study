@@ -18,6 +18,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SpringProjectTest{
  @Autowired MockMvc mvc;@Autowired ObjectMapper mapper;@Autowired JdbcTemplate db;@Autowired SpringProjectController controller;@Autowired UnifiedReviewService reviews;
  @MockitoBean SpringProjectRunner runner;
+ @Test void historyScopesBeforeLimitingAndLabelsTrainingWithoutExposingSource()throws Exception{
+  db.update("INSERT INTO spring_project_attempts(id,challenge_id,revision,source_json,result,passed,total,training_context,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
+    "earlier","seat-cancellation","seat-v1","{}","PASS",10,10,"PROGRESSIVE",java.sql.Timestamp.valueOf("2025-01-01 00:00:00"));
+  for(int i=0;i<101;i++){
+   db.update("INSERT INTO spring_project_attempts(id,challenge_id,revision,source_json,result,passed,total,created_at) VALUES(?,?,?,?,?,?,?,?)",
+    "later-"+i,"reservation-api","spring-project-v1","{}","FAIL",1,10,java.sql.Timestamp.valueOf("2025-01-02 00:00:00"));
+  }
+  mvc.perform(get("/api/workbench/spring-project").param("challengeId","seat-cancellation"))
+    .andExpect(status().isOk()).andExpect(jsonPath("$.history.length()").value(1))
+    .andExpect(jsonPath("$.history[0].id").value("earlier"))
+    .andExpect(jsonPath("$.history[0].trainingContext").value("PROGRESSIVE"));
+  mvc.perform(get("/api/workbench/spring-project/history").param("challengeId","seat-cancellation"))
+    .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+    .andExpect(jsonPath("$[0].trainingContext").value("PROGRESSIVE"))
+    .andExpect(jsonPath("$[0].files").doesNotExist());
+  mvc.perform(get("/api/workbench/spring-project/history"))
+    .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(100))
+    .andExpect(jsonPath("$[0].trainingContext").value("STANDALONE"));
+  mvc.perform(get("/api/workbench/spring-project/history").param("challengeId","unknown"))
+    .andExpect(status().isNotFound());
+ }
  Map<String,String> files(){var m=new LinkedHashMap<String,String>();for(String f:SpringProjectRunner.FILES)m.put(f,"class Example {}");return m;}
  String request(String mode,String revision,Map<String,String> files)throws Exception{return mapper.writeValueAsString(Map.of("mode",mode,"revision",revision,"files",files));}
  @Test void publicRunsAndBuildErrorsDoNotCreateEvidenceButFullResultPersists()throws Exception{
