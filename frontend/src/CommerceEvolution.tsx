@@ -3,10 +3,8 @@ import {api} from "./api";
 import {CommerceCodeReview} from "./CommerceCodeReview";
 import {CommerceFollowup} from "./CommerceFollowup";
 import {CaseVisualConcept} from "./VisualConcept";
-import CodeMirror from "@uiw/react-codemirror";
-import {java} from "@codemirror/lang-java";
+import {StudyEditor} from "./StudyEditor";
 import {compareFiles,sourceSize,failureHint} from "./commerceFeedback";
-const JAVA=[java()];
 type Files=Record<string,string>;
 type History={id:string;stage:number;revision:string;engine:string;status:string;passed:number;total:number;sourceHash:string;baselineId:string|null;createdAt:string};
 type Case={id:string;status:string};
@@ -63,7 +61,7 @@ export function CommerceEvolution(){
  <div className="actions"><button onClick={save}>초안 저장</button><button onClick={restoreDraft}>초안 복원</button><button onClick={()=>setPlain(v=>!v)}>{plain?"문법 강조 편집기로 전환":"기본 편집기로 전환"}</button></div><p className="muted">{dirty?"저장하지 않은 변경 있음 · 이동 전에 초안을 저장하세요.":"현재 편집본에 저장되지 않은 변경 없음"} · {Object.keys(files).length}/30 파일 · {size.total}/120000 bytes</p>
  <label>편집 파일 <select aria-label="Java 파일 선택" value={selected} onChange={e=>setSelected(e.target.value)}>{Object.keys(files).sort().map(f=><option key={f}>{f}</option>)}</select></label>
  <p className="muted">{selected} · {size.sizes[selected]||0}/16000 bytes. 문법 강조·들여쓰기·기본 단어 완성 지원 (IDE 수준 타입 분석은 아님).</p>
- {plain?<textarea aria-label="Java 소스 편집" spellCheck={false} rows={20} value={files[selected]||""} onChange={e=>updateSource(e.target.value)} style={{width:"100%",fontFamily:"monospace"}}/>:<CodeMirror key={selected} aria-label="Java 소스 편집기" value={files[selected]||""} height="440px" extensions={JAVA} editable={!busy} onChange={updateSource}/>}
+ {plain?<textarea aria-label="Java 소스 편집" spellCheck={false} rows={20} value={files[selected]||""} onChange={e=>updateSource(e.target.value)} style={{width:"100%",fontFamily:"monospace"}}/>:<StudyEditor key={selected} label="Java 소스 편집기" value={files[selected]||""} language="JAVA" editable={!busy} onChange={updateSource}/>}
  {!size.valid&&<p role="alert">Java 파일 1~30개, 빈 파일 금지, 파일별 16KB 및 전체 120KB 한도를 확인하세요.</p>}
  <label>새 Java 파일 <input value={name} onChange={e=>setName(e.target.value)} placeholder="NewService.java"/></label>
  <button disabled={!/^[A-Za-z][A-Za-z0-9]{0,63}\.java$/.test(name)||Object.hasOwn(files,name)||Object.keys(files).length>=30} onClick={()=>{setFiles({...files,[name]:"package com.example.evolution;\n"});setSelected(name);setName("");setResult(null);}}>파일 추가</button>

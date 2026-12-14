@@ -8,13 +8,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          editor: [
-            "@uiw/react-codemirror",
-            "@codemirror/lang-java",
-            "@codemirror/lang-sql",
-          ],
-        },
+        manualChunks: { react: ["react", "react-dom", "react/jsx-runtime"] },
       },
     },
   },
