@@ -37,6 +37,25 @@ class DelayedExamTest {
   verify(sandbox,times(1)).run(any(),anyString(),anyString(),anyString());
   assertThrows(ResponseStatusException.class,()->c.submit(done.id(),new BlankExamController.Submission("code")));
  }
+ @Test void ledgerAndLeaseHaveSeparateSevenAndThirtyDayTransferForms() throws Exception {
+  var c=new BlankExamController(mock(DockerSandbox.class),db,mapper);
+  for(String id:java.util.List.of("refund-cap-7","hold-settle-30","worker-quota-7","lease-expiry-30")){
+   assertEquals("BASELINE_REQUIRED",find(c,id).state());
+   assertNull(find(c,id).question());
+  }
+  insert("wallet-transfer-ledger","wallet-ledger-v1",LocalDateTime.now().minusDays(8));
+  insert("job-lease-state","job-lease-v1",LocalDateTime.now().minusDays(31));
+  assertEquals("WAITING",find(c,"hold-settle-30").state());
+  assertNull(find(c,"hold-settle-30").question());
+  for(String id:java.util.List.of("refund-cap-7","worker-quota-7","lease-expiry-30")){
+   var row=find(c,id);
+   assertEquals("AVAILABLE",row.state());
+   assertEquals(5,row.question().total());
+   var json=mapper.valueToTree(row.question());
+   assertFalse(json.has("solution"));
+   assertFalse(json.has("cases"));
+  }
+ }
  private BlankExamController.Followup find(BlankExamController c,String id){return c.followups().stream().filter(r->r.id().equals(id)).findFirst().orElseThrow();}
  private void insert(String task,String rev,LocalDateTime time){db.update("INSERT INTO blank_exam_attempts(id,task_id,revision,source_code,passed,total,feedback,created_at) VALUES(?,?,?,'code',5,5,'test',?)",UUID.randomUUID().toString(),task,rev,time);}
 }
