@@ -9,7 +9,14 @@ function Proof({proof}:{proof:Evidence}){return <div className="notice"><strong>
 export function GuidedLearning(){
  const [session,setSession]=useState<Session|null>(null),[history,setHistory]=useState<Summary[]|null>(null),[answers,setAnswers]=useState<Record<string,number>>({}),[note,setNote]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[confirmAbandon,setConfirmAbandon]=useState(false);
  async function run(fn:()=>Promise<void>){if(busy)return;setBusy(true);setError("");try{await fn();}catch(e){setError(e instanceof Error?e.message:"학습 세션 요청 실패");}finally{setBusy(false);}}
- function show(s:Session){if(!s||!Array.isArray(s.steps)||!Array.isArray(s.events))throw Error("세션 응답 형식 오류");setSession(s);setAnswers({});setNote("");setConfirmAbandon(false);}
+ function show(s:Session){if(!s||!Array.isArray(s.steps)||!Array.isArray(s.events))throw Error("세션 응답 형식 오류");
+  const sameReflection=session?.id===s.id&&session.stepIndex===s.stepIndex&&session.status==="ACTIVE"
+    &&s.status==="ACTIVE"&&session.current?.kind==="REFLECTION"&&s.current?.kind==="REFLECTION"
+    &&session.revision===s.revision&&session.current.id===s.current.id;
+  setSession(s);setAnswers({});
+  if(!sameReflection)setNote("");
+  setConfirmAbandon(false);
+ }
  async function refreshHistory(){setHistory(await api<Summary[]>("/guided-learning"));}
  const step=session?.current;
  const canSubmit=!!step&&(step.kind==="QUIZ"?session!.questions.every(q=>answers[q.id]!==undefined):step.kind==="REFLECTION"?note.trim().length>=20:!!session!.observation&&session!.observation.outcome!=="UNOBSERVED");
