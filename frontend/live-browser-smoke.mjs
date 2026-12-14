@@ -135,6 +135,20 @@ try{
  await page.reload();await projectEditor.waitFor();if(await projectEditor.inputValue()!=="// learner draft")throw Error("Spring draft recovery failed");
  await page.goto(base+"/learn/#/spring-project/seat-cancellation/MYSQL");await projectEditor.waitFor();if(await page.getByLabel("실행 DB").inputValue()!=="MYSQL")throw Error("Wrong engine on review link");if(await page.getByRole("button",{name:"공개 계약 실행 (4)"}).count())throw Error("Transfer exam permits public runs");
  // Exercise the actual catalog, replay navigation and scoped review on a narrow viewport.
+ for(const [topic,label,answers,node] of [
+  ["주문 조회 오류","주문 조회 오류 실험",["3","참조에 final 추가","주문 ID로 조회","상점과 주문 번호의 쌍"],"deep-equality"],
+  ["람다 캡처","람다 캡처 실험",["컴파일 오류","true, false","fixed"],"advanced-functional"]
+ ]){
+  await page.goto(base+"/learn/#/execution-trace");
+  await page.getByRole("navigation",{name:"Java 실습 바로가기"}).getByRole("button",{name:topic,exact:true}).click();
+  const lab=page.getByRole("region",{name:label,exact:true});
+  for(const answer of answers){
+   await lab.getByRole("button",{name:answer,exact:true}).click();
+   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile exercise overflow: "+topic);
+  }
+  await lab.locator('a[href="#/retention/'+node+'"]').click();
+  await page.getByText("선택한 단원 2문항 · 신규 2",{exact:true}).waitFor();
+ }
  for(const [route,label,button,count,node] of [
   ["execution-trace","Stream 실행 기록","다음 Stream 기록",5,"advanced-stream"],
   ["execution-trace","동시성 실행 기록","다음 동시성 기록",4,"advanced-concurrency"],

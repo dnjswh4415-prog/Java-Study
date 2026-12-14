@@ -126,6 +126,7 @@ def main():
             print(f"{mode}: PASS ({sum(not r.startswith('OUT' + chr(9)) for r in rows)} measured snapshots)")
     verify_stdout("Stream", ("first", "all", "loop"))
     verify_stdout("Counter", ("split", "atomic"))
+    verify_stdout("OrderKey", ("mutable", "id"))
     verify_capture()
     return 0
 
