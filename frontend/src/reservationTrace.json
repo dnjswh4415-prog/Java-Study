@@ -1,0 +1,17 @@
+{
+  "proxy": true,
+  "external": true,
+  "self": false,
+  "commit": [
+    {"stage":"before","active":false,"managedQuantity":null,"jdbc":5},
+    {"stage":"changed","active":true,"managedQuantity":3,"jdbc":5},
+    {"stage":"flushed","active":true,"managedQuantity":3,"jdbc":3},
+    {"stage":"committed","active":false,"managedQuantity":null,"jdbc":3}
+  ],
+  "rollback": [
+    {"stage":"before","active":false,"managedQuantity":null,"jdbc":5},
+    {"stage":"changed","active":true,"managedQuantity":3,"jdbc":5},
+    {"stage":"flushed","active":true,"managedQuantity":3,"jdbc":3},
+    {"stage":"rolledBack","active":false,"managedQuantity":null,"jdbc":5}
+  ]
+}
