@@ -183,6 +183,26 @@ try{
   await page.getByText("선택한 단원 2문항 · 신규 2",{exact:true}).waitFor();
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Mobile review overflow: "+node);
  }
+ // Exercise an actual two-card self-review on the disposable DB without AI.
+ await page.goto(base+"/learn/#/retention/deep-equality");
+ await page.getByText("선택한 단원 2문항 · 신규 2",{exact:true}).waitFor();
+ await page.getByRole("button",{name:"인출 시험 시작"}).click();
+ for(const rating of ["다시 학습","어려웠음"]){
+  await page.getByLabel("자료 없이 답안 작성").fill("고정 브라우저 검사 답안");
+  await page.getByRole("button",{name:"답안 제출 후 해설 보기"}).click();
+  await page.getByRole("button",{name:rating,exact:true}).click();
+ }
+ await page.getByRole("heading",{name:"시험 완료"}).waitFor();
+ const summaries=page.locator("summary").filter({hasText:/자기평가 · 다음 복습 \d{4}-\d{2}-\d{2}/});
+ if(await summaries.count()!==2)throw Error("Missing review origin or date");
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Review summary overflow");
+ await page.getByRole("button",{name:"시험 목록으로"}).click();
+ const startReview=page.getByRole("button",{name:"인출 시험 시작"});
+ await page.getByText(/현재 조건으로 시작할 문항이 없습니다/).waitFor();
+ if(!await startReview.isDisabled())throw Error("Premature mixed review enabled");
+ await page.getByRole("button",{name:"어려웠던 문항으로 전환"}).click();
+ await page.getByText(/선택 조건에 맞는 문항 2개 · 이번 시험 2개/).waitFor();
+ if(!await startReview.isEnabled())throw Error("Immediate retry unavailable");
  for(const route of ["home","guided-session","progressive-project","insights","books","spring","spring-project","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
   await page.goto(base+"/learn/#/"+route);
   await page.locator('nav a[aria-current="page"][href="#/'+route+'"]').waitFor({state:"attached"});
