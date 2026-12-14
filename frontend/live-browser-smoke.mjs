@@ -196,6 +196,14 @@ try{
   await propagation.getByText("예측 일치 · 최종 A / B = "+final,{exact:true}).waitFor();
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Propagation overflow: "+path);
  }
+ await page.goto(base+"/learn/#/mysql/index");
+ const plans=page.getByRole("region",{name:"복합 인덱스 실행 계획 비교"});
+ await plans.getByRole("button",{name:"수량만",exact:true}).click();
+ await plans.getByRole("button",{name:"index · 전체 인덱스 스캔",exact:true}).click();
+ await plans.getByText("예측 일치 · type = index",{exact:true}).waitFor();
+ await plans.getByRole("button",{name:"별도로 실행한 SELECT 결과 보기"}).click();
+ await plans.getByText(/반환 id = 1, 2/).waitFor();
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error("Index plan overflow");
  // Exercise an actual two-card self-review on the disposable DB without AI.
  await page.goto(base+"/learn/#/retention/deep-equality");
  await page.getByText("선택한 단원 2문항 · 신규 2",{exact:true}).waitFor();
