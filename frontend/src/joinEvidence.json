@@ -1,0 +1,65 @@
+{
+  "seed": "WITH customers AS (\n  SELECT 1 AS id UNION ALL SELECT 2 UNION ALL SELECT 3\n), payments AS (\n  SELECT 11 AS id, 1 AS customer_id, 'PAID' AS status\n  UNION ALL SELECT 12, 1, 'PAID'\n  UNION ALL SELECT 13, 2, 'PENDING'\n)",
+  "cases": [
+    {
+      "id": "where",
+      "sql": "SELECT c.id, COUNT(p.id) AS paid_count\nFROM customers c\nLEFT JOIN payments p\n  ON p.customer_id = c.id\nWHERE p.status = 'PAID'\nGROUP BY c.id\nORDER BY c.id",
+      "rows": [
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "null",
+      "sql": "SELECT c.id, COUNT(p.id) AS paid_count\nFROM customers c\nLEFT JOIN payments p\n  ON p.customer_id = c.id\nWHERE p.status = 'PAID' OR p.id IS NULL\nGROUP BY c.id\nORDER BY c.id",
+      "rows": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "star",
+      "sql": "SELECT c.id, COUNT(*) AS paid_count\nFROM customers c\nLEFT JOIN payments p\n  ON p.customer_id = c.id AND p.status = 'PAID'\nGROUP BY c.id\nORDER BY c.id",
+      "rows": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "match",
+      "sql": "SELECT c.id, COUNT(p.id) AS paid_count\nFROM customers c\nLEFT JOIN payments p\n  ON p.customer_id = c.id AND p.status = 'PAID'\nGROUP BY c.id\nORDER BY c.id",
+      "rows": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    }
+  ]
+}

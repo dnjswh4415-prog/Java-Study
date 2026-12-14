@@ -7,7 +7,7 @@ import cards from "../../src/main/resources/retention/cards.json";
 
 afterEach(()=>vi.unstubAllGlobals());
 it("links every trace topic to both recall and transfer cards",()=>{
-  render(<TraceRecall nodes={["deep-equality","advanced-hashmap","advanced-functional","advanced-stream","advanced-concurrency","s-ioc","s-boot","s-jpa","s-transaction","m-index","m-transaction","m-locking"]}/>);
+  render(<TraceRecall nodes={["deep-equality","advanced-hashmap","advanced-functional","advanced-stream","advanced-concurrency","s-ioc","s-boot","s-jpa","s-transaction","m-join","m-aggregate","m-index","m-transaction","m-locking"]}/>);
   for(const link of screen.getAllByRole("link")){
     const node=link.getAttribute("href")!.split("/").pop();
     expect(cards.filter(c=>c.nodeId===node).map(c=>c.kind).sort()).toEqual(["RECALL","TRANSFER"]);
