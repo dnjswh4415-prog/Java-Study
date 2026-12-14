@@ -36,6 +36,7 @@ export function TraceLibrary(){
       <ul>
         <li><a href="#/spring/ioc">Spring이 주문 서비스에 의존 객체를 전달하는 순서</a></li>
         <li><a href="#/spring/transaction">재고 변경과 롤백을 JPA와 JDBC에서 비교하기</a></li>
+        <li><a href="#/mysql/index">MySQL에서 분류와 수량 조건에 따라 달라지는 복합 인덱스 실행 계획</a></li>
         <li><a href="#/mysql/locking">MySQL에서 두 연결이 같은 행을 읽고 잠글 때</a></li>
       </ul>
     </section>

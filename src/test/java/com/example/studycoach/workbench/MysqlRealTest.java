@@ -17,6 +17,36 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties="coach.mysql-course.enabled=true") @ActiveProfiles("test") @AutoConfigureMockMvc
 @EnabledIfEnvironmentVariable(named="MYSQL_SMOKE",matches="true")
 class MysqlRealTest {
+ @Test void compositeIndexPlansAndSeparateSelectsMatchTheLesson() throws Exception {
+  var mapper=new ObjectMapper();
+  var cases=mapper.readTree(java.nio.file.Path.of("frontend/src/indexEvidence.json").toFile());
+  assertEquals(4,cases.size());
+  try(var connection=lab();var statement=connection.createStatement()){
+   assertTrue(connection.getMetaData().getDatabaseProductVersion().startsWith("8.4."));
+   try(var stock=statement.executeQuery("SELECT id,category,quantity FROM stock ORDER BY id")){
+    var data=new ArrayList<String>();
+    while(stock.next())data.add(stock.getInt(1)+" "+stock.getString(2)+" "+stock.getInt(3));
+    assertEquals(List.of("1 A 5","2 A 5","3 B 2"),data);
+   }
+   for(var row:cases){
+    String query=row.required("sql").asText();
+    assertTrue(query.startsWith("SELECT id FROM stock ")&&!query.contains(";"));
+    try(var plan=statement.executeQuery("EXPLAIN "+query)){
+     assertTrue(plan.next());
+     assertEquals(row.required("access").asText(),plan.getString("type"),query);
+     assertEquals(row.required("candidate").asText(null),plan.getString("possible_keys"),query);
+     assertEquals(row.required("chosen").asText(null),plan.getString("key"),query);
+     assertFalse(plan.next());
+    }
+    try(var result=statement.executeQuery(query)){
+     var ids=new ArrayList<Integer>();
+     while(result.next())ids.add(result.getInt(1));
+     Collections.sort(ids);
+     assertEquals(row.required("ids"),mapper.valueToTree(ids),query);
+    }
+   }
+  }
+ }
  @Test void reproduceLockReplay() throws Exception {
   String read = "SELECT quantity FROM stock WHERE id=1";
   String explain = "EXPLAIN " + read + " FOR UPDATE";

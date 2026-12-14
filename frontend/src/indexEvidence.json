@@ -1,0 +1,22 @@
+[
+  {
+    "sql": "SELECT id FROM stock WHERE category='A'",
+    "access": "ref", "candidate": "idx_category_quantity", "chosen": "idx_category_quantity",
+    "ids": [1,2]
+  },
+  {
+    "sql": "SELECT id FROM stock WHERE category='A' AND quantity>=5",
+    "access": "range", "candidate": "idx_category_quantity", "chosen": "idx_category_quantity",
+    "ids": [1,2]
+  },
+  {
+    "sql": "SELECT id FROM stock WHERE quantity>=5",
+    "access": "index", "candidate": "idx_category_quantity", "chosen": "idx_category_quantity",
+    "ids": [1,2]
+  },
+  {
+    "sql": "SELECT id FROM stock IGNORE INDEX(idx_category_quantity) WHERE category='A' AND quantity>=5",
+    "access": "ALL", "candidate": null, "chosen": null,
+    "ids": [1,2]
+  }
+]
