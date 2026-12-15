@@ -25,6 +25,7 @@ import { CodeCoach } from "./CodeCoach";
 import { LearningInsights } from "./LearningInsights";
 import { SpringCourse } from "./SpringCourse";
 import { SpringProject } from "./SpringProject";
+const LockerLab = React.lazy(async()=>({default:(await import("./LockerLab")).LockerLab}));
 import { JavaDepth } from "./JavaDepth";
 import { BackendDepth } from "./BackendDepth";
 import { MysqlCourse } from "./MysqlCourse";
@@ -90,7 +91,7 @@ export function App() {
     task = catalog?.tasks.find((x) => x.id === Number(id));
   const groups = [
     {title:"시작",items:[["home","오늘의 학습"],["guided-session","통합 학습 세션"],["progressive-project","연속 실전 프로젝트"],["insights","내 학습 분석"],["adaptive-path","나의 학습 경로"]]},
-    {title:"개념과 구현",items:[["books","개념서"],["execution-trace","코드 실행 흐름"],["spring","Spring Boot 학습실"],["spring-project","Spring 실전 구현"],["mysql","MySQL 학습실"],["practice","코딩 연습"],["grounded","공식 근거 학습실"]]},
+    {title:"개념과 구현",items:[["books","개념서"],["execution-trace","코드 실행 흐름"],["spring","Spring Boot 학습실"],["spring-project","Spring 실전 구현"],["locker-lab","JUnit · 보관함 실습"],["mysql","MySQL 학습실"],["practice","코딩 연습"],["grounded","공식 근거 학습실"]]},
     {title:"복습과 시험",items:[["reviews-all","통합 복습"],["retention","누적 인출 시험"],["blank-exam","백지 코딩 시험"],["interview","개인 맞춤 기술 면접"],["review","복습 노트"]]},
     {title:"실무와 AI",items:[["project-lab","실무 프로젝트 검증"],["experts","전문가 협력 학습"],["mysql-lab","MySQL 자유 실험실"],["performance","JVM·동시성 실험"]]},
     {title:"기록과 설정",items:[["history","제출 기록"],["setup","채점 설정"]]},
@@ -237,6 +238,8 @@ export function App() {
                 <MysqlPlayground />
               ) : view === "mysql" ? (
                 <MysqlCourse key={id || "list"} unitId={id} />
+              ) : view === "locker-lab" ? (
+                <React.Suspense fallback={<p>실습실 여는 중…</p>}><LockerLab /></React.Suspense>
               ) : view === "spring-project" ? (
                 <SpringProject key={route} challengeId={id} initialEngine={route.split("/")[2]} sourceAttemptId={route.split("/")[3]} />
               ) : view === "spring" ? (

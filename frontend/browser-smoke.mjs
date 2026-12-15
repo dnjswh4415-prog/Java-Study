@@ -22,6 +22,10 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("http://workbench.test/**", async (route) => {
     const url = new URL(route.request().url());
+    if(url.pathname==="/api/workbench/locker-lab"){
+      if(route.request().method()!=="GET")throw Error("Unexpected sandbox execution");
+      return route.fulfill({json:{enabled:false}});
+    }
     if(compareSamples&&url.pathname==="/api/workbench/status")return route.fulfill({json:{enabled:true}});
     if(compareSamples&&url.pathname==="/api/workbench/tasks/1101/run"){
       const fixed=++runs===2;
@@ -264,6 +268,17 @@ try {
   await comparison.getByText("비교 기록 지우기").click();
   await comparison.waitFor({state:"detached"});
   if(runs!==2||!(await editor.innerText()).includes("repair"))throw Error("Unexpected sample execution or edit");
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("http://workbench.test/learn/#/locker-lab");
+  await page.getByText(/그림으로 먼저 연습하기/).click();
+  await page.getByText("A 입고",{exact:true}).click();
+  await page.getByText("true",{exact:true}).click();
+  await page.getByText("요청 후 · 1개").waitFor();
+  await page.getByText("빈 편집기에 첫 테스트 넣기").click();
+  if(!await page.getByText("JUnit 격리 실행",{exact:true}).isDisabled())throw Error("Inactive judge");
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error("Locker mobile overflow");
+  await page.getByText(/Spring API 독립 구현/).click();
+  if(await page.getByLabel("LockerController.java").inputValue())throw Error("Exam must start blank");
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Chromium: built app search, real editor retention, staged hint, disabled grader, reload recovery AI consent, learner code retention, stale analysis clearing and mobile overflow checks passed. API responses mocked.",

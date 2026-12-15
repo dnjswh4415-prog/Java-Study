@@ -1,0 +1,21 @@
+.locker-lab {display:grid; gap:16px; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere}
+.locker-lab h1,.locker-lab h2 {margin:0}
+.locker-lab p {margin:10px 0}
+.locker-tools {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
+.locker-tools label {font-weight:700; margin-right:auto}
+.locker-tools button[aria-pressed=true] {background:#283b70; color:#fff; border-color:#283b70}
+.locker-flow {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:12px; margin:14px 0}
+.locker-flow>div {padding:14px; border-radius:10px; background:#f1f4fe; border-left:4px solid #6578c7}
+.locker-flow>div[data-tone=ok] {background:#e6f7ef; border-color:#13845c; color:#10593e}
+.locker-flow>div[data-tone=review] {background:#fff2de; border-color:#ce7208; color:#7e4300}
+.locker-flow code {font-weight:700; font-size:14px}
+.locker-flow p {margin:6px 0 0}
+.locker-flow small {display:block; font-size:14px}
+.locker-lab textarea {display:block; width:100%; resize:vertical; font:14px/22px ui-monospace,monospace; border:1px solid #bcc7df; border-radius:10px; padding:14px; color:#e3f0ff; background:#16243d; margin-bottom:12px}
+.locker-lab textarea:focus-visible {outline:3px solid #7787e5; outline-offset:2px}
+.locker-log summary {cursor:pointer; font-weight:700}
+.locker-log pre {white-space:pre-wrap; overflow-wrap:anywhere}
+.locker-slots {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; max-width:360px; margin:12px 0}
+.locker-slots span {display:grid;place-items:center;height:64px;border:2px dashed #9baac4;color:#43516f;border-radius:10px;background:#f9fbff;font-weight:600}
+.locker-slots span[data-filled=true] {border:2px solid #25479d;background:#25479d;color:white;font-size:24px}
+.locker-lab summary {cursor:pointer;font-weight:700}
