@@ -1,8 +1,8 @@
 import {useEffect,useRef,useState} from "react";
 import {api,type Task} from "./api";
 
-type Frame={line:number;method:string;locals:string};
-type Trace={status:"END"|"LIMIT"|"STOP"|"UNAVAILABLE";steps:Frame[][]};
+import {LearnerHeap,type Frame,type Heap} from "./LearnerHeap";
+type Trace={status:"END"|"LIMIT"|"STOP"|"UNAVAILABLE";steps:Frame[][];heaps?:Heap[]};
 type Props={task:Task;code:string;enabled:boolean;busy:boolean;setBusy:(flag:boolean)=>void};
 
 export function LearnerTrace({task,code,enabled,busy,setBusy}:Props){
@@ -58,9 +58,11 @@ export function LearnerTrace({task,code,enabled,busy,setBusy}:Props){
     <strong>{i?"호출 대기":"현재 메서드"} · {frame.method} · {frame.line}줄</strong>
     <code>{frame.locals||"표시할 변수 없음"}</code>
    </li>)}</ol>
+   <LearnerHeap stack={stack} previousStack={trace.steps[index-1]}
+    heap={trace.heaps?.[index]} previous={trace.heaps?.[index-1]}/>
    {next?<p>다음에 관찰된 위치는 {next.method}의 {next.line}줄입니다. 현재 줄 실행 뒤 어떤 값이 달라질까요?</p>:
     <p role="status">{trace.status==="LIMIT"?"기록 한도에 도달해 실행을 중단했습니다.":trace.status==="STOP"?"실행이 중단됐습니다. 예제 실행에서 오류를 확인하세요.":"프로세스가 정상 종료됐습니다. 정답 여부는 예제 실행으로 확인하세요."}</p>}
-   <p className="muted">Main으로 시작하는 클래스의 관찰 가능한 줄만 표시합니다. 프레임은 최대 5개, 지역변수는 각 6개입니다. O 번호는 이번 실행의 객체 식별자입니다. 객체의 내용과 실제 주소는 표시하지 않습니다. 여러 스레드의 중단점은 섞일 수 있습니다.</p>
+   <p className="muted">Main으로 시작하는 클래스의 관찰 가능한 줄만 표시합니다. 프레임은 최대 5개, 지역변수는 각 6개입니다. O 번호는 이번 실행의 객체 식별자입니다. Main.java에 선언된 객체 최대 3개와 각 인스턴스 필드 최대 4개를 표시합니다. 실제 주소와 문자열 내용은 표시하지 않습니다. 여러 스레드의 중단점은 섞일 수 있습니다.</p>
   </>}
  </details>;
 }

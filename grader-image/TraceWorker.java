@@ -24,24 +24,64 @@ public final class TraceWorker {
         return text.codePoints().limit(32).allMatch(Character::isJavaIdentifierPart)
                 && text.length()<=32 ? text : "…";
     }
+    // Breadth first, with frame roots first. Never follow library internals or call getters.
+    static final class Heap {
+        private final List<ObjectReference> objects = new ArrayList<>(3);
+        private boolean limited;
+
+        String observe(Value raw) {
+            String display=value(raw);
+            if (raw instanceof ObjectReference o && !(o instanceof ArrayReference)
+                    && !objects.contains(o) && fromSource(o.referenceType())) {
+                if (objects.size()<3) objects.add(o);
+                else limited=true;
+            }
+            return display;
+        }
+        static boolean fromSource(ReferenceType type) {
+            try { return type.name().indexOf('.')<0 && type.sourceName().equals("Main.java"); }
+            catch(AbsentInformationException ignored) { return false; }
+        }
+        String snapshot() {
+            var rows=new StringJoiner("\t");
+            for (int i=0;i<objects.size();i++) {
+                var object=objects.get(i);
+                var type=object.referenceType();
+                var data=new StringJoiner("|");
+                data.add(value(object)).add(name(type.name()));
+                int count=0;
+                for(var field:type.allFields()) {
+                    if(field.isStatic() || field.isSynthetic() || !fromSource(field.declaringType())) continue;
+                    if(++count>4){limited=true;break;}
+                    String key=name(field.name());
+                    if(!field.declaringType().equals(type))key=name(field.declaringType().name())+"."+key;
+                    if(key.contains("…")){limited=true;continue;}
+                    data.add(key+"="+observe(object.getValue(field)));
+                }
+                rows.add(data.toString());
+            }
+            return (limited?"#!":"#")+(rows.length()>0?"\t"+rows:"");
+        }
+    }
     static boolean record(ThreadReference thread) throws Exception {
+        var heap=new Heap();
         var fields = new StringJoiner("\t");
         for (var frame : thread.frames(0,Math.min(thread.frameCount(),5))) {
             var location = frame.location();
             if (!location.declaringType().name().startsWith("Main") || location.lineNumber()<1) continue;
             var values = new StringJoiner(", ");
             var self = frame.thisObject();
-            if (self!=null) values.add("this="+value(self));
+            if (self!=null) values.add("this="+heap.observe(self));
             int count=0;
             for (var variable : frame.visibleVariables()) {
                 if (++count>6) { values.add("…"); break; }
-                values.add(name(variable.name())+"="+value(frame.getValue(variable)));
+                values.add(name(variable.name())+"="+heap.observe(frame.getValue(variable)));
             }
             String method=location.method().name();
             fields.add(location.lineNumber()+"|"+(method.equals("<init>")?"new":name(method))+"|"+values);
         }
-        String row=fields.toString();
-        if (row.isEmpty()) return true;
+        if (fields.length()==0) return true;
+        String row=fields+"\t"+heap.snapshot();
         bytes+=row.getBytes(StandardCharsets.UTF_8).length+1;
         if (bytes>3850) return false;
         System.out.println(row);
