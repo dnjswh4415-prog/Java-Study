@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Function;
 import static org.springframework.http.HttpStatus.*;
 /** Fixed project and test image; learner code is never compiled or executed in the app JVM. */
 @Component
@@ -41,6 +42,20 @@ Map.entry("seat-cancellation",List.of(new Check("bookingPersists","예약 생성
   if(challenge==null||!CHECKS.containsKey(challenge)||engine==null||mode==null)throw new ResponseStatusException(BAD_REQUEST);
   if(independent(challenge)&&mode==Mode.PUBLIC)throw new ResponseStatusException(BAD_REQUEST);
   validate(files);
+  var args=List.of(challenge.equals("bundle-reservation")?"java-study-spring-judge:1.2.0":IMAGE,mode.name(),challenge);
+  return isolated(engine,args,encode(files),raw->{
+   var result=parse(challenge,mode,raw);
+   if(Set.of("PASS","FAIL").contains(result.status())&&result.cases().size()!=result.total())throw unavailable();
+   return result;
+  },message->new Run("EXECUTION_ERROR",0,0,message));
+ }
+
+ LockerLab.Report locker(LockerLab.Job job){
+  return isolated(Engine.H2,List.of("--entrypoint=/bin/bash","java-study-spring-judge:1.2.0","-c",LockerLab.SCRIPT),
+      job.input(),job::parse,message->LockerLab.Report.unscored());
+ }
+
+ private <T> T isolated(Engine engine,List<String> args,byte[] payload,Function<String,T> parseReport,Function<String,T> interrupted){
   if(!enabled)throw new ResponseStatusException(SERVICE_UNAVAILABLE,"Spring 격리 채점 환경을 활성화하세요.");
   if(!slot.tryAcquire())throw new ResponseStatusException(TOO_MANY_REQUESTS,"Spring 채점 진행 중");
   String name="spring-study-judge-"+UUID.randomUUID();Process child=null;SpringProjectMysql mysql=null;
@@ -48,21 +63,21 @@ Map.entry("seat-cancellation",List.of(new Check("bookingPersists","예약 생성
    var command=new ArrayList<>(List.of("docker","run","-i","--rm","--pull=never","--name="+name,"--read-only","--cap-drop=ALL","--security-opt=no-new-privileges","--pids-limit=192","--memory=1200m","--memory-swap=1200m","--cpus=2","--user=65534:65534","--tmpfs=/tmp:rw,nosuid,nodev,size=256m"));
    if(engine==Engine.MYSQL){mysql=SpringProjectMysql.start();command.addAll(mysql.arguments());}else command.add("--network=none");
    command.add("--env=SPRINGLAB_EXPECTED_ENGINE="+engine.name());
-   command.addAll(List.of(challenge.equals("bundle-reservation")?"java-study-spring-judge:1.2.0":IMAGE,mode.name(),challenge));
+   command.addAll(args);
    child=new ProcessBuilder(command).redirectErrorStream(true).start();final Process process=child;
-   var input=new FutureTask<Void>(()->{try(var stream=process.getOutputStream()){stream.write(encode(files));}return null;});
+   var input=new FutureTask<Void>(()->{try(var stream=process.getOutputStream()){stream.write(payload);}return null;});
    var output=new FutureTask<byte[]>(()->process.getInputStream().readNBytes(OUTPUT_LIMIT+1));
    Thread.ofVirtual().start(input);Thread.ofVirtual().start(output);
    long deadline=System.nanoTime()+Duration.ofSeconds(90).toNanos();
    try{
     var bytes=output.get(Math.max(1,deadline-System.nanoTime()),TimeUnit.NANOSECONDS);
-    if(bytes.length>OUTPUT_LIMIT){process.destroyForcibly();return new Run("EXECUTION_ERROR",0,0,"출력 제한 초과. 채점 결과를 저장하지 않았습니다.");}
+    if(bytes.length>OUTPUT_LIMIT){process.destroyForcibly();return interrupted.apply("출력 제한 초과. 채점 결과를 저장하지 않았습니다.");}
     if(!process.waitFor(Math.max(1,deadline-System.nanoTime()),TimeUnit.NANOSECONDS))throw new TimeoutException();
     if(process.exitValue()>=125&&process.exitValue()<=127)throw unavailable();
-    if(process.exitValue()!=0)return new Run("EXECUTION_ERROR",0,0,"격리 실행이 중단되었습니다. 채점하지 않았습니다.");
+    if(process.exitValue()!=0)return interrupted.apply("격리 실행이 중단되었습니다. 채점하지 않았습니다.");
     input.get(Math.max(1,deadline-System.nanoTime()),TimeUnit.NANOSECONDS);
-    var result=parse(challenge,mode,new String(bytes,StandardCharsets.UTF_8));if(Set.of("PASS","FAIL").contains(result.status())&&result.cases().size()!=result.total())throw unavailable();return result;
-   }catch(TimeoutException e){process.destroyForcibly();return new Run("EXECUTION_ERROR",0,0,"90초 실행 제한. 환경과 무한 반복 여부를 확인하세요. 채점하지 않았습니다.");}
+    return parseReport.apply(new String(bytes,StandardCharsets.UTF_8));
+   }catch(TimeoutException e){process.destroyForcibly();return interrupted.apply("90초 실행 제한. 환경과 무한 반복 여부를 확인하세요. 채점하지 않았습니다.");}
    catch(ExecutionException e){throw unavailable();}
    finally{input.cancel(true);output.cancel(true);}
   }catch(IOException e){throw unavailable();}

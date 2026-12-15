@@ -8,6 +8,49 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named="SPRING_PROJECT_SMOKE",matches="true")
 class SpringProjectDockerTest{
  private final SpringProjectRunner runner=new SpringProjectRunner(true);
+ @Test void learnerJUnitAndLockerControllerInIsolatedContainers(){
+  var lab=new LockerLab(runner);
+  String suite="""
+package com.example.reservation;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+class LockerTest {
+  @Test void checks() {
+    Locker l=new Locker();
+    assertTrue(l.put("A"));
+    assertFalse(l.put("A"));
+    assertFalse(l.take("B"));
+  }
+}
+""";
+  var report=lab.run(new LockerLab.Request(LockerLab.Mode.JUNIT,suite));
+  assertEquals("COMPLETE",report.status());
+  assertEquals(List.of("PASS","FAIL","FAIL"),report.stages().stream().map(LockerLab.Stage::status).toList());
+  assertEquals(8,report.stages().get(1).line());
+  var broken=lab.run(new LockerLab.Request(LockerLab.Mode.JUNIT,"bad code"));
+  assertEquals("BUILD_ERROR",broken.status());
+  assertEquals(1,broken.line());
+  String controller="""
+package com.example.reservation;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+@RestController
+public class LockerController {
+ private final java.util.Set<String> ids = new java.util.HashSet<>();
+ @PutMapping("/lockers/{id}") ResponseEntity<Void> add(@PathVariable("id") String id){
+   return ResponseEntity.status(ids.add(id)?201:409).build();
+ }
+ @DeleteMapping("/lockers/{id}") ResponseEntity<Void> take(@PathVariable("id") String id){
+   return ResponseEntity.status(ids.remove(id)?204:404).build();
+ }
+ @GetMapping("/lockers/count") int count(){return ids.size();}
+}
+""";
+  var api=lab.run(new LockerLab.Request(LockerLab.Mode.API,controller));
+  assertEquals("COMPLETE",api.status());
+  assertEquals(5,api.stages().size());
+  for(var check:api.stages())assertEquals("PASS",check.status(),check.id());
+ }
  @Test void allReferenceProjectsOnBothEngines()throws Exception{
   for(String id:List.of("reservation-api","coupon-claim","seat-cancellation","bundle-reservation")){
    var files=new LinkedHashMap<String,String>();String dir=id.equals("reservation-api")?"src/main/java/com/example/reservation":"variants/"+id;
