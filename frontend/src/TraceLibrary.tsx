@@ -36,6 +36,7 @@ export function TraceLibrary(){
       </nav>
       <h2>백엔드 실험으로 이어가기</h2>
       <ul>
+        <li><a href="#/execution-trace/http">Spring 예약 요청과 응답을 단계별로 추적하기</a></li>
         <li><a href="#/spring/ioc">Spring이 주문 서비스에 의존 객체를 전달하는 순서</a></li>
         <li><a href="#/spring/transaction">재고 변경과 롤백을 JPA와 JDBC에서 비교하기</a></li>
         <li><a href="#/mysql/join">MySQL에서 결제 0건인 고객을 빠뜨리는 집계 오류 고치기</a></li>

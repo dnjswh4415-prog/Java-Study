@@ -1,0 +1,69 @@
+/* Keep primary actions within reach on narrow screens. */
+.menu-lookup{position:sticky;top:0;z-index:1;background:white;display:flex;align-items:center}
+.menu-lookup input{border:1px solid #ccd6e8;border-radius:9px;width:100%;height:42px;font-size:14px;padding:8px 56px 8px 11px;color:#1d2f51;background:#f6f8fc}
+.menu-lookup kbd,.menu-lookup button{position:absolute;right:7px}
+.menu-lookup kbd{font:11px system-ui;color:#53637e;padding:1px 4px;border:1px solid #d5dce9;background:white;border-radius:5px;pointer-events:none}
+.menu-lookup button{font-size:21px;padding:0 8px;line-height:30px}
+.sidebar nav{margin-top:18px}
+.sidebar .nav-group a{overflow-wrap:anywhere}
+.sidebar .nav-group a:hover{background:#edf3ff;color:#244598}
+.main>header{height:54px;padding-block:12px}
+.journey-tools{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:15px}
+.journey-tools:empty{display:none}
+main .journey-tools>.card{border:none;background:none;box-shadow:none;padding:0;margin:0}
+.journey-tools p{margin:5px 0}
+.start-panel,.start-choices,.plan-fields{display:grid;gap:14px;align-items:center}
+.start-panel{grid-template-columns:minmax(0,1fr) 24%;padding:26px 32px;border-radius:18px;background:linear-gradient(118deg,#1d305d,#354996);color:white}
+.start-panel h1{color:white;font-size:clamp(23px,2.5vw,33px);letter-spacing:-.04em;margin:6px 0}
+.start-kicker{color:#98efdb;font-size:14px;font-weight:700}
+.start-panel p{color:#e1eaff;margin:0 0 18px}
+.start-panel .start-action{display:inline-block;border-radius:9px;padding:10px 18px;background:white;color:#233970;font-weight:750}
+.start-panel .start-action:hover{background:#b4f4e4}
+.start-art{width:100%;max-width:220px;justify-self:center}
+.start-choices{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 22px;gap:10px}
+.start-choices a{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:white;color:#25395c;font-size:14px;font-weight:700;min-height:62px;border:1px solid #dde3ef;padding:9px;text-align:center;word-break:keep-all}
+.start-choices a:hover{border-color:#6267b3;background:#f1f5ff}
+.start-choices span{background:#edf1ff;color:#3950a2;border-radius:9px;display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;font:700 16px system-ui}
+.start-choices a:nth-child(2) span{background:#dbf7ee;color:#14775e}
+.start-choices a:nth-child(3) span{background:#fff0dc;color:#99591c}
+.start-choices a:nth-child(4) span{background:#f3eaff;color:#7844ac}
+.today .daily-learning h2{margin-bottom:5px}
+.today .daily-learning>p{margin:5px 0;color:#536580}
+.day-note{font-size:13px}
+.plan-fields{grid-template-columns:minmax(120px,1fr) minmax(0,2.5fr) auto;align-items:end;margin:15px 0 20px}
+.daily-learning .plan-fields label{margin:0;min-width:0;font-size:14px}
+.daily-learning .plan-fields select,.plan-fields button{height:44px}
+.plan-fields button{background:#344ea5;border-color:#344ea5;color:white}
+.plan-fields button:hover{background:#203976}
+.plan-fields select{max-width:100%}
+@media(max-width:960px){
+ .start-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .start-choices a{justify-content:flex-start;padding-left:14px}
+ .plan-fields{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+ .plan-fields button{grid-column:1/-1}
+}
+@media(max-width:700px){
+ .shell .sidebar{position:sticky;top:0;z-index:10;box-shadow:0 1px 0 #dce4f2;padding:10px 16px}
+ .sidebar .brand small,.today .start-art,.menu-lookup kbd{display:none}
+ .sidebar .nav-group a{min-height:43px;display:flex;align-items:center}
+ .menu-lookup input{font-size:16px}
+ .main>header{padding:8px 16px;height:auto}
+ main.today{padding:15px 14px 36px}
+ .start-panel{grid-template-columns:1fr;padding:18px 19px}
+ .start-panel p{font-size:14px;margin:4px 0 14px}
+ .start-choices{gap:8px;margin:10px 0 15px}
+ .start-choices a{padding:7px;gap:6px;min-height:50px;font-size:13px}
+ .start-choices span{width:25px;height:26px}
+ .daily-learning .plan-fields label{font-size:13px}
+ .plan-fields{gap:10px;grid-template-columns:minmax(100px,1fr) minmax(0,2fr)}
+ .today .daily-learning h2{font-size:19px}
+ .today .daily-learning>p{font-size:13px}
+ .journey-tools{gap:0}
+ html{scroll-padding-top:70px}
+}
+.menu-lookup input::-webkit-search-cancel-button{display:none}
+.timer-options{font-size:13px;margin:0 0 12px}
+.timer-options summary{width:fit-content;cursor:pointer;color:#51617c}
+.timer-options details[open]{padding:14px;border:1px solid #d9e1ee;border-radius:10px;background:white}
+.timer-options details:not([open]){display:flex;justify-content:flex-end}
+.today .timer-options{margin:0 0 10px}

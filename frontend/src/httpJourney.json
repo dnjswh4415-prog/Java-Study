@@ -1,0 +1,5 @@
+[
+  {"quantity":2,"status":201,"stock":3,"rows":1,"code":null,"calls":["controller","service","lock","lookup","save"]},
+  {"quantity":0,"status":400,"stock":5,"rows":0,"code":"INVALID_INPUT","calls":[]},
+  {"quantity":6,"status":409,"stock":5,"rows":0,"code":"STOCK_CONFLICT","calls":["controller","service","lock","lookup"]}
+]

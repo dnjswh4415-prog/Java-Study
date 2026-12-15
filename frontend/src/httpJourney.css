@@ -1,0 +1,24 @@
+.http-journey{max-width:960px;margin-inline:auto;overflow-wrap:anywhere}
+.http-journey h1{font-size:clamp(24px,3vw,32px)}
+.http-buttons,.http-rail,.http-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.http-buttons button{min-height:44px;font-size:14px}
+.http-journey button[aria-pressed=true],.http-journey button.primary{color:#fff;background:#2c489b;border-color:#2c489b}
+.http-journey .http-card{padding:24px;margin-top:18px}
+.http-card fieldset{border:none;padding:0;margin:0;min-width:0}
+.http-card legend{margin-bottom:14px;font-size:18px;font-weight:700}
+.http-rail{border-bottom:1px solid #d7e1f1;padding-bottom:16px;margin-bottom:14px;gap:6px}
+.http-rail button{font-size:13px;padding:6px 9px;background:#eff2fe;color:#34478d;border-color:transparent}
+.http-rail button[aria-current=step]{background:#17665e;color:white}
+.http-rail button:disabled{opacity:1;background:white;color:#626e83;border-color:#d7e1f1}
+.http-frame small{color:#17665e;font-size:14px;font-weight:700}
+.http-frame h2{margin:5px 0}
+.http-frame pre{margin:10px 0;font-size:14px}
+.http-result{padding:12px 16px;border-radius:10px;background:#e5f6f0;color:#16594e;margin:15px 0}
+.http-links{margin-top:20px;gap:16px}
+@media(max-width:700px){
+ .http-journey .http-card{padding:15px}
+ .http-frame pre{padding:12px;font-size:13px}
+ .http-buttons button{padding:7px 9px}
+ .http-rail button{padding:8px 7px;font-size:12px}
+}
+.http-frame{margin-top:16px}

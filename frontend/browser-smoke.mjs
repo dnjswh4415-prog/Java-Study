@@ -111,7 +111,7 @@ try {
     }
   });
   await page.goto("http://workbench.test/learn/#/books");
-  await page.getByRole("searchbox").fill("equals");
+  await page.getByRole("searchbox",{name:"개념 찾아 읽기"}).fill("equals");
   await page
     .getByRole("heading", { name: "문자열: 같은 객체와 같은 값", exact: true })
     .waitFor();
@@ -166,7 +166,7 @@ try {
     throw Error("Browser recovery lost code");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("http://workbench.test/learn/#/books");
-  await page.getByRole("searchbox").waitFor();
+  await page.getByRole("searchbox",{name:"개념 찾아 읽기"}).waitFor();
   if (
     await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth + 1,
@@ -279,6 +279,22 @@ try {
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error("Locker mobile overflow");
   await page.getByText(/Spring API 독립 구현/).click();
   if(await page.getByLabel("LockerController.java").inputValue())throw Error("Exam must start blank");
+  await page.keyboard.press("Control+k");
+  const quick=page.getByRole("searchbox",{name:"메뉴와 단원 찾기"});
+  await quick.waitFor();
+  await quick.fill("없는메뉴123");
+  await page.getByText(/일치하는 항목이 없습니다/).waitFor();
+  await quick.press("Escape");
+  if(await quick.inputValue())throw Error("Query was not cleared");
+  await quick.fill("http");
+  await quick.press("Enter");
+  await page.getByRole("heading",{name:"예약 요청은 어디까지 갈까요?"}).waitFor();
+  if(await quick.isVisible())throw Error("Navigation did not close");
+  await page.getByRole("button",{name:"0개 요청",exact:true}).click();
+  await page.getByText("400 잘못된 요청").click();
+  for(let i=0;i<3;i++)await page.getByText("다음 단계 →",{exact:true}).click();
+  await page.getByText("재고 5 → 5개 · 예약 0 → 0건").waitFor();
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error("HTTP journey overflow");
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Chromium: built app search, real editor retention, staged hint, disabled grader, reload recovery AI consent, learner code retention, stale analysis clearing and mobile overflow checks passed. API responses mocked.",

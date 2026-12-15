@@ -16,10 +16,12 @@ def verify():
         shutil.copy(LAB / "pom.xml", tmp)
         shutil.copytree(LAB / "src", tmp / "src")
         shutil.copy(ROOT / "scripts/verification/reservation/ReservationChecksTest.java", tmp / "src/test" / PACKAGE)
+        shutil.copy(ROOT / "scripts/verification/reservation/HttpJourneyTest.java", tmp / "src/test" / PACKAGE)
         resources = tmp / "src/test/resources"
         resources.mkdir(exist_ok=True)
         shutil.copy(ROOT / "frontend/src/reservationChecks.json", resources)
-        subprocess.run(["mvn", "-B", "-Dtest=ReservationChecksTest",
+        shutil.copy(ROOT / "frontend/src/httpJourney.json", resources)
+        subprocess.run(["mvn", "-B", "-Dtest=ReservationChecksTest,HttpJourneyTest",
                         "-Dspring.datasource.url=jdbc:h2:mem:reservation-example;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000",
                         "test"], cwd=tmp, check=True, timeout=240)
 
