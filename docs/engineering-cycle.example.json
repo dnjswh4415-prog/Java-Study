@@ -1,0 +1,37 @@
+{
+  "tasks": [
+    {
+      "id": "learning-notes",
+      "skill": "learning-design",
+      "paths": [
+        "docs/LEARNING_REVIEW_NOTES.md"
+      ],
+      "depends_on": [],
+      "test": "engineering",
+      "acceptance": "Document one observed learning gap with evidence and no answer leakage."
+    },
+    {
+      "id": "test-notes",
+      "skill": "test-engineering",
+      "paths": [
+        "docs/TEST_REVIEW_NOTES.md"
+      ],
+      "depends_on": [],
+      "test": "engineering",
+      "acceptance": "Document one reproducible test gap and proposed verification."
+    },
+    {
+      "id": "combine-review",
+      "skill": "project-handoff",
+      "paths": [
+        "docs/ENGINEERING_REVIEW_NOTES.md"
+      ],
+      "depends_on": [
+        "learning-notes",
+        "test-notes"
+      ],
+      "test": "engineering",
+      "acceptance": "Summarize independently reviewed and integrated findings."
+    }
+  ]
+}

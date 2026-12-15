@@ -10,3 +10,5 @@ Read AGENTS.md and docs/AI_DEVELOPMENT_WORKFLOW.md. Establish branch/head, curre
 Always follow AGENTS.md and the user's authorization. Report evidence and limitations in Korean unless requested otherwise.
 
 Run the executable change-policy gate described in docs/ENGINEERING_HARNESS.md before committing. Record its JSON status separately from application tests and CI; never bypass a blocked rule.
+
+Use scripts/engineering/engineering_cycle.py and docs/ENGINEERING_CYCLE.md for manifest planning, opt-in local worker waves, failure history, and evidence reports. Candidate output requires independent review and integration tests; never auto-merge. No worker adapter or provider is implied. Retain all previous reports for retry limits and use measured evidence only.
