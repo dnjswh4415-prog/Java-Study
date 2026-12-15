@@ -81,8 +81,8 @@ RAM 32GB·RTX 4060 사용자를 기준으로 기본은 OFF, 기본 모델은 `qw
   ```bash
   mvn test
   mvn dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
-  docker build -t java-study-judge:0.6.0 grader-image
-  GRADER_SMOKE=true mvn -Dtest=DockerSandboxSmokeTest test
+  docker build -t java-study-judge:0.6.0 -t java-study-judge:trace-1 grader-image
+  GRADER_SMOKE=true mvn -Dtest=DockerSandboxSmokeTest,JavaTraceTest test
   GRADER_ENABLED=true mvn spring-boot:run
   ```
 

@@ -26,16 +26,24 @@ public class DockerSandbox {
     private static final String JAVA_SCRIPT = "cat > /tmp/Main.java && "
             + "timeout -k 1s 15s javac -J-Xmx160m -J-XX:ActiveProcessorCount=1 -proc:none -encoding UTF-8 -d /tmp /tmp/Main.java && "
             + "printf '%s' \"$TEST_INPUT\" | timeout -k 1s " + JAVA_RUN_SECONDS + "s java -Xmx160m -XX:ActiveProcessorCount=1 -cp /tmp Main";
+    private static final String TRACE_SCRIPT = "cat > /tmp/Main.java && "
+            + "timeout -k 1s 15s javac -J-Xmx128m -J-XX:ActiveProcessorCount=1 -proc:none -g -encoding UTF-8 -d /tmp /tmp/Main.java && "
+            + "timeout -k 1s 12s java -Xmx48m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC --add-modules jdk.jdi -cp /opt/judge TraceWorker";
     private final boolean enabled;
     private final java.util.concurrent.Semaphore execution = new java.util.concurrent.Semaphore(1);
     public DockerSandbox(@Value("${coach.grader.enabled:false}") boolean enabled) { this.enabled = enabled; }
     public boolean enabled() { return enabled; }
     public RunResult run(Kind kind, String code, String fixture, String input) {
         if (!execution.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"다른 격리 실행이 진행 중입니다.");
-        try { return runIsolated(kind, code, fixture, input); }
+        try { return runIsolated(kind, code, fixture, input, false); }
         finally { execution.release(); }
     }
-    private RunResult runIsolated(Kind kind, String code, String fixture, String input) {
+    public RunResult trace(String code, String input) {
+        if (!execution.tryAcquire()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"다른 격리 실행이 진행 중입니다.");
+        try { return runIsolated(Kind.JAVA, code, "", input, true); }
+        finally { execution.release(); }
+    }
+    private RunResult runIsolated(Kind kind, String code, String fixture, String input, boolean trace) {
         if (!enabled) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"격리 실행이 꺼져 있습니다. Docker 이미지 준비 후 명시적으로 활성화하세요.");
         String containerName = "java-study-judge-" + UUID.randomUUID();
         List<String> command = new ArrayList<>(List.of(
@@ -47,7 +55,7 @@ public class DockerSandbox {
                 "--workdir=/tmp"));
         if (kind == Kind.JAVA) {
             command.add("--env=TEST_INPUT=" + input);
-            command.addAll(List.of(IMAGE, "/bin/sh", "-c", JAVA_SCRIPT));
+            command.addAll(List.of(trace ? "java-study-judge:trace-1" : IMAGE, "/bin/sh", "-c", trace ? TRACE_SCRIPT : JAVA_SCRIPT));
         } else {
             command.addAll(List.of(IMAGE, "java", "-Xmx160m", "-cp", "/opt/judge:/opt/judge/lib/*", "SqlWorker", fixture));
         }

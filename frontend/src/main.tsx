@@ -1,3 +1,4 @@
+import {LearnerTrace} from "./LearnerTrace";
 import {recordSample,SampleRepair} from "./SampleRepair";
 import {JavaDiagnostic} from "./JavaDiagnostic";
 import {TraceLibrary} from "./TraceLibrary";
@@ -746,6 +747,7 @@ function Editor({
             <pre>{'System.out.println("@step 7 total=" + total);'}</pre>
             <p>추가 출력도 결과에 포함되어 예제가 불일치할 수 있습니다. 디버깅 후 출력문을 지우고 다시 실행하세요. 비밀 정보는 출력하지 마세요.</p>
           </details>}
+          {draft&&t.language==="JAVA"&&<LearnerTrace task={t} code={draft.code} enabled={enabled} busy={busy} setBusy={setBusy}/>}
           {samples&&(!result||!samples.previous)&&<div className="notice">
             <p>다음 예제 실행에서 직전 코드와 결과를 비교합니다. 전체 제출 또는 문제 이동 시 비교 기록이 사라집니다.</p>
             <button disabled={busy} onClick={()=>setSamples(null)}>비교 기록 지우기</button>
@@ -898,7 +900,7 @@ function Setup() {
       </p>
       <pre>
         {
-          "mvn dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib\ndocker build -t java-study-judge:0.6.0 grader-image"
+          "mvn dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib\ndocker build -t java-study-judge:0.6.0 -t java-study-judge:trace-1 grader-image"
         }
       </pre>
       <h2>2. 채점 활성화</h2>
