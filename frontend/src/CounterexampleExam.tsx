@@ -1,3 +1,4 @@
+import {CounterexampleTimeline} from "./CounterexampleTimeline";
 import React,{useState} from "react";
 import {api} from "./api";
 type Task={id:string;title:string;requirements:string;candidate:string};
@@ -17,6 +18,9 @@ export function CounterexampleExam(){
  <label>요구사항 기준 예상 출력<textarea aria-label="반례 예상 출력" rows={6} maxLength={3000} value={expected} disabled={busy} onChange={e=>{setExpected(e.target.value);setResult(null);}}/></label>
  <button disabled={busy||!catalog?.enabled||!input.trim()||!expected.trim()} onClick={run}>반례 실제 실행</button></>}
  {error&&<p role="alert">{error}</p>}
- {result&&<div aria-live="polite"><h3>{result.status==="PASS"?"반례 검증 성공":result.status==="UNSCORED"?"미채점":"다시 검토"}</h3>{result.predictionCorrect!==null&&<><p>정상 출력 예측: {result.predictionCorrect?"일치":"불일치"}</p><p>결함 반례: {result.counterexampleFound?"발견":"차이 없음"}</p><h4>참고 프로그램 실제 출력</h4><pre>{result.referenceOutput}</pre><h4>결함 프로그램 실제 출력</h4><pre>{result.candidateOutput}</pre></>}<p>{result.notice}</p></div>}
+ {result&&<div aria-live="polite"><h3>{result.status==="PASS"?"반례 검증 성공":result.status==="UNSCORED"?"미채점":"다시 검토"}</h3>{result.predictionCorrect!==null&&<><p>정상 출력 예측: {result.predictionCorrect?"일치":"불일치"}</p><p>결함 반례: {result.counterexampleFound?"발견":"차이 없음"}</p>{result.status!=="UNSCORED"&&<CounterexampleTimeline id={id} input={input} expected={expected}
+   reference={result.referenceOutput} candidate={result.candidateOutput}
+   predictionCorrect={result.predictionCorrect} counterexampleFound={result.counterexampleFound}/>}
+ <h4>참고 프로그램 실제 출력</h4><pre>{result.referenceOutput}</pre><h4>결함 프로그램 실제 출력</h4><pre>{result.candidateOutput}</pre></>}<p>{result.notice}</p></div>}
  </section>;
 }

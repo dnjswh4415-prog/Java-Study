@@ -37,7 +37,9 @@ class CounterexampleExamTest {
   var c=new CounterexampleExamController(new DockerSandbox(true),new ObjectMapper());
   var wallet=c.run("wallet-key",new CounterexampleExamController.Request(WALLET,WALLET_EXPECTED));
   assertEquals("PASS",wallet.status(),wallet.toString());assertEquals(WALLET_EXPECTED,wallet.referenceOutput());
+  assertEquals("OK\nREPLAY\n4 1",wallet.candidateOutput());
   var job=c.run("job-state",new CounterexampleExamController.Request(JOB,JOB_EXPECTED));
   assertEquals("PASS",job.status(),job.toString());assertEquals(JOB_EXPECTED,job.referenceOutput());
+  assertEquals("OK\nOK\nOK\n1 1",job.candidateOutput());
  }
 }
