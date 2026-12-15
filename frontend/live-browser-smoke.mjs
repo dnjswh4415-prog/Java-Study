@@ -27,6 +27,12 @@ try{
  const failed=[];page.on("response",r=>{if(r.url().startsWith(base+"/")&&(r.status()>=500||r.url().includes("/learn/assets/")&&r.status()>=400))failed.push(r.status()+" "+r.url())});
  await page.goto(base+"/learn/#/home");
  await page.getByRole("heading",{name:"오늘의 맞춤 학습 계획"}).waitFor();
+ await page.getByRole("link",{name:"첫 개념 읽기 →"}).waitFor();
+ await page.getByRole("link",{name:"Spring 요청 추적",exact:true}).click();
+ await page.getByText("201 생성 성공").click();
+ for(let i=0;i<8;i++)await page.getByText("다음 단계 →",{exact:true}).click();
+ await page.getByText("재고 5 → 3개 · 예약 0 → 1건").waitFor();
+ await page.goto(base+"/learn/#/home");
  await page.getByLabel("학습 목표",{exact:true}).selectOption("deep-numbers");
  await page.getByRole("button",{name:"오늘의 계획 만들기"}).click();
  await page.getByText("오늘의 활동 체크 0/4").waitFor();

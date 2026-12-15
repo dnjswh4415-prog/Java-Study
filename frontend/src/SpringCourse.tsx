@@ -38,6 +38,7 @@ export function SpringCourse({unitId}:{unitId?:string}){
  <h2>실무 백엔드에서는?</h2><p>{unit.application}</p><h2>AI 시대에는 어떻게 응용하고 검증하나요?</h2><p>{unit.aiEra}</p>
  <div className="notice warm"><strong>주의할 점</strong><p>{unit.pitfall}</p></div>
  {["boot","ioc"].includes(unit.id)&&<BeanTrace key={"beans-"+unit.id}/>}
+ {["mvc","layers"].includes(unit.id)&&<p><a className="button" href="#/execution-trace/http">예약 요청을 컨트롤러부터 DB까지 추적하기 →</a></p>}
  {unit.id==="jpa"&&<RenameDiagnosis/>}
  {["jpa","transaction"].includes(unit.id)&&<ReservationTrace key={"reservation-"+unit.id}/>}
  {unit.id==="transaction"&&<PropagationTrace/>}

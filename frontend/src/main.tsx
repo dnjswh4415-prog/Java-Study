@@ -2,7 +2,7 @@ import {JavaErrorPatterns} from "./JavaErrorPatterns";
 import {LearnerTrace} from "./LearnerTrace";
 import {recordSample,SampleRepair} from "./SampleRepair";
 import {JavaDiagnostic} from "./JavaDiagnostic";
-import {TraceLibrary} from "./TraceLibrary";
+
 import {SampleReplay} from "./SampleReplay";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -26,6 +26,8 @@ import { LearningInsights } from "./LearningInsights";
 import { SpringCourse } from "./SpringCourse";
 import { SpringProject } from "./SpringProject";
 const LockerLab = React.lazy(async()=>({default:(await import("./LockerLab")).LockerLab}));
+const TraceLibrary = React.lazy(async()=>({default:(await import("./TraceLibrary")).TraceLibrary}));
+const HttpJourney = React.lazy(async()=>({default:(await import("./HttpJourney")).HttpJourney}));
 import { JavaDepth } from "./JavaDepth";
 import { BackendDepth } from "./BackendDepth";
 import { MysqlCourse } from "./MysqlCourse";
@@ -45,11 +47,13 @@ import { DailyCompanion } from "./DailyCompanion";
 import { GuidedLearning } from "./GuidedLearning";
 import { ProgressiveProject } from "./ProgressiveProject";
 import "./style.css";
+import "./journey.css";
+import {QuickMenu} from "./QuickMenu";
 function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
 export function App() {
   const [route, setRoute] = useState(location.hash.slice(2) || "home");
-  const [menuOpen, setMenuOpen] = useState(false);
+
   const [catalog, setCatalog] = useState<Catalog | null>(null),
     [error, setError] = useState("");
   const [progress, setProgress] = useState<string[] | null>(null),
@@ -78,7 +82,7 @@ export function App() {
       });
   }
   useEffect(() => {
-    const fn = () => {setRoute(location.hash.slice(2) || "home");setMenuOpen(false);};
+    const fn = () => {setRoute(location.hash.slice(2) || "home");document.getElementById("content")?.focus({preventScroll:true});document.documentElement.scrollTop=0;};
     window.addEventListener("hashchange", fn);
     api<Catalog>("/catalog")
       .then(setCatalog)
@@ -106,14 +110,7 @@ export function App() {
         <a className="brand" href="#/home">
           J / 자바노트<small>LEARNING WORKBENCH</small>
         </a>
-        <button className="nav-toggle" aria-controls="study-nav" aria-expanded={menuOpen} onClick={()=>setMenuOpen(x=>!x)}>{menuOpen?"학습 메뉴 닫기":"학습 메뉴 열기"}</button>
-        <nav id="study-nav" aria-label="주 메뉴" className={menuOpen?"is-open":""}>
-          {groups.map(g=><section className="nav-group" key={g.title} aria-label={g.title}>
-            <h2>{g.title}</h2>
-            {g.items.map(([key,label])=><a key={key} href={"#/"+key} onClick={()=>setMenuOpen(false)} aria-current={view===key?"page":undefined}>{label}</a>)}
-          </section>)}
-          <a className="mobile-focus-link" href="/focus.html">집중 타이머</a>
-        </nav>
+        <QuickMenu route={route} groups={groups} lessons={catalog?.lessons??[]}/>
         <div className="sidebar-bottom">
           <p>
             내 PC에 남기는 공부
@@ -136,10 +133,11 @@ export function App() {
           </strong>
           <span className="badge">Java 21 · 로컬 전용</span>
         </header>
-        <main id="content" tabIndex={-1}>
+        <main id="content" tabIndex={-1} className={view==="home"?"today":""}>
+
           <StudyActivity view={view} />
-          <DailyCompanion route={route} />
-          {view!=="home"&&view!=="guided-session"&&<p><a href="#/guided-session">통합 학습 세션으로 돌아가기 →</a></p>}
+          <div className="journey-tools"><DailyCompanion route={route} />
+          {view!=="home"&&view!=="guided-session"&&<p><a href="#/guided-session">통합 학습 세션으로 돌아가기 →</a></p>}</div>
           {error ? (
             <p role="alert">
               {error}{" "}
@@ -157,11 +155,7 @@ export function App() {
               )}
               {view === "home" ? (
                 <>
-                  <Title
-                    title="오늘은 어떤 코드를 직접 만들어 볼까요?"
-                    text="개념을 읽고 → 직접 작성하고 → 테스트하고 → 다시 꺼내 보기"
-                  />
-                  <DailyLearning />
+                  <DailyLearning lessons={catalog.lessons} progress={progress} progressFailed={failures.includes("개념 읽기 기록")}/>
                   <section className="card"><h2>실전 통합 학습</h2><p>Spring 트랜잭션 8단계 · 실제 평가 기록에 따라 이어서 진행</p><a className="button" href="#/guided-session">통합 학습 세션 열기 →</a> · <a href="#/progressive-project">연속 실전 프로젝트 열기 →</a></section>
                   <details className="card"><summary>기존 개념서 및 학습 기록 바로가기</summary><div className="dashboard">
                     <section className="continue-card">
@@ -231,7 +225,7 @@ export function App() {
               ) : view === "grounded" ? (
                 <GroundedLearning key={route} initialDomain={id} initialQuestion={safeDecode(route.split("/")[2]||"")} />
               ) : view === "execution-trace" ? (
-                <TraceLibrary/>
+                <React.Suspense fallback={<p>실행 흐름 여는 중…</p>}>{id==="http"?<HttpJourney/>:<TraceLibrary/>}</React.Suspense>
               ) : view === "performance" ? (
                 <PerformanceLab />
               ) : view === "mysql-lab" ? (

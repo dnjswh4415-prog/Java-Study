@@ -145,7 +145,7 @@ it("searches lesson body and handles zero matches", async () => {
   location.hash = "#/books";
   mockApi();
   render(<App />);
-  const search = await screen.findByRole("searchbox");
+  const search = await screen.findByRole("searchbox",{name:"개념 찾아 읽기"});
   fireEvent.change(search, { target: { value: "no-match" } });
   expect(screen.getByRole("status")).toHaveTextContent("검색 결과가 없습니다");
   fireEvent.change(search, { target: { value: "학습 내용" } });
@@ -735,4 +735,38 @@ it("opens the actual Java trace route and retains the navigation selection",asyn
  expect(screen.getByRole("button",{name:"다음 제어 흐름"})).toBeEnabled();
  expect(screen.getByRole("heading",{name:"자료구조는 왜 다르게 동작할까?"})).toBeInTheDocument();
  expect(screen.getByRole("button",{name:"다음 자료구조 동작"})).toBeEnabled();
+});
+
+it("opens an unread lesson directly and filters menu links and lesson summaries",async()=>{
+ location.hash="#/home";mockApi();render(<App/>);
+ expect(await screen.findByRole("link",{name:"첫 개념 읽기 →"})).toHaveAttribute("href","#/books/string-value");
+ const input=screen.getByLabelText("메뉴와 단원 찾기");
+ fireEvent.change(input,{target:{value:" HtTp "}});
+ expect(screen.getByText("Spring HTTP 요청 흐름")).toHaveAttribute("href","#/execution-trace/http");
+ fireEvent.change(input,{target:{value:"값을비교"}});
+ expect(screen.getByRole("link",{name:"문자열 비교"})).toHaveAttribute("href","#/books/string-value");
+ fireEvent.change(input,{target:{value:"없는메뉴123"}});
+ expect(screen.getByText(/일치하는 항목이 없습니다/)).toBeVisible();
+ fireEvent.keyDown(input,{key:"Escape"});
+ expect(input).toHaveValue("");
+ expect(screen.getByRole("navigation",{name:"주 메뉴"}).querySelectorAll(".nav-group")).toHaveLength(5);
+});
+
+it("prioritizes the next unmarked item without changing the plan",async()=>{
+ location.hash="#/home";
+ const step={kind:"개념",minutes:10,title:"첫 단계",reason:"복습",id:"read",href:"#/books/string-value"};
+ const plan={targetTitle:"오늘",minutes:30,steps:[step,{...step,id:"run",title:"직접 풀기",href:"#/practice/1101"}]};
+ const fetcher=vi.fn(async(url:string,init?:RequestInit)=>Response.json(url.endsWith("/daily-learning")?
+   {day:"2026-12-07",plan,marks:["read"],targets:[],dueReviews:0,focusStats:{},activity:[],budgets:[]}:
+   url.endsWith("/catalog")?{lessons:[lesson],tasks:[task]}:[]));
+ vi.stubGlobal("fetch",fetcher);render(<App/>);
+ expect(await screen.findByRole("link",{name:"다음 학습 시작 →"})).toHaveAttribute("href","#/practice/1101");
+ expect(screen.getByRole("heading",{level:1})).toHaveTextContent("직접 풀기");
+ expect(fetcher.mock.calls.every(([,init])=>!init?.method||init.method==="GET")).toBe(true);
+});
+
+it("does not infer that a learner is new when progress is unavailable",async()=>{
+ location.hash="#/home";mockApi(true);render(<App/>);
+ expect(await screen.findByRole("link",{name:"개념서 열기 →"})).toHaveAttribute("href","#/books");
+ expect(screen.queryByText("첫 개념 읽기 →")).toBeNull();
 });
