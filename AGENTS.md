@@ -6,3 +6,6 @@ Use repository skills under `.agents/skills/` for repeatable workflows; use `dev
 
 ## Executable engineering gate
 Read docs/ENGINEERING_HARNESS.md. Before committing, stage intended changes and run the change-policy gate against the actual PR base. A blocked gate is not approval to bypass policy. Run existing relevant application tests separately. Review changes to the harness and workflows independently.
+
+## Engineering cycle (V4–V6)
+Read docs/ENGINEERING_CYCLE.md. Plan tasks and dependencies before parallel work. Run local workers only when explicitly authorized, with reviewed adapters and safe credentials/environment. Preserve full run history and stable IDs; require independent integration review and existing Quality Gates. Do not claim real agent execution, learning improvement or throughput beyond recorded evidence.
