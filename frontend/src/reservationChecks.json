@@ -1,0 +1,4 @@
+[
+  {"quantity": 2, "status": 201, "response": "SAME_ID", "stock": 5, "rows": 1},
+  {"quantity": 3, "status": 409, "response": "KEY_CONFLICT", "stock": 5, "rows": 1}
+]

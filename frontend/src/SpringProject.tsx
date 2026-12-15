@@ -1,3 +1,4 @@
+import {ReservationChecks} from "./ReservationChecks";
 import {SeatSequence} from "./SeatSequence";
 import React,{useEffect,useState} from "react";
 import {api} from "./api";
@@ -80,6 +81,7 @@ export function SpringProject({challengeId,initialEngine,sourceAttemptId}:{chall
    <pre>{errorLines[location.line-1]}</pre>
    <p>컴파일러가 오류를 발견한 줄입니다. 실제 원인은 앞선 줄에도 있을 수 있습니다.</p>
  </div>}
+ {c.id==="reservation-api"&&c.revision==="spring-project-v1"&&result?.saved&&result.id&&<ReservationChecks key={result.id}/>}
  {c.id==="seat-cancellation"&&result?.saved&&<SeatSequence key={result.id}/>}
  {(!exam||result?.saved)&&<section className="card"><h2>AI 시대의 검증과 응용</h2><p>{c.aiEra}</p><ol>{c.reflection.map(x=><li key={x}>{x}</li>)}</ol><a href="#/interview/s-transaction">관련 기술 면접으로 →</a> · <a href="#/retention/s-transaction">인출 복습 →</a><p>{c.sourceUrls.map((u,i)=><React.Fragment key={u}><a href={u} target="_blank" rel="noreferrer">공식 근거 {i+1} ↗</a>{" "}</React.Fragment>)}</p></section>}
  <section className="card"><h2>전체 계약 제출 기록</h2><p>이 과제의 최근 100건입니다. 연속 프로젝트와 개별 과제 기록이 함께 표시됩니다.</p>{progressive&&<div className="notice"><p>이 화면의 제출은 연속 프로젝트 훈련으로 표시합니다. 이전 코드 선택은 현재 초안을 자동으로 덮어쓰지 않습니다.</p>{sourceAttemptId!=="-"&&<button disabled={busy} onClick={importCheckpoint}>이전 기준 제출 코드 선택</button>} · <a href="#/progressive-project">연속 프로젝트로 돌아가기 →</a></div>}<p>공개 실행, 컴파일 실패, 환경 오류는 실력 점수에 포함하지 않습니다. 시험의 비밀성이나 운영 MySQL·분산 서버의 정합성을 보장하지 않습니다.</p>{data.history.length===0&&<p>아직 저장된 전체 계약 결과가 없습니다.</p>}{data.history.map(h=><div key={h.id} className="task-row"><span>{historyLabel(h)} · {h.passed}/{h.total}</span><button disabled={busy||h.revision!==c.revision} onClick={()=>preview(h)}>제출 코드 선택</button></div>)}<button disabled={busy} onClick={()=>setPending({files:starter(c),label:"초기 템플릿"})}>초기 템플릿 선택</button>{pending&&pending.files!==legacy&&confirmation}</section></>}</div>;

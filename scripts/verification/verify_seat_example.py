@@ -1,4 +1,4 @@
-"""Check the post-submission walkthrough against fixed Spring reference code on H2."""
+"""Check post-submission reservation and seat walkthroughs against fixed Spring reference code on H2."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,6 +10,19 @@ PACKAGE = Path("java/com/example/reservation")
 
 
 def verify():
+    # Compile the unmodified reservation reference separately from the seat variant.
+    with tempfile.TemporaryDirectory(prefix="reservation-contract-") as path:
+        tmp = Path(path)
+        shutil.copy(LAB / "pom.xml", tmp)
+        shutil.copytree(LAB / "src", tmp / "src")
+        shutil.copy(ROOT / "scripts/verification/reservation/ReservationChecksTest.java", tmp / "src/test" / PACKAGE)
+        resources = tmp / "src/test/resources"
+        resources.mkdir(exist_ok=True)
+        shutil.copy(ROOT / "frontend/src/reservationChecks.json", resources)
+        subprocess.run(["mvn", "-B", "-Dtest=ReservationChecksTest",
+                        "-Dspring.datasource.url=jdbc:h2:mem:reservation-example;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000",
+                        "test"], cwd=tmp, check=True, timeout=240)
+
     with tempfile.TemporaryDirectory(prefix="seat-contract-") as path:
         tmp = Path(path)
         shutil.copy(LAB / "pom.xml", tmp)
