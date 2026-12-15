@@ -1,3 +1,4 @@
+import {JavaErrorPatterns} from "./JavaErrorPatterns";
 import {LearnerTrace} from "./LearnerTrace";
 import {recordSample,SampleRepair} from "./SampleRepair";
 import {JavaDiagnostic} from "./JavaDiagnostic";
@@ -795,6 +796,7 @@ function Editor({
                 {result.passedTests}/{result.totalTests}
               </h2>
               <pre className="output">{result.feedback}</pre>
+              {result.saved&&t.language==="JAVA"&&<JavaErrorPatterns key={result.id} taskId={t.id}/>}
               {!result.saved&&<SampleRepair history={samples} clear={()=>setSamples(null)}/>}
               {draft && !result.saved && t.language==="JAVA" && result.sampleDiagnostic && <JavaDiagnostic source={draft.code} diagnostic={result.sampleDiagnostic} sample={result.passedTests+1}/>}
               {draft && !result.saved && t.language==="JAVA" && result.sampleOutputs?.length ?
