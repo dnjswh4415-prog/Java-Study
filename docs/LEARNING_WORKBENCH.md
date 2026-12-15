@@ -24,7 +24,7 @@ Docker Desktop의 Linux 컨테이너 엔진을 켭니다. 루트에서 다음을
 
 ```text
 mvn dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
-docker build -t java-study-judge:0.6.0 grader-image
+docker build -t java-study-judge:0.6.0 -t java-study-judge:trace-1 grader-image
 ```
 
 앱을 종료하고 IntelliJ Run → Edit Configurations → Environment variables에 `GRADER_ENABLED=true`를 추가한 뒤 한 번만 다시 실행합니다. UI의 ON 표시는 설정값일 뿐 Docker 정상 동작 확인 결과가 아닙니다. 컨테이너 없이는 서버 JVM에서 대체 실행하지 않습니다. SQL 엔진은 H2이며 PostgreSQL이 아닙니다. 인증 없는 단일 사용자 로컬 앱이므로 인터넷 공개·신뢰하지 않는 타인의 코드 실행을 금지합니다. 컨테이너는 완전한 보안 경계가 아닙니다.
@@ -45,3 +45,7 @@ docker build -t java-study-judge:0.6.0 grader-image
 
 ## 검증
 `npm test`는 React 상호작용·API 실패/복구 계약, `mvn test`는 Java API·DB·기존 회귀 검사입니다. `GRADER_SMOKE=true mvn -Dtest=DockerSandboxSmokeTest,WorkbenchDockerSmokeTest test`는 이미지를 준비한 환경에서 실제 컨테이너를 사용합니다. CI 성공은 사용자 Windows/Chrome/Docker/기존 H2 파일에서의 사용 성공과 다릅니다. 구체적인 실행 결과는 PR CI 기록을 확인하세요.
+
+### 직접 작성한 Java 코드 추적
+
+코딩 연습에서 Java 문제를 선택한 뒤 ‘내 코드의 변수와 호출 스택 추적’을 연다. 공개 예제 하나를 선택하고 ‘격리 추적 실행’을 누른다. [관찰 범위와 검증 방법](JAVA_LEARNER_TRACE.md)을 먼저 확인한다.

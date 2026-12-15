@@ -102,8 +102,8 @@ jobs:
       - name: Build judge and verify workbench reference solutions in real containers
         run: |
           mvn -B dependency:copy-dependencies -DincludeArtifactIds=h2 -DincludeScope=runtime -DoutputDirectory=grader-image/lib
-          docker build -t java-study-judge:0.6.0 grader-image
-          GRADER_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=DockerSandboxSmokeTest,WorkbenchDockerSmokeTest,BlankExamTest,CounterexampleExamTest test
+          docker build -t java-study-judge:0.6.0 -t java-study-judge:trace-1 grader-image
+          GRADER_SMOKE=true mvn -B -Dskip.frontend=true -Dtest=DockerSandboxSmokeTest,WorkbenchDockerSmokeTest,BlankExamTest,CounterexampleExamTest,JavaTraceTest test
       - name: Keep frontend build and verification reports
         if: always()
         uses: actions/upload-artifact@v4
