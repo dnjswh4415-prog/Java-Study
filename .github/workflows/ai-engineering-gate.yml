@@ -1,0 +1,32 @@
+name: AI Engineering Gate
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  change-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test engineering gate
+        run: python -m unittest discover -s scripts/engineering/tests -v
+      - name: Inspect PR changes (read only)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SOURCE_BRANCH: ${{ github.head_ref }}
+        run: python scripts/engineering/engineering_gate.py --base "$BASE_SHA" --head "$HEAD_SHA" --branch "$SOURCE_BRANCH" --report target/engineering-gate.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engineering-gate
+          path: target/engineering-gate.json
+          if-no-files-found: warn
