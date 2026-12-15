@@ -1,3 +1,4 @@
+import {JavaErrorPatterns} from "./JavaErrorPatterns";
 import React, { useEffect, useState } from "react";
 import { api } from "./api";
 
@@ -43,6 +44,7 @@ export function LearningInsights() {
           <h3>{rec.title}</h3><p>{rec.next.reason}</p><a className="button" href={rec.next.href}>{rec.next.label} →</a>
         </section>)}
       </div>
+      <JavaErrorPatterns key={reload}/>
       <h2>학습 활동 기록</h2>
       <div className="insight-counts">
         {([["객관식 풀이",data.counts.practiceAttempts],["완료 진단 문항",data.counts.diagnosticItems],["인출 자기평가",data.counts.recallAssessments],["워크벤치 전체 제출",data.counts.codingSubmissions],["개념서 읽기 표시",data.counts.readingMarks],["기존 격리 채점 제출",data.counts.legacyCodingSubmissions],["저장된 개념 AI 질문·해설",data.counts.conceptAiQuestions+data.counts.courseAiQuestions+data.counts.attemptAiExplanations],["이 브라우저 심화 읽기 표시",courseReadingCount()]] as [string,number|null][]).map(([label,n])=><div className="card" key={label}><span>{label}</span><strong>{n===null?"조회 불가":n}</strong></div>)}

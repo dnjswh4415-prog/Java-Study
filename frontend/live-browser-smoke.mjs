@@ -256,6 +256,9 @@ try{
  await page.getByRole("button",{name:"어려웠던 문항으로 전환"}).click();
  await page.getByText(/선택 조건에 맞는 문항 2개 · 이번 시험 2개/).waitFor();
  if(!await startReview.isEnabled())throw Error("Immediate retry unavailable");
+ await page.goto(base+"/learn/#/insights");
+ await page.getByRole("button",{name:"Java 오류 기록 분석"}).click();
+ await page.getByText("아직 비교할 전체 제출 기록이 없습니다.").waitFor();
  for(const route of ["home","guided-session","progressive-project","insights","books","spring","spring-project","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
   await page.goto(base+"/learn/#/"+route);
   await page.locator('nav a[aria-current="page"][href="#/'+route+'"]').waitFor({state:"attached"});

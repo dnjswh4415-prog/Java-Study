@@ -30,6 +30,8 @@ class WorkbenchDockerSmokeTest {
         assertFalse(runtime.correct());
         assertTrue(runtime.sampleDiagnostic().contains("ArrayIndexOutOfBoundsException"));
         assertTrue(runtime.sampleDiagnostic().contains("at Main.main(Main.java:4)"));
+        assertEquals(JavaErrorReview.Signal.SYMBOL,JavaErrorReview.classify(0,compilation.feedback()));
+        assertEquals(JavaErrorReview.Signal.INDEX,JavaErrorReview.classify(0,runtime.feedback()));
     }
 
     @Test
