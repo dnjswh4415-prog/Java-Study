@@ -340,5 +340,42 @@
     "solution": "import java.util.*; public class Main {public static void main(String[] args){Scanner s=new Scanner(System.in);int n=s.nextInt();Map<String,String> owners=new HashMap<>();Set<String> complete=new HashSet<>();while(n-->0){String c=s.next(),j=s.next(),w=s.next(),o=owners.get(j);if(c.equals(\"CLAIM\")){if(complete.contains(j)||o!=null&&!o.equals(w))System.out.println(\"CONFLICT\");else if(o!=null)System.out.println(\"REPLAY\");else{owners.put(j,w);System.out.println(\"OK\");}}else if(o==null||!o.equals(w))System.out.println(\"REJECT\");else{owners.remove(j);if(c.equals(\"COMPLETE\"))complete.add(j);System.out.println(\"OK\");}}System.out.println(owners.size()+\" \"+complete.size());}}",
     "revision": "job-lease-v1",
     "total": 6
+  },
+  {
+    "id": "api-rate-limit",
+    "title": "API 호출 제한 · 고객별 이동 구간",
+    "nodeId": "deep-collections",
+    "description": "Java 단일 프로세스 시뮬레이션입니다. 실제 HTTP 요청이나 분산 서버는 사용하지 않습니다. 첫 줄은 요청 수 N(1~100), 한도 L(1~100), 기간 W(1~1000)입니다. 이후 N줄은 시각 t와 고객 ID입니다. 고객별로 현재 t를 기준으로 (t-W, t] 안의 승인만 셉니다. 정확히 W초 전 승인은 제외합니다. 이번 요청을 포함해 L건 이하면 ALLOW, 초과하면 DENY입니다. 거절은 한도를 쓰지 않습니다. 결정과 처리 직후 남은 건수를 공백으로 구분해 출력하세요. 시각은 초 단위 정수(0~1000000)로 감소하지 않으며 같은 시각에는 입력 순서대로 처리합니다. 고객 ID는 대소문자를 구별하는 영문 1~10자입니다. 각 요청마다 한 줄씩 출력하세요.",
+    "sampleInput": "4 2 10\n0 A\n3 A\n9 A\n10 A\n",
+    "sampleOutput": "ALLOW 1\nALLOW 0\nDENY 0\nALLOW 0",
+    "cases": [
+      [
+        "4 2 10\n0 A\n3 A\n9 A\n10 A\n",
+        "ALLOW 1\nALLOW 0\nDENY 0\nALLOW 0"
+      ],
+      [
+        "4 1 5\n2 a\n2 A\n2 a\n3 A\n",
+        "ALLOW 0\nALLOW 0\nDENY 0\nDENY 0"
+      ],
+      [
+        "4 1 10\n9 A\n10 A\n18 A\n19 A\n",
+        "ALLOW 0\nDENY 0\nDENY 0\nALLOW 0"
+      ],
+      [
+        "4 3 4\n1 A\n1 A\n2 A\n5 A\n",
+        "ALLOW 2\nALLOW 1\nALLOW 0\nALLOW 1"
+      ],
+      [
+        "3 100 1\n0 A\n0 A\n1000000 A\n",
+        "ALLOW 99\nALLOW 98\nALLOW 99"
+      ],
+      [
+        "5 2 4\n1 A\n2 B\n3 A\n5 A\n5 B\n",
+        "ALLOW 1\nALLOW 1\nALLOW 0\nALLOW 0\nALLOW 0"
+      ]
+    ],
+    "solution": "import java.util.*;\npublic class Main {\n public static void main(String[] args) {\n  Scanner sc=new Scanner(System.in);\n  int n=sc.nextInt(), limit=sc.nextInt(), window=sc.nextInt();\n  Map<String,Deque<Integer>> clients=new HashMap<>();\n  for(int i=0;i<n;i++){\n   int t=sc.nextInt();\n   var q=clients.computeIfAbsent(sc.next(),k->new ArrayDeque<>());\n   while(!q.isEmpty()&&q.peekFirst()<=t-window)q.removeFirst();\n   boolean ok=q.size()<limit;\n   if(ok)q.addLast(t);\n   System.out.println((ok?\"ALLOW \":\"DENY \")+(limit-q.size()));\n  }\n }\n}\n",
+    "revision": "api-rate-limit-v1",
+    "total": 6
   }
 ]

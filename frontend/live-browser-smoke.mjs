@@ -259,6 +259,14 @@ try{
  await page.goto(base+"/learn/#/insights");
  await page.getByRole("button",{name:"Java 오류 기록 분석"}).click();
  await page.getByText("아직 비교할 전체 제출 기록이 없습니다.").waitFor();
+ await page.goto(base+"/learn/#/blank-exam");
+ await page.getByRole("combobox",{name:"시험 문제",exact:true}).selectOption("api-rate-limit");
+ await page.getByText("제출 전 직접 테스트하기").click();
+ await page.getByLabel("백지 코드",{exact:true}).fill("public class Main {}");
+ if(!await page.getByText("내 코드 격리 실행").isDisabled())throw Error("Practice enabled without a sandbox");
+ await page.getByLabel("내 테스트 입력").fill("1 1 1\n0 A");
+ await page.getByRole("combobox",{name:"시험 문제",exact:true}).selectOption("stock");
+ if(await page.getByLabel("내 테스트 입력").inputValue())throw Error("Practice input leaked across tasks");
  for(const route of ["home","guided-session","progressive-project","insights","books","spring","spring-project","mysql","mysql-lab","performance","grounded","adaptive-path","practice","reviews-all","retention","blank-exam","project-lab","experts","interview","history","review","setup"]){
   await page.goto(base+"/learn/#/"+route);
   await page.locator('nav a[aria-current="page"][href="#/'+route+'"]').waitFor({state:"attached"});

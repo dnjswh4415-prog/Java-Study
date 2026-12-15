@@ -20,7 +20,7 @@ class DelayedExamTest {
  @Test void hidesFutureFormsAndOnlySavesFirstDueAttempt()throws Exception{
   var sandbox=mock(DockerSandbox.class);when(sandbox.enabled()).thenReturn(true);
   var c=new BlankExamController(sandbox,db,mapper);
-  assertEquals(10,c.catalog().tasks().size());
+  assertEquals(11,c.catalog().tasks().size());
   assertEquals("BASELINE_REQUIRED",find(c,"reserve-release-7").state());
   insert("stock","obsolete",LocalDateTime.now().minusDays(40));
   assertEquals("BASELINE_REQUIRED",find(c,"reserve-release-7").state());
@@ -55,6 +55,25 @@ class DelayedExamTest {
    assertFalse(json.has("solution"));
    assertFalse(json.has("cases"));
   }
+ }
+ @Test void practiceDoesNotStartTheSevenOrThirtyDayClock()throws Exception{
+  var box=mock(DockerSandbox.class);
+  when(box.enabled()).thenReturn(true);
+  when(box.run(any(),anyString(),anyString(),anyString())).thenReturn(new DockerSandbox.RunResult(0,"DENY 0"));
+  var c=new BlankExamController(box,db,mapper);
+  var probe=new BlankExamController.Probe("code","1 1 2\n0 A","ALLOW 0");
+  assertEquals(1,c.practice("api-rate-limit",probe).firstDifference());
+  for(String id:java.util.List.of("api-retry-7","api-budget-30")){
+   assertEquals("BASELINE_REQUIRED",find(c,id).state());
+   assertThrows(ResponseStatusException.class,()->c.practice(id,probe));
+  }
+  verify(box,times(1)).run(any(),anyString(),anyString(),anyString());
+  insert("api-rate-limit","api-rate-limit-v1",LocalDateTime.now().minusDays(8));
+  assertEquals("AVAILABLE",find(c,"api-retry-7").state());
+  assertEquals("WAITING",find(c,"api-budget-30").state());
+  assertNull(find(c,"api-budget-30").question());
+  insert("api-rate-limit","api-rate-limit-v1",LocalDateTime.now().minusDays(31));
+  assertEquals("AVAILABLE",find(c,"api-budget-30").state());
  }
  private BlankExamController.Followup find(BlankExamController c,String id){return c.followups().stream().filter(r->r.id().equals(id)).findFirst().orElseThrow();}
  private void insert(String task,String rev,LocalDateTime time){db.update("INSERT INTO blank_exam_attempts(id,task_id,revision,source_code,passed,total,feedback,created_at) VALUES(?,?,?,'code',5,5,'test',?)",UUID.randomUUID().toString(),task,rev,time);}

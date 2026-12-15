@@ -55,6 +55,34 @@ public class BlankExamController {
   var d=delayed.stream().filter(x->x.task().id().equals(id)).findFirst().orElseThrow(()->new ResponseStatusException(NOT_FOUND));
   return grade(d.task(),r,d);
  }
+ public record Probe(@NotBlank @Size(max=5000) String code,
+                     @NotNull @Size(max=3000) String input,
+                     @NotNull @Size(max=3000) String expected){}
+ public record Comparison(boolean completed,String output,Integer firstDifference){}
+
+ @PostMapping("/{id}/practice")
+ public Comparison practice(@PathVariable String id,@Valid @RequestBody Probe request){
+  // Restrict rehearsal to baseline tasks. Never read a solution or start the follow-up clock.
+  if(tasks.stream().noneMatch(t->t.id().equals(id)))throw new ResponseStatusException(NOT_FOUND);
+  if(request.code().getBytes(StandardCharsets.UTF_8).length>5000
+    ||request.input().getBytes(StandardCharsets.UTF_8).length>3000
+    ||request.expected().getBytes(StandardCharsets.UTF_8).length>3000
+    ||request.input().indexOf(0)>=0)throw new ResponseStatusException(BAD_REQUEST);
+  if(!sandbox.enabled())throw new ResponseStatusException(SERVICE_UNAVAILABLE);
+  if(!slot.tryAcquire())throw new ResponseStatusException(TOO_MANY_REQUESTS);
+  try{
+   var run=sandbox.run(DockerSandbox.Kind.JAVA,request.code(),"",request.input());
+   if(run.exitCode()!=0)return new Comparison(false,run.output(),null);
+   String[] actual=normalize(run.output()).split("\n"),expected=normalize(request.expected()).split("\n");
+   for(int i=0;i<Math.max(actual.length,expected.length);i++){
+    if(i>=actual.length||i>=expected.length||!actual[i].equals(expected[i]))
+     return new Comparison(true,run.output(),i+1);
+   }
+   return new Comparison(true,run.output(),null);
+  }finally{slot.release();}
+ }
+ private static String normalize(String text){return text.replace("\r\n","\n").strip();}
+
  private Result grade(Task t,Submission r,Delayed d){
   String assistance=r.assistance()==null?"UNKNOWN":r.assistance();
   if(!Set.of("UNKNOWN","NO_AI_REPORTED","AI_REPORTED").contains(assistance)||r.reportedMinutes()!=null&&(r.reportedMinutes()<1||r.reportedMinutes()>600))throw new ResponseStatusException(BAD_REQUEST);
@@ -67,7 +95,7 @@ public class BlankExamController {
    for(var c:t.cases()){
     var run=sandbox.run(DockerSandbox.Kind.JAVA,r.code(),"",c.get(0));
     if(run.exitCode()!=0){feedback="컴파일 또는 실행 미통과. 오류·시간·출력 제한을 확인하세요.";break;}
-    if(!run.output().replace("\r\n","\n").strip().equals(c.get(1).strip())){feedback="결과 불일치. 빈 입력, 범위, 실패 조건을 검토하세요.";break;}
+    if(!normalize(run.output()).equals(normalize(c.get(1)))){feedback="결과 불일치. 빈 입력, 범위, 실패 조건을 검토하세요.";break;}
     passed++;
    }
    String attempt=UUID.randomUUID().toString();
