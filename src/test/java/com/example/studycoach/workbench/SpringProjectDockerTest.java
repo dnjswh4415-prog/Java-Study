@@ -25,8 +25,21 @@ class LockerTest {
 """;
   var report=lab.run(new LockerLab.Request(LockerLab.Mode.JUNIT,suite));
   assertEquals("COMPLETE",report.status());
-  assertEquals(List.of("PASS","FAIL","FAIL"),report.stages().stream().map(LockerLab.Stage::status).toList());
+  assertEquals(List.of("PASS","FAIL","FAIL","PASS"),report.stages().stream().map(LockerLab.Stage::status).toList());
   assertEquals(8,report.stages().get(1).line());
+  // The return-value checks alone miss damage to another parcel.
+  assertEquals("collateral",report.stages().get(3).id());
+  String withState=suite.replace("    assertFalse(l.take(\"B\"));", """
+    assertFalse(l.take("B"));
+    assertTrue(l.put("B"));
+    assertTrue(l.take("A"));
+    assertEquals(1,l.size());
+    assertTrue(l.take("B"));
+""");
+  var stronger=lab.run(new LockerLab.Request(LockerLab.Mode.JUNIT,withState));
+  assertEquals("COMPLETE",stronger.status());
+  assertEquals(List.of("PASS","FAIL","FAIL","FAIL"),stronger.stages().stream().map(LockerLab.Stage::status).toList());
+  assertEquals(12,stronger.stages().get(3).line());
   var broken=lab.run(new LockerLab.Request(LockerLab.Mode.JUNIT,"bad code"));
   assertEquals("BUILD_ERROR",broken.status());
   assertEquals(1,broken.line());

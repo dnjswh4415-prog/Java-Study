@@ -27,12 +27,31 @@ class LockerLabTest {
     }
     @Test void onlyCompareSameTestsAndDistinguishErrors(){
         var pass=job.parse("a|PASS|0");
-        when(runner.locker(any())).thenReturn(pass,job.parse("a|FAIL|2"),job.parse("a|ERROR|1"),
+        when(runner.locker(any())).thenReturn(pass,job.parse("a|FAIL|2"),job.parse("a|ERROR|1"),pass,
                 pass,job.parse("b|FAIL|2"));
         var result=lab.run(request);
-        assertEquals(java.util.List.of("PASS","FAIL","ERROR"),result.stages().stream().map(LockerLab.Stage::status).toList());
+        assertEquals(java.util.List.of("PASS","FAIL","ERROR","PASS"),result.stages().stream().map(LockerLab.Stage::status).toList());
         assertEquals("UNSCORED",lab.run(request).status());
-        verify(runner,times(5)).locker(any());
+        verify(runner,times(6)).locker(any());
+    }
+    @Test void thirdMutantPreservesSuccessFlagButClearsRemainingItems(){
+        var pass=job.parse("privateName|PASS|0");
+        when(runner.locker(any())).thenReturn(pass,pass,pass,job.parse("privateName|FAIL|2"));
+        var result=lab.run(request);
+        assertEquals("COMPLETE",result.status());
+        assertEquals(new LockerLab.Stage("collateral","FAIL",2),result.stages().get(3));
+        assertFalse(result.toString().contains("privateName"));
+        var jobs=org.mockito.ArgumentCaptor.forClass(LockerLab.Job.class);
+        verify(runner,times(4)).locker(jobs.capture());
+        assertEquals(4,jobs.getAllValues().stream().map(LockerLab.Job::source).distinct().count());
+        assertTrue(jobs.getValue().source().contains("parcels.clear();"));
+    }
+    @Test void incompleteThirdRunDiscardsPartialEvidenceAndErrorOverridesFailure(){
+        var pass=job.parse("one|PASS|0\ntwo|PASS|0");
+        when(runner.locker(any())).thenReturn(pass,pass,pass,job.parse("one|FAIL|2"),
+                pass,pass,pass,job.parse("one|FAIL|2\ntwo|ERROR|1"));
+        assertEquals(new LockerLab.Result("UNSCORED",null,java.util.List.of()),lab.run(request));
+        assertEquals(new LockerLab.Stage("collateral","ERROR",1),lab.run(request).stages().get(3));
     }
     @Test void disabledAndOversizedSubmissionsNeverStart(){
         assertThrows(ResponseStatusException.class,()->new LockerLab(new SpringProjectRunner(false)).run(request));
