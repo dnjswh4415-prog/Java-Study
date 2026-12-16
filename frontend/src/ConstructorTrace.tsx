@@ -1,3 +1,4 @@
+import {useTraceState} from "./TraceSession";
 import React,{useEffect,useState} from "react";
 import evidence from "./constructorTrace.json";
 
@@ -25,7 +26,7 @@ const questions:Record<string,{question:string;options:string[];correct:number;r
  mutate:{question:"alias.parentValue = 20 이후 first.parentValue는?",options:["10","20"],correct:1,reason:"두 변수는 같은 O1을 가리킵니다."}
 };
 export function ConstructorTrace(){
- const [index,setIndex]=useState(0),[playing,setPlaying]=useState(false),[delay,setDelay]=useState(1500),[choice,setChoice]=useState<number|null>(null),[checked,setChecked]=useState(false);
+ const [index,setIndex]=useTraceState("Constructor.index", 0),[playing,setPlaying]=useState(false),[delay,setDelay]=useTraceState("Constructor.delay", 1500),[choice,setChoice]=useTraceState<number|null>("Constructor.choice", null),[checked,setChecked]=useTraceState("Constructor.checked", false);
  const done=index===constructorSteps.length,step=constructorSteps[index],previous=constructorSteps[index-1],question=step?questions[step.mark]:undefined;
  useEffect(()=>{if(!playing||done)return;const t=window.setTimeout(()=>{setIndex(index+1);setChoice(null);setChecked(false);if(index+1===constructorSteps.length)setPlaying(false);},delay);return()=>window.clearTimeout(t);},[index,playing,done,delay]);
  function go(n:number){setPlaying(false);setIndex(n);setChoice(null);setChecked(false);}

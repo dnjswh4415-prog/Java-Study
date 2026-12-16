@@ -1,3 +1,4 @@
+import {useTraceState} from "./TraceSession";
 import React,{useEffect,useRef,useState} from "react";
 import evidence from "./javaExecutionTrace.json";
 type Mode=keyof typeof evidence.scenarios;
@@ -35,7 +36,7 @@ export function parseScenario(mode:Mode){
  return {steps,output};
 }
 export function JavaExecutionTrace(){
- const [mode,setMode]=useState<Mode>("overload"),[index,setIndex]=useState(0),[prediction,setPrediction]=useState(""),[checked,setChecked]=useState(false),[playing,setPlaying]=useState(false),[delay,setDelay]=useState(1500);
+ const [mode,setMode]=useTraceState<Mode>("JavaExecution.mode", "overload"),[index,setIndex]=useTraceState("JavaExecution.index", 0),[prediction,setPrediction]=useTraceState("JavaExecution.prediction", ""),[checked,setChecked]=useTraceState("JavaExecution.checked", false),[playing,setPlaying]=useState(false),[delay,setDelay]=useTraceState("JavaExecution.delay", 1500);
  const data=parseScenario(mode),step=data.steps[index],previous=data.steps[index-1],done=index===data.steps.length;
  const sourceRef=useRef<HTMLDivElement>(null),activeRef=useRef<HTMLDivElement>(null);
  useEffect(()=>{const pane=sourceRef.current,row=activeRef.current;if(pane&&row&&row.offsetTop!==undefined)pane.scrollTop=Math.max(0,row.offsetTop-pane.clientHeight/2);},[mode,index]);

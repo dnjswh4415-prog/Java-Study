@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useTraceState} from "./TraceSession";
 import evidence from "./orderkeyTrace.json";
 import {TraceRecall} from "./TraceRecall";
 
@@ -14,9 +14,9 @@ function Observation({row}: {row:string[]}) {
 }
 
 export function OrderKeyTrace() {
-  const [guess,setGuess] = useState("");
-  const [fix,setFix] = useState("");
-  const [scope,setScope] = useState("");
+  const [guess,setGuess] = useTraceState("OrderKey.guess", "");
+  const [fix,setFix] = useTraceState("OrderKey.fix", "");
+  const [scope,setScope] = useTraceState("OrderKey.scope", "");
   const stable = fix==="주문 ID로 조회";
   return <section className="card execution-trace" aria-label="주문 조회 오류 실험">
     <p className="eyebrow">OpenJDK 21 · 고정 예제 실행 기록</p>

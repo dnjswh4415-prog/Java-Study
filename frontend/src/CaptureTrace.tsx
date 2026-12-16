@@ -1,11 +1,11 @@
-import {useState} from "react";
+import {useTraceState} from "./TraceSession";
 import data from "./captureEvidence.json";
 import {TraceRecall} from "./TraceRecall";
 
 export function CaptureTrace(){
-  const [answer,setAnswer]=useState("");
-  const [pair,setPair]=useState("");
-  const [when,setWhen]=useState("");
+  const [answer,setAnswer]=useTraceState("Capture.answer", "");
+  const [pair,setPair]=useTraceState("Capture.pair", "");
+  const [when,setWhen]=useTraceState("Capture.when", "");
   const compiled=answer==="컴파일 오류";
   const source=data.source.join("\n");
   const [before,after]=data.rows.map(line=>line.split("\t").slice(1).join(", "));

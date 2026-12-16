@@ -683,3 +683,13 @@ main select:focus-visible,main textarea:focus-visible{outline:3px solid #7787e5;
 .trace-chapter > button { margin: 1rem 0 .5rem; }
 .trace-index li { margin-block: .6rem; }
 .trace-index:focus-visible, .trace-chapter:focus-visible { outline: 3px solid #16805b; outline-offset: 3px; }
+
+.trace-topics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.trace-topics button { padding:6px 3px; min-height:44px; font-size:.9rem; word-break:keep-all; overflow-wrap:anywhere; }
+.trace-topics button[aria-current] { background:#36469f; color:white; border-color:#36469f; }
+.trace-mode { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:12px 0; }
+.trace-index summary { cursor:pointer; color:#36469f; font-weight:600; padding-block:6px; }
+@media(min-width:1100px) {
+  .trace-topics { display:flex; flex-wrap:wrap; }
+  .trace-topics button { flex:auto; padding-inline:10px; }
+}

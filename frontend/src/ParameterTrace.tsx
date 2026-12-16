@@ -1,4 +1,5 @@
-import React,{useState} from "react";
+import {useTraceState} from "./TraceSession";
+import React from "react";
 import evidence from "./parameterTrace.json";
 import {MemorySnapshot,memorySteps} from "./MemorySnapshot";
 
@@ -27,9 +28,9 @@ const findings={
  update:"O1의 필드가 바뀌어 receipt에서도 5가 보입니다. 발급 시점의 수량을 보존하려면 수량값을 따로 저장하거나 변경되지 않는 사본을 만드세요."
 };
 export function ParameterTrace(){
- const [mode,setMode]=useState<Mode>("ignore");
- const [index,setIndex]=useState(0);
- const [guess,setGuess]=useState("");
+ const [mode,setMode]=useTraceState<Mode>("Parameter.mode", "ignore");
+ const [index,setIndex]=useTraceState("Parameter.index", 0);
+ const [guess,setGuess]=useTraceState("Parameter.guess", "");
  const rows=traces[mode],step=rows[index];
  const output=evidence.scenarios[mode].find(row=>row.startsWith("OUT\t"))!.slice(4);
  function restart(next:Mode){setMode(next);setIndex(0);setGuess("");}

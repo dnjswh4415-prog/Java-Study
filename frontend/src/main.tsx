@@ -1,3 +1,4 @@
+import {TraceSession} from "./TraceSession";
 import {JavaErrorPatterns} from "./JavaErrorPatterns";
 import {LearnerTrace} from "./LearnerTrace";
 import {recordSample,SampleRepair} from "./SampleRepair";
@@ -52,6 +53,7 @@ import {QuickMenu} from "./QuickMenu";
 function safeDecode(v:string){try{return decodeURIComponent(v);}catch{return "";}}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "요청 실패");
 export function App() {
+  const [traceCache] = useState(() => new Map<string, unknown>());
   const [route, setRoute] = useState(location.hash.slice(2) || "home");
 
   const [catalog, setCatalog] = useState<Catalog | null>(null),
@@ -225,7 +227,7 @@ export function App() {
               ) : view === "grounded" ? (
                 <GroundedLearning key={route} initialDomain={id} initialQuestion={safeDecode(route.split("/")[2]||"")} />
               ) : view === "execution-trace" ? (
-                <React.Suspense fallback={<p>실행 흐름 여는 중…</p>}>{id==="http"?<HttpJourney/>:<TraceLibrary/>}</React.Suspense>
+                <React.Suspense fallback={<p>실행 흐름 여는 중…</p>}>{id==="http"?<HttpJourney/>:<TraceSession.Provider value={traceCache}><TraceLibrary/></TraceSession.Provider>}</React.Suspense>
               ) : view === "performance" ? (
                 <PerformanceLab />
               ) : view === "mysql-lab" ? (
