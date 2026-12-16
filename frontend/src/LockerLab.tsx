@@ -3,7 +3,7 @@ import {api} from "./api";
 import "./LockerLab.css";
 
 const labels={
-  reference:"정상 구현", duplicate:"중복 입고 결함", missing:"없는 물품 출고 결함",
+  reference:"정상 구현", duplicate:"중복 입고 결함", missing:"없는 물품 출고 결함", collateral:"다른 물품까지 삭제되는 결함",
   create:"새 입고", repeat:"중복 입고", absent:"없는 물품 출고", reuse:"출고 후 재입고", caseSensitive:"대소문자 구분"
 };
 type Mode="JUNIT"|"API";
@@ -87,6 +87,12 @@ AssertionFailedError: expected: <false> but was: <true>
   </details>;
 }
 
+const nextCheck={
+  duplicate:"같은 ID를 다시 넣은 뒤 반환값과 개수를 검사해 보세요.",
+  missing:"보관하지 않은 ID를 꺼낸 뒤 반환값과 기존 상태를 확인하세요.",
+  collateral:"A와 B를 넣고 A만 꺼내세요. 개수가 1인지, B를 여전히 꺼낼 수 있는지도 검사해 보세요."
+};
+
 function Outcome({report,junit,jump}:{report:Report;junit:boolean;jump:(line:number)=>void}){
   const link=(line:number|null)=>line&&line>0?<button onClick={()=>jump(line)}>{line}행으로 이동</button>:null;
   if(report.status==="BUILD_ERROR")return <p>컴파일하지 못했습니다. 패키지와 클래스 이름, import와 문법을 확인하세요. {link(report.line)}</p>;
@@ -95,9 +101,18 @@ function Outcome({report,junit,jump}:{report:Report;junit:boolean;jump:(line:num
   if(junit&&!baseline)return <p>정상 구현 결과가 없어 비교할 수 없습니다.</p>;
   const blocked=junit&&baseline?.status!=="PASS";
   const stages=blocked?[baseline!]:report.stages;
+  const faults=stages.slice(1);
+  if(junit&&!blocked){
+    const order=["reference","duplicate","missing","collateral"];
+    if(stages.length!==order.length||stages.some((s,i)=>s.id!==order[i]||!["PASS","FAIL","ERROR"].includes(s.status)))
+      return <p>미채점 · 결함별 실행 결과가 불완전합니다. 다시 실행하세요.</p>;
+  }
   return <>
     <h2>{blocked?"먼저 정상 구현에서 테스트를 고쳐 보세요":junit?"내 테스트가 발견한 결함":"MockMvc 계약별 실행 결과"}</h2>
     {junit&&<p>{blocked?"요구사항과 기대값을 대조하세요. 정상 구현을 통과해야 결함을 비교합니다.":"정상 구현에서 통과한 검증문이 결함 구현에서 실패하면 해당 차이를 잡아낸 것입니다."}</p>}
+    {junit&&!blocked&&(faults.some(f=>f.status==="ERROR")
+      ?<p>점수 보류 · 실행 오류를 먼저 수정하세요. 오류가 난 결함은 판정할 수 없습니다.</p>
+      :<p><strong>결함 검출 {faults.filter(f=>f.status==="FAIL").length} / {faults.length}</strong> · 정상 구현은 점수에서 제외합니다.</p>)}
     <div className="locker-flow">{stages.map(s=>{
       const mutant=junit&&s.id!=="reference";
       const error=s.status==="ERROR";
@@ -105,7 +120,9 @@ function Outcome({report,junit,jump}:{report:Report;junit:boolean;jump:(line:num
       const text=error?"실행 오류 · 미판정":mutant?(ok?"검증 실패 · 결함 발견":"테스트 통과 · 결함 놓침"):(ok?"통과":"검증 실패");
       return <div key={s.id} data-tone={ok?"ok":"review"}>
         <strong>{labels[s.id]}</strong><p>{text}</p>
-        {mutant&&!error&&!ok&&<small>{s.id==="duplicate"?"같은 ID를 다시 넣은 뒤 반환값과 개수를 검사해 보세요.":"보관하지 않은 ID를 꺼낸 뒤 반환값과 기존 상태를 확인하세요."}</small>}
+        {mutant&&!error&&<small>{ok
+          ? "1점 · "+(s.line?"검증 실패 위치":"검증 실패 위치 미확인")
+          : "0점 · "+nextCheck[s.id as keyof typeof nextCheck]}</small>}
         {link(s.line)}
       </div>;
     })}</div>
@@ -164,7 +181,7 @@ export function LockerLab(){
         {bytes>8000&&<span role="alert">코드를 줄여 주세요.</span>}
       </div>
       {enabled===false&&<p>Spring 격리 실행이 꺼져 있습니다. 코드를 작성할 수 있지만 실행할 수 없습니다.</p>}
-      <p>실행할 때만 코드를 로컬 격리 환경으로 보냅니다. {junit?"정상 구현과 결함 두 개를 새 컨테이너에서 각각 최대 90초씩, 총 270초까지 검사합니다.":"새 컨테이너에서 최대 90초 동안 검사합니다."} 시험 점수와 복습 기록에는 반영하지 않습니다.</p>
+      <p>실행할 때만 코드를 로컬 격리 환경으로 보냅니다. {junit?"정상 구현과 결함 세 개를 새 컨테이너에서 각각 최대 90초씩, 총 360초까지 검사합니다.":"새 컨테이너에서 최대 90초 동안 검사합니다."} 시험 점수와 복습 기록에는 반영하지 않습니다.</p>
       {error&&<p role="alert">{error}</p>}
       <div aria-live="polite">{report&&<Outcome report={report} junit={junit} jump={jump}/>}</div>
     </section>

@@ -69,6 +69,19 @@ public class LockerLab {
         }
     }
 
+    private static String mutate(String fault) {
+        String original=fault.equals("duplicate")?"return parcels.add(id);":"return parcels.remove(id);";
+        String replacement=switch(fault){
+            case "duplicate" -> "parcels.add(id); return true;";
+            case "missing" -> "parcels.remove(id); return true;";
+            case "collateral" -> "if(!parcels.remove(id)) return false; parcels.clear(); return true;";
+            default -> throw new IllegalArgumentException();
+        };
+        if(MODEL.indexOf(original)<0||MODEL.indexOf(original)!=MODEL.lastIndexOf(original))
+            throw new IllegalStateException("Expected exactly one mutation point");
+        return MODEL.replace(original,replacement);
+    }
+
     @GetMapping public Map<String,Boolean> setup(){return Map.of("enabled",runner.enabled());}
 
     @PostMapping public Result run(@Valid @RequestBody Request request){
@@ -84,12 +97,9 @@ public class LockerLab {
         Stage baseline=reference.summary("reference");
         stages.add(baseline);
         if(baseline.status().equals("PASS")){
-            for(String fault:List.of("duplicate","missing")){
-                String method=fault.equals("duplicate")?"add":"remove";
-                String mutant=MODEL.replace("return parcels."+method+"(id);","parcels."+method+"(id); return true;");
-                if(mutant.equals(MODEL))throw new IllegalStateException("Missing mutation point");
-                Report result=runner.locker(new Job(Mode.JUNIT,mutant,code));
-                if(!result.tests().keySet().equals(reference.tests().keySet()))
+            for(String fault:List.of("duplicate","missing","collateral")){
+                Report result=runner.locker(new Job(Mode.JUNIT,mutate(fault),code));
+                if(!result.status().equals("COMPLETE")||!result.tests().keySet().equals(reference.tests().keySet()))
                     return new Result("UNSCORED",null,List.of());
                 stages.add(result.summary(fault));
             }

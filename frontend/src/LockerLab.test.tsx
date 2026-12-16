@@ -22,13 +22,17 @@ async function setup(results:unknown[],enabled=true){
 }
 it("interprets assertion failures only on mutants and clears feedback on edits",async()=>{
   const fetcher=await setup([{status:"COMPLETE",stages:[
-    {id:"reference",status:"PASS"},{id:"duplicate",status:"PASS"},{id:"missing",status:"FAIL",line:9}
+    {id:"reference",status:"PASS"},{id:"duplicate",status:"PASS"},{id:"missing",status:"FAIL",line:9},{id:"collateral",status:"PASS"}
   ]}]);
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(screen.queryByText(/중복 입고 결함/)).toBeNull();
   fireEvent.click(run());
   expect(await screen.findByText("검증 실패 · 결함 발견")).toBeVisible();
-  expect(screen.getByText("테스트 통과 · 결함 놓침")).toBeVisible();
+  const missed=screen.getAllByText("테스트 통과 · 결함 놓침");
+  expect(missed).toHaveLength(2);
+  missed.forEach(row=>expect(row).toBeVisible());
+  expect(screen.getByText("결함 검출 1 / 3")).toBeVisible();
+  expect(screen.getByText(/A와 B를 넣고/)).toBeVisible();
   fireEvent.click(screen.getByText("9행으로 이동"));
   const editor=screen.getByRole("textbox") as HTMLTextAreaElement;
   expect(editor.value.slice(editor.selectionStart,editor.selectionEnd)).toContain("assertTrue");
@@ -42,11 +46,29 @@ it("interprets assertion failures only on mutants and clears feedback on edits",
 it("distinguishes baseline failure, compile errors, exceptions and unscored runs",async()=>{
   await setup([{status:"COMPLETE",stages:[{id:"reference",status:"FAIL"}]},
     {status:"BUILD_ERROR",line:7},{status:"UNSCORED"},
-    {status:"COMPLETE",stages:[{id:"reference",status:"PASS"},{id:"duplicate",status:"ERROR"}]}]);
+    {status:"COMPLETE",stages:[{id:"reference",status:"PASS"},{id:"duplicate",status:"ERROR"},{id:"missing",status:"PASS"},{id:"collateral",status:"PASS"}]}]);
   for(const pattern of [/먼저 정상 구현/,/컴파일하지 못했습니다/,/미채점/,/실행 오류 · 미판정/]){
     fireEvent.click(run());
     expect(await screen.findByText(pattern)).toBeVisible();
     expect(screen.queryByText("검증 실패 · 결함 발견")).toBeNull();
+  }
+});
+it("withholds totals on error and rejects repeated or missing stages",async()=>{
+  const reference={id:"reference",status:"PASS"};
+  const duplicate={id:"duplicate",status:"PASS"};
+  const missing={id:"missing",status:"PASS"};
+  await setup([
+    {status:"COMPLETE",stages:[reference,duplicate,missing,{id:"collateral",status:"ERROR",line:2}]},
+    {status:"COMPLETE",stages:[reference,duplicate,missing]},
+    {status:"COMPLETE",stages:[reference,duplicate,missing,missing]}
+  ]);
+  fireEvent.click(run());
+  expect(await screen.findByText(/점수 보류/)).toBeVisible();
+  expect(screen.queryByText(/결함 검출/)).toBeNull();
+  for(let i=0;i<2;i++){
+    fireEvent.click(run());
+    expect(await screen.findByText(/불완전합니다/)).toBeVisible();
+    expect(screen.queryByText(/결함 검출/)).toBeNull();
   }
 });
 it("retains separate drafts and sends the API implementation only on request",async()=>{

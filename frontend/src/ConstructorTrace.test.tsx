@@ -65,3 +65,38 @@ it("pauses auto playback, resets prediction and never advances after manual navi
  expect(screen.getByText("중단점 1/16 · 20줄")).toBeInTheDocument();
  expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });
+it("compares only observed fields by object identity at consecutive breakpoints",()=>{
+ render(<ConstructorTrace/>);
+ const next=screen.getByRole("button",{name:"다음 생성자 동작"});
+ const comparison=screen.getByRole("region",{name:"객체 필드 전후 비교"});
+ const row=(name:string)=>within(comparison).getByText(name).closest("li");
+ expect(comparison).toHaveTextContent("아직 비교할 필드가 없습니다.");
+ fireEvent.click(next);
+ expect(row("O1.parentValue")).toHaveTextContent("미관찰 → 0 · 비교 불가");
+ fireEvent.click(next);
+ expect(row("O1.parentValue")).toHaveTextContent("0 → 0 · 같은 값");
+ for(let i=2;i<9;i++)fireEvent.click(next);
+ expect(row("O1.parentValue")).toHaveTextContent("10 → 20 · 값 변경");
+ fireEvent.click(next);
+ expect(row("O1.parentValue")).toHaveTextContent("20 → 20 · 같은 값");
+ expect(row("O2.parentValue")).toHaveTextContent("미관찰 → 0 · 비교 불가");
+ fireEvent.click(next);fireEvent.click(next);
+ expect(row("O2.parentValue")).toHaveTextContent("0 → 3 · 값 변경");
+});
+it.each([
+ [1,"O2를 새로 생성한다","생성자 호출 횟수"],
+ [3,"별도로 생성된 Parent 객체","위아래 프레임"],
+ [7,"새로운 Parent 객체","선언 타입 Parent"],
+ [8,"10","대입 직전의 필드 값"]
+] as const)("explains the specific wrong prediction at index %i only after checking",(index,answer,feedback)=>{
+ render(<ConstructorTrace/>);
+ const next=screen.getByRole("button",{name:"다음 생성자 동작"});
+ for(let i=0;i<index;i++)fireEvent.click(next);
+ const wrong=screen.getByRole("button",{name:answer});
+ fireEvent.click(wrong);
+ expect(screen.queryByText(new RegExp(feedback))).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"생성자 예측 확인"}));
+ expect(screen.getByRole("status")).toHaveTextContent(feedback);
+ fireEvent.click(next);
+ expect(screen.queryByRole("status")).toBeNull();
+});
