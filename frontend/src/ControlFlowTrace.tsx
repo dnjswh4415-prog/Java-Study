@@ -1,3 +1,4 @@
+import {useTraceState} from "./TraceSession";
 import React,{useEffect,useRef,useState} from "react";
 import evidence from "./flowTrace.json";
 type Mode=keyof typeof evidence.scenarios;
@@ -42,7 +43,7 @@ function explain(s:Step){
  }
 }
 export function ControlFlowTrace(){
- const [mode,setMode]=useState<Mode>("loop"),[index,setIndex]=useState(0),[playing,setPlaying]=useState(false),[delay,setDelay]=useState(1500),[prediction,setPrediction]=useState(""),[checked,setChecked]=useState(false);
+ const [mode,setMode]=useTraceState<Mode>("ControlFlow.mode", "loop"),[index,setIndex]=useTraceState("ControlFlow.index", 0),[playing,setPlaying]=useState(false),[delay,setDelay]=useTraceState("ControlFlow.delay", 1500),[prediction,setPrediction]=useTraceState("ControlFlow.prediction", ""),[checked,setChecked]=useTraceState("ControlFlow.checked", false);
  const data=parseFlow(mode),step=data.steps[index],previous=data.steps[index-1],next=data.steps[index+1],done=!step;
  const pane=useRef<HTMLDivElement>(null),current=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(pane.current&&current.current)pane.current.scrollTop=Math.max(0,current.current.offsetTop-pane.current.clientHeight/2);},[index,mode]);

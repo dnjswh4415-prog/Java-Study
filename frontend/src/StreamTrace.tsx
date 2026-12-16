@@ -1,5 +1,5 @@
+import {useTraceState} from "./TraceSession";
 import {TraceRecall} from "./TraceRecall";
-import {useState} from "react";
 import log from "./streamTrace.json";
 
 type Mode = keyof typeof log.scenarios;
@@ -21,9 +21,9 @@ function describe(mode: Mode, event: string, n: string, value: string) {
 }
 
 export function StreamTrace() {
-  const [mode,setMode] = useState<Mode>("first");
-  const [index,setIndex] = useState(0);
-  const [guess,setGuess] = useState("");
+  const [mode,setMode] = useTraceState<Mode>("Stream.mode", "first");
+  const [index,setIndex] = useTraceState("Stream.index", 0);
+  const [guess,setGuess] = useTraceState("Stream.guess", "");
   const rows = log.scenarios[mode];
   const seen = rows.slice(0,index+1).map(row=>row.split("\t"));
   const [event,n,value] = seen[index];

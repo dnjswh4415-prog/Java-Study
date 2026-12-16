@@ -1,3 +1,4 @@
+import {useTraceState} from "./TraceSession";
 import React,{useEffect,useState} from "react";
 import evidence from "./collectionTrace.json";
 type Mode=keyof typeof evidence.scenarios;
@@ -51,7 +52,7 @@ function MapView({step,prev}:{step:Step;prev?:Step}){
  return <section><h3>HashMap · 실제 버킷</h3><p>size {step.size} / table capacity {step.capacity}</p>{step.items.length?<div className="collection-buckets">{step.items.map(item=>{const [id,chain]=item.split(":");return <div key={id} className={prev&&prev.items[Number(id)]!==item?"collection-changed":""}><strong>bucket {id}</strong><div>{chain?chain.split(">").map((v,i)=><React.Fragment key={i}>{i>0&&<span> → </span>}<code>{v}</code></React.Fragment>):"비어 있음"}</div></div>;})}</div>:<p>테이블 미할당</p>}<h4>실제 키 메서드 호출 순서</h4>{events.filter(Boolean).length?<ol>{events.filter(Boolean).map((e,i)=><li key={i}><code>{e}</code></li>)}</ol>:<p>관찰한 키 호출 없음</p>}{result!=="-"&&<p>메서드 반환값: <code>{result}</code></p>}</section>;
 }
 export function CollectionTrace(){
- const [mode,setMode]=useState<"lists"|"hash">("lists"),[index,setIndex]=useState(0),[choice,setChoice]=useState<number|null>(null),[checked,setChecked]=useState(false),[playing,setPlaying]=useState(false),[delay,setDelay]=useState(1500);
+ const [mode,setMode]=useTraceState<"lists"|"hash">("Collection.mode", "lists"),[index,setIndex]=useTraceState("Collection.index", 0),[choice,setChoice]=useTraceState<number|null>("Collection.choice", null),[checked,setChecked]=useTraceState("Collection.checked", false),[playing,setPlaying]=useState(false),[delay,setDelay]=useTraceState("Collection.delay", 1500);
  const data=mode==="lists"?array:hash,step=data.steps[index],done=index===data.steps.length,question=step?questions[step.mark]:undefined;
  const marks=new Set(data.steps.map(s=>s.mark));
  function go(n:number){setPlaying(false);setIndex(n);setChoice(null);setChecked(false);}

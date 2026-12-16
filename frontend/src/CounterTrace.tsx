@@ -1,5 +1,5 @@
+import {useTraceState} from "./TraceSession";
 import {TraceRecall} from "./TraceRecall";
-import {useState} from "react";
 import lab from "./counterTrace.json";
 
 const explanations = [
@@ -11,8 +11,8 @@ const explanations = [
 ];
 
 export function CounterTrace() {
-  const [step,setStep] = useState(0);
-  const [guess,setGuess] = useState("");
+  const [step,setStep] = useTraceState("Counter.step", 0);
+  const [guess,setGuess] = useTraceState("Counter.guess", "");
   function move(to:number) { setStep(to); setGuess(""); }
 
   return <section className="card execution-trace" aria-label="동시성 실행 기록">

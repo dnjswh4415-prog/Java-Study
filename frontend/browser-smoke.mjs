@@ -295,6 +295,25 @@ try {
   for(let i=0;i<3;i++)await page.getByText("다음 단계 →",{exact:true}).click();
   await page.getByText("재고 5 → 5개 · 예약 0 → 0건").waitFor();
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error("HTTP journey overflow");
+  await page.goto("http://workbench.test/learn/#/execution-trace");
+  await page.getByRole("button",{name:"다음 실행 위치",exact:true}).click();
+  const progress=page.getByLabel("실행 흐름 진행");
+  await page.getByRole("button",{name:"다음 실습 · 생성자와 참조 →"}).click();
+  if(!await page.locator("#trace-memory:focus").count())throw Error("Missing focus after next lab");
+  await page.getByText("백엔드 실험으로 이어가기",{exact:false}).click();
+  await page.getByRole("link",{name:"Spring 예약 요청과 응답을 단계별로 추적하기"}).click();
+  await page.getByRole("heading",{name:"예약 요청은 어디까지 갈까요?"}).waitFor();
+  await page.goBack();
+  await page.getByRole("button",{name:"이전 실습 · 메서드 호출"}).click();
+  if(await progress.getAttribute("value")!=="1")throw Error("Lost JVM step on return");
+  if(await page.locator(".trace-chapter").count()!==1)throw Error("Inactive lab mounted");
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error("Trace navigation overflow");
+  await page.goto("http://workbench.test/learn/#/books/deep-dispatch");
+  await page.locator(".java-depth").waitFor();
+  if(await progress.getAttribute("value")!=="0")throw Error("Trace answers leaked into textbook");
+  await page.goBack();
+  await page.locator("#trace-dispatch").waitFor();
+  if(await progress.getAttribute("value")!=="1")throw Error("Textbook changed trace progress");
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Chromium: built app search, real editor retention, staged hint, disabled grader, reload recovery AI consent, learner code retention, stale analysis clearing and mobile overflow checks passed. API responses mocked.",
