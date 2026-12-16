@@ -314,6 +314,30 @@ try {
   await page.goBack();
   await page.locator("#trace-dispatch").waitFor();
   if(await progress.getAttribute("value")!=="1")throw Error("Textbook changed trace progress");
+  await page.setViewportSize({width:390,height:850});
+  async function checkStack(button,count,depth){
+    for(let i=0;i<count;i++)await page.getByRole("button",{name:button,exact:true}).click();
+    await page.getByRole("button",{name:/코드와 호출 스택 함께 보기/}).click();
+    await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
+    const layout=await page.locator(".trace-chapter").evaluate(chapter=>{
+      const box=selector=>chapter.querySelector(selector).getBoundingClientRect();
+      const top=box(".trace-controls button").top;
+      const end=box(".trace-stack li:last-child").bottom;
+      const row=box(".trace-active"),pane=box(".trace-source");
+      return {depth:chapter.querySelectorAll(".trace-stack li").length,span:Math.round(end-top),
+        visible:top>=0&&end<=innerHeight&&row.top>=pane.top&&row.bottom<=pane.bottom&&
+          document.documentElement.scrollWidth<=innerWidth};
+    });
+    console.log(button,layout);
+    if(layout.depth!==depth||!layout.visible)throw Error("Mobile source or frame clipped: "+button);
+  }
+  await page.getByLabel("실행 예제",{exact:true}).selectOption("super");
+  await checkStack("다음 실행 위치",4,3);
+  await page.getByRole("button",{name:"생성자와 참조",exact:true}).click();
+  await checkStack("다음 생성자 동작",3,4);
+  await page.getByRole("button",{name:"반복·재귀·예외",exact:true}).click();
+  await page.getByLabel("제어 흐름 예제").selectOption("recursion");
+  await checkStack("다음 제어 흐름",6,4);
   if (errors.length) throw Error(errors.join("\n"));
   console.log(
     "Chromium: built app search, real editor retention, staged hint, disabled grader, reload recovery AI consent, learner code retention, stale analysis clearing and mobile overflow checks passed. API responses mocked.",
